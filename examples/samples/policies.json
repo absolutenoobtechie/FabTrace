@@ -1,0 +1,50 @@
+[
+  {
+    "id": "active",
+    "label": "FABTRACE active",
+    "experiments": true,
+    "localizes": true
+  },
+  {
+    "id": "passive",
+    "label": "Passive diagnosis",
+    "experiments": false,
+    "localizes": true
+  },
+  {
+    "id": "random",
+    "label": "Random feasible experiments",
+    "experiments": true,
+    "localizes": true
+  },
+  {
+    "id": "scheduleOnly",
+    "label": "Schedule-only active",
+    "experiments": true,
+    "localizes": true
+  },
+  {
+    "id": "conventional",
+    "label": "Conventional alarm",
+    "experiments": false,
+    "localizes": false
+  },
+  {
+    "id": "unmonitored",
+    "label": "No FABTRACE (alarm ignored)",
+    "experiments": false,
+    "localizes": false
+  },
+  {
+    "id": "v1",
+    "label": "FABTRACE V1 engine settings",
+    "experiments": true,
+    "localizes": true
+  },
+  {
+    "id": "v2",
+    "label": "FABTRACE V2 engine settings",
+    "experiments": true,
+    "localizes": true
+  }
+]

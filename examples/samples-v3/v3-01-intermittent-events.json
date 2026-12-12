@@ -1,0 +1,39 @@
+[
+  {
+    "seq": 4,
+    "t": 101,
+    "type": "investigation.pattern",
+    "severity": "info",
+    "title": "An on-and-off pattern fits",
+    "text": "No constant explanation fits the readings (best constant fit 5.5σ from noise), but a source that switches on and off does: leading “T1 over-consuming”, about 3.2 L/min while on, on roughly 82 % of its active time, 1 separate on-episode(s) so far. FABTRACE keeps investigating instead of abstaining.",
+    "refs": {
+      "hypothesis": "T1"
+    },
+    "data": {
+      "h": "T1",
+      "p": 0.3663,
+      "thetaOn": 3.2063,
+      "duty": 0.824,
+      "episodes": 1,
+      "fitZ": -1.8888
+    }
+  },
+  {
+    "seq": 7,
+    "t": 206,
+    "type": "diagnosis.identified",
+    "severity": "warning",
+    "title": "Identified: T6 over-consuming (intermittent)",
+    "text": "P = 0.993 (next: T1 over-consuming, P = 0.005). Estimated size 1.78 ± 0.02 L/min. On-and-off: about 3.0 L/min while on, on 59 % of its active time over 5 separate episodes (average 1.78 ± 0.02 L/min). Fit check passed (residuals -5.1σ from noise level).",
+    "refs": {
+      "hypothesis": "T6"
+    },
+    "data": {
+      "h": "T6",
+      "p": 0.993,
+      "theta": 1.777,
+      "sd": 0.0152,
+      "profile": "intermittent"
+    }
+  }
+]

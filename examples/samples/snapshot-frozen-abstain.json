@@ -1,0 +1,6009 @@
+{
+  "contractVersion": "2.1.0",
+  "session": {
+    "scenario": {
+      "source": "preset",
+      "id": "frozen",
+      "name": "Frozen schedule",
+      "description": "Every lot is a hot lot. No experiment is allowed."
+    },
+    "seed": 69,
+    "policy": "active",
+    "policyLabel": "FABTRACE active",
+    "approval": "interactive",
+    "truthRevealed": false
+  },
+  "clock": {
+    "t": 360,
+    "horizon": 360,
+    "done": true,
+    "lastObservedMinute": 359
+  },
+  "status": {
+    "mode": "unresolved",
+    "phase": "insufficient-evidence",
+    "headline": "Not enough evidence to name a source. FABTRACE won’t guess.",
+    "detail": "After 151 min the leading explanation has P = 0.50; the 95% credible set is {T1, T2}. FABTRACE abstains from equipment action and requests an inspection of those candidates.",
+    "confidence": "low",
+    "insufficientEvidence": true,
+    "insufficientReason": "insufficient-evidence",
+    "incident": 1
+  },
+  "plant": {
+    "tools": [
+      {
+        "id": "T1",
+        "zone": "Z1",
+        "state": "idle",
+        "lot": null,
+        "recipe": null,
+        "phase": null,
+        "minuteInRecipe": null,
+        "recipeMinutes": null,
+        "nominalDrawLpm": 0,
+        "expectedDrawLpm": 0,
+        "calibration": 0.0286,
+        "flushRateLpm": 0,
+        "suspicion": 0.5
+      },
+      {
+        "id": "T2",
+        "zone": "Z1",
+        "state": "idle",
+        "lot": null,
+        "recipe": null,
+        "phase": null,
+        "minuteInRecipe": null,
+        "recipeMinutes": null,
+        "nominalDrawLpm": 0,
+        "expectedDrawLpm": 0,
+        "calibration": 0.0286,
+        "flushRateLpm": 0,
+        "suspicion": 0.5
+      },
+      {
+        "id": "T3",
+        "zone": "Z2",
+        "state": "idle",
+        "lot": null,
+        "recipe": null,
+        "phase": null,
+        "minuteInRecipe": null,
+        "recipeMinutes": null,
+        "nominalDrawLpm": 0,
+        "expectedDrawLpm": 0,
+        "calibration": -0.0241,
+        "flushRateLpm": 0,
+        "suspicion": 0
+      },
+      {
+        "id": "T4",
+        "zone": "Z2",
+        "state": "idle",
+        "lot": null,
+        "recipe": null,
+        "phase": null,
+        "minuteInRecipe": null,
+        "recipeMinutes": null,
+        "nominalDrawLpm": 0,
+        "expectedDrawLpm": 0,
+        "calibration": -0.0217,
+        "flushRateLpm": 0,
+        "suspicion": 0
+      },
+      {
+        "id": "T5",
+        "zone": "Z3",
+        "state": "idle",
+        "lot": null,
+        "recipe": null,
+        "phase": null,
+        "minuteInRecipe": null,
+        "recipeMinutes": null,
+        "nominalDrawLpm": 0,
+        "expectedDrawLpm": 0,
+        "calibration": 0,
+        "flushRateLpm": 0,
+        "suspicion": 0
+      },
+      {
+        "id": "T6",
+        "zone": "Z3",
+        "state": "idle",
+        "lot": null,
+        "recipe": null,
+        "phase": null,
+        "minuteInRecipe": null,
+        "recipeMinutes": null,
+        "nominalDrawLpm": 0,
+        "expectedDrawLpm": 0,
+        "calibration": -0.0032,
+        "flushRateLpm": 0,
+        "suspicion": 0
+      }
+    ],
+    "zones": [
+      {
+        "id": "Z1",
+        "state": "normal",
+        "pressureBar": 3.9817,
+        "commandedPressureFraction": 1,
+        "isolatable": true,
+        "flushRateLpm": 0,
+        "leakSuspicion": 0
+      },
+      {
+        "id": "Z2",
+        "state": "normal",
+        "pressureBar": 4.0059,
+        "commandedPressureFraction": 1,
+        "isolatable": false,
+        "flushRateLpm": 0,
+        "leakSuspicion": 0
+      },
+      {
+        "id": "Z3",
+        "state": "normal",
+        "pressureBar": 4.0016,
+        "commandedPressureFraction": 1,
+        "isolatable": true,
+        "flushRateLpm": 0,
+        "leakSuspicion": 0
+      }
+    ],
+    "tanks": [
+      {
+        "id": "UPW_TANK",
+        "levelL": 5616.93,
+        "capacityL": 8000,
+        "reserveL": 600,
+        "setpointL": 5600,
+        "measured": true
+      },
+      {
+        "id": "RECLAIM_TANK",
+        "levelL": 1467.28,
+        "capacityL": 2500,
+        "measured": true
+      }
+    ],
+    "sensors": {
+      "M1": 0.02,
+      "FT_MAKEUP": 0.18,
+      "LT_UPW": 5616.93,
+      "LT_RECLAIM": 1467.28,
+      "PT_Z1": 3.9817,
+      "PT_Z2": 4.0059,
+      "PT_Z3": 4.0016
+    },
+    "supply": {
+      "freshAllowanceLpm": 160,
+      "nominalLpm": 160,
+      "restricted": false
+    },
+    "allocation": {
+      "upwProductionLpm": 0,
+      "utilityFromReclaimLpm": 30,
+      "utilityFromFreshLpm": 0,
+      "utilityShortLpm": 0,
+      "productionCapLpm": 90,
+      "upwLimited": false
+    }
+  },
+  "network": {
+    "pipes": [
+      {
+        "id": "P_FEED",
+        "expectedLpm": 0,
+        "measuredLpm": 0.25,
+        "basis": "make-up ÷ recovery"
+      },
+      {
+        "id": "P_PRODUCT",
+        "expectedLpm": 0,
+        "measuredLpm": 0.18,
+        "basis": "FT_MAKEUP"
+      },
+      {
+        "id": "P_REJECT",
+        "expectedLpm": 0,
+        "measuredLpm": null,
+        "basis": "computed"
+      },
+      {
+        "id": "P_HEADER",
+        "expectedLpm": 0,
+        "measuredLpm": 0.02,
+        "unexplainedLpm": 0.02,
+        "basis": "M1 (bias-corrected if flagged)"
+      },
+      {
+        "id": "P_Z1",
+        "expectedLpm": 0,
+        "measuredLpm": null,
+        "basis": "schedule + calibration"
+      },
+      {
+        "id": "P_Z2",
+        "expectedLpm": 0,
+        "measuredLpm": null,
+        "basis": "schedule + calibration"
+      },
+      {
+        "id": "P_Z3",
+        "expectedLpm": 0,
+        "measuredLpm": null,
+        "basis": "schedule + calibration"
+      },
+      {
+        "id": "P_T1",
+        "expectedLpm": 0,
+        "measuredLpm": null,
+        "basis": "schedule + calibration"
+      },
+      {
+        "id": "P_T2",
+        "expectedLpm": 0,
+        "measuredLpm": null,
+        "basis": "schedule + calibration"
+      },
+      {
+        "id": "P_T3",
+        "expectedLpm": 0,
+        "measuredLpm": null,
+        "basis": "schedule + calibration"
+      },
+      {
+        "id": "P_T4",
+        "expectedLpm": 0,
+        "measuredLpm": null,
+        "basis": "schedule + calibration"
+      },
+      {
+        "id": "P_T5",
+        "expectedLpm": 0,
+        "measuredLpm": null,
+        "basis": "schedule + calibration"
+      },
+      {
+        "id": "P_T6",
+        "expectedLpm": 0,
+        "measuredLpm": null,
+        "basis": "schedule + calibration"
+      },
+      {
+        "id": "P_Z1_FLUSH",
+        "expectedLpm": 0,
+        "measuredLpm": null,
+        "basis": "commanded flush"
+      },
+      {
+        "id": "P_Z2_FLUSH",
+        "expectedLpm": 0,
+        "measuredLpm": null,
+        "basis": "commanded flush"
+      },
+      {
+        "id": "P_Z3_FLUSH",
+        "expectedLpm": 0,
+        "measuredLpm": null,
+        "basis": "commanded flush"
+      },
+      {
+        "id": "P_RECLAIM_UTIL",
+        "expectedLpm": 30,
+        "measuredLpm": null,
+        "basis": "allocation"
+      },
+      {
+        "id": "P_FRESH_UTIL",
+        "expectedLpm": 0,
+        "measuredLpm": null,
+        "basis": "allocation"
+      }
+    ],
+    "note": "Per-tool and per-zone flows are not metered; they are FABTRACE expectations. Only P_HEADER and P_PRODUCT are measured. The difference at the header is the unexplained flow."
+  },
+  "sensorHealth": {
+    "meterNoiseDatasheet": 0.35,
+    "meterNoiseEstimate": 0.3191,
+    "dropouts": 0,
+    "outliersRejected": 0,
+    "meterFlagged": false,
+    "meterCorrectionGain": 1,
+    "lotVariability": {
+      "relativeSd": 0.0206,
+      "lotsMeasured": 0,
+      "note": "upper 80% credible bound of the lot-to-lot draw variation, learnt online"
+    }
+  },
+  "investigation": {
+    "active": true,
+    "alarm": {
+      "raisedAt": 50,
+      "changeEstimate": 48,
+      "direction": "above",
+      "meanExcessLpm": 3.48,
+      "windowStart": 28,
+      "source": "cusum",
+      "incident": 1
+    },
+    "hypotheses": [
+      {
+        "id": "T1",
+        "label": "T1 over-consuming",
+        "kind": "tool",
+        "location": {
+          "type": "tool",
+          "id": "T1"
+        },
+        "probability": 0.5,
+        "inCredibleSet": true,
+        "magnitude": {
+          "mean": 3.974,
+          "sd": 0.078,
+          "unit": "L/min"
+        },
+        "onsetEstimate": 34
+      },
+      {
+        "id": "T2",
+        "label": "T2 over-consuming",
+        "kind": "tool",
+        "location": {
+          "type": "tool",
+          "id": "T2"
+        },
+        "probability": 0.5,
+        "inCredibleSet": true,
+        "magnitude": {
+          "mean": 3.974,
+          "sd": 0.078,
+          "unit": "L/min"
+        },
+        "onsetEstimate": 34
+      },
+      {
+        "id": "T3",
+        "label": "T3 over-consuming",
+        "kind": "tool",
+        "location": {
+          "type": "tool",
+          "id": "T3"
+        },
+        "probability": 0,
+        "inCredibleSet": false,
+        "magnitude": {
+          "mean": 2.5779,
+          "sd": 0.1166,
+          "unit": "L/min"
+        },
+        "onsetEstimate": 38
+      },
+      {
+        "id": "H0",
+        "label": "Normal operation",
+        "kind": "none",
+        "location": {
+          "type": "none",
+          "id": null
+        },
+        "probability": 0,
+        "inCredibleSet": false,
+        "magnitude": null,
+        "onsetEstimate": null
+      },
+      {
+        "id": "T4",
+        "label": "T4 over-consuming",
+        "kind": "tool",
+        "location": {
+          "type": "tool",
+          "id": "T4"
+        },
+        "probability": 0,
+        "inCredibleSet": false,
+        "magnitude": {
+          "mean": 0.2608,
+          "sd": 0.0508,
+          "unit": "L/min"
+        },
+        "onsetEstimate": 33
+      },
+      {
+        "id": "T5",
+        "label": "T5 over-consuming",
+        "kind": "tool",
+        "location": {
+          "type": "tool",
+          "id": "T5"
+        },
+        "probability": 0,
+        "inCredibleSet": false,
+        "magnitude": {
+          "mean": 0.4673,
+          "sd": 0.1029,
+          "unit": "L/min"
+        },
+        "onsetEstimate": 28
+      },
+      {
+        "id": "T6",
+        "label": "T6 over-consuming",
+        "kind": "tool",
+        "location": {
+          "type": "tool",
+          "id": "T6"
+        },
+        "probability": 0,
+        "inCredibleSet": false,
+        "magnitude": {
+          "mean": 0.4816,
+          "sd": 0.085,
+          "unit": "L/min"
+        },
+        "onsetEstimate": 30
+      },
+      {
+        "id": "Z1",
+        "label": "Leak in Z1",
+        "kind": "leak",
+        "location": {
+          "type": "zone",
+          "id": "Z1"
+        },
+        "probability": 0,
+        "inCredibleSet": false,
+        "magnitude": {
+          "mean": 0.5,
+          "sd": 0,
+          "unit": "L/min"
+        },
+        "onsetEstimate": 48
+      },
+      {
+        "id": "Z2",
+        "label": "Leak in Z2",
+        "kind": "leak",
+        "location": {
+          "type": "zone",
+          "id": "Z2"
+        },
+        "probability": 0,
+        "inCredibleSet": false,
+        "magnitude": {
+          "mean": 0.5,
+          "sd": 0,
+          "unit": "L/min"
+        },
+        "onsetEstimate": 48
+      },
+      {
+        "id": "Z3",
+        "label": "Leak in Z3",
+        "kind": "leak",
+        "location": {
+          "type": "zone",
+          "id": "Z3"
+        },
+        "probability": 0,
+        "inCredibleSet": false,
+        "magnitude": {
+          "mean": 0.5,
+          "sd": 0,
+          "unit": "L/min"
+        },
+        "onsetEstimate": 48
+      },
+      {
+        "id": "MB",
+        "label": "Shared meter bias",
+        "kind": "bias",
+        "location": {
+          "type": "sensor",
+          "id": "M1"
+        },
+        "probability": 0,
+        "inCredibleSet": false,
+        "magnitude": {
+          "mean": 0.025,
+          "sd": 0,
+          "unit": "fraction"
+        },
+        "onsetEstimate": 34
+      }
+    ],
+    "credibleSet": [
+      "T1",
+      "T2"
+    ],
+    "ambiguity": [
+      {
+        "a": "T1",
+        "b": "T2",
+        "separationSigma": 0,
+        "indistinguishable": true
+      }
+    ],
+    "entropy": 0.6931,
+    "fit": {
+      "z": 0.29,
+      "ok": true,
+      "threshold": 4.5
+    },
+    "thresholds": {
+      "identifyAt": 0.95,
+      "dismissAt": 0.95,
+      "minMeterRows": 10,
+      "abstainAfterMin": 150
+    },
+    "evidence": {
+      "meterRows": 332,
+      "tankRows": 15,
+      "windowStart": 28
+    },
+    "diagnosis": null,
+    "probabilityHistory": [
+      {
+        "t": 50,
+        "entropy": 1.5724,
+        "p": {
+          "H0": 0,
+          "T1": 0.1378,
+          "T2": 0.1378,
+          "T3": 0.1011,
+          "T4": 0.1378,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0.0123,
+          "Z2": 0.0123,
+          "Z3": 0.0123,
+          "MB": 0.4487
+        }
+      },
+      {
+        "t": 50,
+        "entropy": 1.5724,
+        "p": {
+          "H0": 0,
+          "T1": 0.1378,
+          "T2": 0.1378,
+          "T3": 0.1011,
+          "T4": 0.1378,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0.0123,
+          "Z2": 0.0123,
+          "Z3": 0.0123,
+          "MB": 0.4487
+        }
+      },
+      {
+        "t": 51,
+        "entropy": 1.116,
+        "p": {
+          "H0": 0,
+          "T1": 0.0774,
+          "T2": 0.0774,
+          "T3": 0.0568,
+          "T4": 0.0774,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0.0069,
+          "Z2": 0.0069,
+          "Z3": 0.0069,
+          "MB": 0.6902
+        }
+      },
+      {
+        "t": 52,
+        "entropy": 1.4494,
+        "p": {
+          "H0": 0,
+          "T1": 0.1181,
+          "T2": 0.1181,
+          "T3": 0.0866,
+          "T4": 0.1181,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0.0105,
+          "Z2": 0.0105,
+          "Z3": 0.0105,
+          "MB": 0.5277
+        }
+      },
+      {
+        "t": 53,
+        "entropy": 1.7872,
+        "p": {
+          "H0": 0,
+          "T1": 0.2054,
+          "T2": 0.2054,
+          "T3": 0.1506,
+          "T4": 0.2054,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0.0183,
+          "Z2": 0.0183,
+          "Z3": 0.0183,
+          "MB": 0.1785
+        }
+      },
+      {
+        "t": 54,
+        "entropy": 1.6089,
+        "p": {
+          "H0": 0,
+          "T1": 0.2498,
+          "T2": 0.2498,
+          "T3": 0.1832,
+          "T4": 0.2498,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0.0222,
+          "Z2": 0.0222,
+          "Z3": 0.0222,
+          "MB": 0.0006
+        }
+      },
+      {
+        "t": 55,
+        "entropy": 1.6075,
+        "p": {
+          "H0": 0,
+          "T1": 0.2499,
+          "T2": 0.2499,
+          "T3": 0.1833,
+          "T4": 0.2499,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0.0222,
+          "Z2": 0.0222,
+          "Z3": 0.0222,
+          "MB": 0.0004
+        }
+      },
+      {
+        "t": 56,
+        "entropy": 1.6051,
+        "p": {
+          "H0": 0,
+          "T1": 0.25,
+          "T2": 0.25,
+          "T3": 0.1833,
+          "T4": 0.25,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0.0222,
+          "Z2": 0.0222,
+          "Z3": 0.0222,
+          "MB": 0.0001
+        }
+      },
+      {
+        "t": 57,
+        "entropy": 1.6051,
+        "p": {
+          "H0": 0,
+          "T1": 0.25,
+          "T2": 0.25,
+          "T3": 0.1833,
+          "T4": 0.25,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0.0222,
+          "Z2": 0.0222,
+          "Z3": 0.0222,
+          "MB": 0.0001
+        }
+      },
+      {
+        "t": 58,
+        "entropy": 1.6052,
+        "p": {
+          "H0": 0,
+          "T1": 0.25,
+          "T2": 0.25,
+          "T3": 0.1833,
+          "T4": 0.25,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0.0222,
+          "Z2": 0.0222,
+          "Z3": 0.0222,
+          "MB": 0.0001
+        }
+      },
+      {
+        "t": 59,
+        "entropy": 1.6051,
+        "p": {
+          "H0": 0,
+          "T1": 0.25,
+          "T2": 0.25,
+          "T3": 0.1833,
+          "T4": 0.25,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0.0222,
+          "Z2": 0.0222,
+          "Z3": 0.0222,
+          "MB": 0.0001
+        }
+      },
+      {
+        "t": 60,
+        "entropy": 1.6052,
+        "p": {
+          "H0": 0,
+          "T1": 0.25,
+          "T2": 0.25,
+          "T3": 0.1833,
+          "T4": 0.25,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0.0222,
+          "Z2": 0.0222,
+          "Z3": 0.0222,
+          "MB": 0.0001
+        }
+      },
+      {
+        "t": 61,
+        "entropy": 1.6052,
+        "p": {
+          "H0": 0,
+          "T1": 0.25,
+          "T2": 0.25,
+          "T3": 0.1833,
+          "T4": 0.25,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0.0222,
+          "Z2": 0.0222,
+          "Z3": 0.0222,
+          "MB": 0.0001
+        }
+      },
+      {
+        "t": 62,
+        "entropy": 1.6045,
+        "p": {
+          "H0": 0,
+          "T1": 0.25,
+          "T2": 0.25,
+          "T3": 0.1833,
+          "T4": 0.25,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0.0222,
+          "Z2": 0.0222,
+          "Z3": 0.0222,
+          "MB": 0
+        }
+      },
+      {
+        "t": 63,
+        "entropy": 1.6045,
+        "p": {
+          "H0": 0,
+          "T1": 0.25,
+          "T2": 0.25,
+          "T3": 0.1833,
+          "T4": 0.25,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0.0222,
+          "Z2": 0.0222,
+          "Z3": 0.0222,
+          "MB": 0
+        }
+      },
+      {
+        "t": 64,
+        "entropy": 1.6045,
+        "p": {
+          "H0": 0,
+          "T1": 0.25,
+          "T2": 0.25,
+          "T3": 0.1833,
+          "T4": 0.25,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0.0222,
+          "Z2": 0.0222,
+          "Z3": 0.0222,
+          "MB": 0
+        }
+      },
+      {
+        "t": 65,
+        "entropy": 1.6045,
+        "p": {
+          "H0": 0,
+          "T1": 0.25,
+          "T2": 0.25,
+          "T3": 0.1833,
+          "T4": 0.25,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0.0222,
+          "Z2": 0.0222,
+          "Z3": 0.0222,
+          "MB": 0
+        }
+      },
+      {
+        "t": 66,
+        "entropy": 1.6045,
+        "p": {
+          "H0": 0,
+          "T1": 0.25,
+          "T2": 0.25,
+          "T3": 0.1833,
+          "T4": 0.25,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0.0222,
+          "Z2": 0.0222,
+          "Z3": 0.0222,
+          "MB": 0
+        }
+      },
+      {
+        "t": 67,
+        "entropy": 1.6045,
+        "p": {
+          "H0": 0,
+          "T1": 0.25,
+          "T2": 0.25,
+          "T3": 0.1833,
+          "T4": 0.25,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0.0222,
+          "Z2": 0.0222,
+          "Z3": 0.0222,
+          "MB": 0
+        }
+      },
+      {
+        "t": 68,
+        "entropy": 1.6045,
+        "p": {
+          "H0": 0,
+          "T1": 0.25,
+          "T2": 0.25,
+          "T3": 0.1833,
+          "T4": 0.25,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0.0222,
+          "Z2": 0.0222,
+          "Z3": 0.0222,
+          "MB": 0
+        }
+      },
+      {
+        "t": 69,
+        "entropy": 1.6045,
+        "p": {
+          "H0": 0,
+          "T1": 0.25,
+          "T2": 0.25,
+          "T3": 0.1833,
+          "T4": 0.25,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0.0222,
+          "Z2": 0.0222,
+          "Z3": 0.0222,
+          "MB": 0
+        }
+      },
+      {
+        "t": 70,
+        "entropy": 1.6045,
+        "p": {
+          "H0": 0,
+          "T1": 0.25,
+          "T2": 0.25,
+          "T3": 0.1833,
+          "T4": 0.25,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0.0222,
+          "Z2": 0.0222,
+          "Z3": 0.0222,
+          "MB": 0
+        }
+      },
+      {
+        "t": 71,
+        "entropy": 1.6045,
+        "p": {
+          "H0": 0,
+          "T1": 0.25,
+          "T2": 0.25,
+          "T3": 0.1833,
+          "T4": 0.25,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0.0222,
+          "Z2": 0.0222,
+          "Z3": 0.0222,
+          "MB": 0
+        }
+      },
+      {
+        "t": 72,
+        "entropy": 1.6045,
+        "p": {
+          "H0": 0,
+          "T1": 0.25,
+          "T2": 0.25,
+          "T3": 0.1833,
+          "T4": 0.25,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0.0222,
+          "Z2": 0.0222,
+          "Z3": 0.0222,
+          "MB": 0
+        }
+      },
+      {
+        "t": 73,
+        "entropy": 1.6045,
+        "p": {
+          "H0": 0,
+          "T1": 0.25,
+          "T2": 0.25,
+          "T3": 0.1833,
+          "T4": 0.25,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0.0222,
+          "Z2": 0.0222,
+          "Z3": 0.0222,
+          "MB": 0
+        }
+      },
+      {
+        "t": 74,
+        "entropy": 1.3896,
+        "p": {
+          "H0": 0,
+          "T1": 0.3333,
+          "T2": 0.3333,
+          "T3": 0.2444,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0.0296,
+          "Z2": 0.0296,
+          "Z3": 0.0296,
+          "MB": 0
+        }
+      },
+      {
+        "t": 75,
+        "entropy": 1.3896,
+        "p": {
+          "H0": 0,
+          "T1": 0.3333,
+          "T2": 0.3333,
+          "T3": 0.2444,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0.0296,
+          "Z2": 0.0296,
+          "Z3": 0.0296,
+          "MB": 0
+        }
+      },
+      {
+        "t": 76,
+        "entropy": 1.3896,
+        "p": {
+          "H0": 0,
+          "T1": 0.3333,
+          "T2": 0.3333,
+          "T3": 0.2444,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0.0296,
+          "Z2": 0.0296,
+          "Z3": 0.0296,
+          "MB": 0
+        }
+      },
+      {
+        "t": 77,
+        "entropy": 1.3896,
+        "p": {
+          "H0": 0,
+          "T1": 0.3333,
+          "T2": 0.3333,
+          "T3": 0.2444,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0.0296,
+          "Z2": 0.0296,
+          "Z3": 0.0296,
+          "MB": 0
+        }
+      },
+      {
+        "t": 78,
+        "entropy": 1.0887,
+        "p": {
+          "H0": 0,
+          "T1": 0.3659,
+          "T2": 0.3659,
+          "T3": 0.2683,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 79,
+        "entropy": 1.0887,
+        "p": {
+          "H0": 0,
+          "T1": 0.3659,
+          "T2": 0.3659,
+          "T3": 0.2683,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 80,
+        "entropy": 1.0887,
+        "p": {
+          "H0": 0,
+          "T1": 0.3659,
+          "T2": 0.3659,
+          "T3": 0.2683,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 81,
+        "entropy": 1.0887,
+        "p": {
+          "H0": 0,
+          "T1": 0.3659,
+          "T2": 0.3659,
+          "T3": 0.2683,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 82,
+        "entropy": 1.0887,
+        "p": {
+          "H0": 0,
+          "T1": 0.3659,
+          "T2": 0.3659,
+          "T3": 0.2683,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 83,
+        "entropy": 1.0887,
+        "p": {
+          "H0": 0,
+          "T1": 0.3659,
+          "T2": 0.3659,
+          "T3": 0.2683,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 84,
+        "entropy": 1.0887,
+        "p": {
+          "H0": 0,
+          "T1": 0.3659,
+          "T2": 0.3659,
+          "T3": 0.2683,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 85,
+        "entropy": 1.0887,
+        "p": {
+          "H0": 0,
+          "T1": 0.3659,
+          "T2": 0.3659,
+          "T3": 0.2683,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 86,
+        "entropy": 1.0887,
+        "p": {
+          "H0": 0,
+          "T1": 0.3659,
+          "T2": 0.3659,
+          "T3": 0.2683,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 87,
+        "entropy": 1.0887,
+        "p": {
+          "H0": 0,
+          "T1": 0.3659,
+          "T2": 0.3659,
+          "T3": 0.2683,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 88,
+        "entropy": 1.0887,
+        "p": {
+          "H0": 0,
+          "T1": 0.3659,
+          "T2": 0.3659,
+          "T3": 0.2683,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 89,
+        "entropy": 1.0887,
+        "p": {
+          "H0": 0,
+          "T1": 0.3659,
+          "T2": 0.3659,
+          "T3": 0.2683,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 90,
+        "entropy": 1.0887,
+        "p": {
+          "H0": 0,
+          "T1": 0.3659,
+          "T2": 0.3659,
+          "T3": 0.2683,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 91,
+        "entropy": 1.0887,
+        "p": {
+          "H0": 0,
+          "T1": 0.3659,
+          "T2": 0.3659,
+          "T3": 0.2683,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 92,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 93,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 94,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 95,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 96,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 97,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 98,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 99,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 100,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 101,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 102,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 103,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 104,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 105,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 106,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 107,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 108,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 109,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 110,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 111,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 112,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 113,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 114,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 115,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 116,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 117,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 118,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 119,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 120,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 121,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 122,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 123,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 124,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 125,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 126,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 127,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 128,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 129,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 130,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 131,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 132,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 133,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 134,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 135,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 136,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 137,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 138,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 139,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 140,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 141,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 142,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 143,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 144,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 145,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 146,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 147,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 148,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 149,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 150,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 151,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 152,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 153,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 154,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 155,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 156,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 157,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 158,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 159,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 160,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 161,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 162,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 163,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 164,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 165,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 166,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 167,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 168,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 169,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 170,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 171,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 172,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 173,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 174,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 175,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 176,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 177,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 178,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 179,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 180,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 181,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 182,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 183,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 184,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 185,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 186,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 187,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 188,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 189,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 190,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 191,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 192,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 193,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 194,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 195,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 196,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 197,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 198,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 199,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 200,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 201,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 202,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 203,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 204,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 205,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 206,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 207,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 208,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 209,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 210,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 211,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 212,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 213,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 214,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 215,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 216,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 217,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 218,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 219,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 220,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 221,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 222,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 223,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 224,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 225,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 226,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 227,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 228,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 229,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 230,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 231,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 232,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 233,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 234,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 235,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 236,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 237,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 238,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 239,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 240,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 241,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 242,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 243,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 244,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 245,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 246,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 247,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 248,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 249,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 250,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 251,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 252,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 253,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 254,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 255,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 256,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 257,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 258,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 259,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 260,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 261,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 262,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 263,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 264,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 265,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 266,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 267,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 268,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 269,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 270,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 271,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 272,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 273,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 274,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 275,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 276,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 277,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 278,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 279,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 280,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 281,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 282,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 283,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 284,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 285,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 286,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 287,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 288,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 289,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 290,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 291,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 292,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 293,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 294,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 295,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 296,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 297,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 298,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 299,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 300,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 301,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 302,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 303,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 304,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 305,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 306,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 307,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 308,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 309,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 310,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 311,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 312,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 313,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 314,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 315,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 316,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 317,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 318,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 319,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 320,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 321,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 322,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 323,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 324,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 325,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 326,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 327,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 328,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 329,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 330,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 331,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 332,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 333,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 334,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 335,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 336,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 337,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 338,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 339,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 340,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 341,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 342,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 343,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 344,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 345,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 346,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 347,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 348,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 349,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 350,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 351,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 352,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 353,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 354,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 355,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 356,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 357,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 358,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      },
+      {
+        "t": 359,
+        "entropy": 0.6931,
+        "p": {
+          "H0": 0,
+          "T1": 0.5,
+          "T2": 0.5,
+          "T3": 0,
+          "T4": 0,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0,
+          "Z2": 0,
+          "Z3": 0,
+          "MB": 0
+        }
+      }
+    ]
+  },
+  "experiments": [],
+  "proposals": [],
+  "pendingApproval": null,
+  "corrections": [],
+  "production": {
+    "lotsTotal": 42,
+    "lotsDone": 42,
+    "lotsRunning": 0,
+    "lotsPending": 0,
+    "lotsHeld": 0,
+    "lotsScrapped": 0,
+    "lateStarts": 0,
+    "missedDeadlines": 0,
+    "startDelayMinutes": 0,
+    "lotsMovedByFabtrace": 0
+  },
+  "water": {
+    "basis": "FABTRACE estimates from its own measurements; not ground truth",
+    "meteredVolumeL": 12970.22,
+    "expectedVolumeL": 12119.7,
+    "unexplainedVolumeL": 850.52,
+    "validMinutes": 360,
+    "currentUnexplainedLpm": 0.02,
+    "estimatedLossRateLpm": 3.97,
+    "diagnosticWaterUsedL": 0,
+    "costPerLitreLost": 0.01,
+    "currency": "USD",
+    "costStatus": "illustrative placeholder values — replace with site data; not sourced industrial prices"
+  },
+  "lastEventSeq": 13,
+  "events": [
+    {
+      "seq": 1,
+      "t": 50,
+      "type": "anomaly.detected",
+      "severity": "warning",
+      "title": "Anomaly detected",
+      "text": "Shared meter reads above the schedule-based expectation by 3.48 L/min on average since 48 min (CUSUM statistic crossed 9). Detection says something is wrong — not where.",
+      "refs": {},
+      "data": {
+        "tau": 48,
+        "excess": 3.4768,
+        "dir": "above",
+        "source": "cusum"
+      }
+    },
+    {
+      "seq": 2,
+      "t": 50,
+      "type": "experiment.none",
+      "severity": "info",
+      "title": "No experiment run",
+      "text": "Best option (Z2 to 95% pressure for 15 min) gains only 0.004 nats for a cost of 0.03 — not worth doing. Rejected: L110: lot L110 is a hot lot with a fixed start; L111: lot L111 is a hot lot with a fixed start; L112: lot L112 is a hot lot with a fixed start; L113: lot L113 is a hot lot with a fixed start.",
+      "refs": {},
+      "data": {}
+    },
+    {
+      "seq": 3,
+      "t": 80,
+      "type": "experiment.none",
+      "severity": "info",
+      "title": "No experiment run",
+      "text": "Best option (Z3 to 95% pressure for 15 min) gains only 0.000 nats for a cost of 0.03 — not worth doing. Rejected: L112: lot L112 is a hot lot with a fixed start; L113: lot L113 is a hot lot with a fixed start; L114: lot L114 is a hot lot with a fixed start; L115: lot L115 is a hot lot with a fixed start.",
+      "refs": {},
+      "data": {}
+    },
+    {
+      "seq": 4,
+      "t": 110,
+      "type": "experiment.none",
+      "severity": "info",
+      "title": "No experiment run",
+      "text": "Best option (Z3 to 95% pressure for 15 min) gains only 0.000 nats for a cost of 0.03 — not worth doing. Rejected: L117: lot L117 is a hot lot with a fixed start; L118: lot L118 is a hot lot with a fixed start; L119: lot L119 is a hot lot with a fixed start; L120: lot L120 is a hot lot with a fixed start.",
+      "refs": {},
+      "data": {}
+    },
+    {
+      "seq": 5,
+      "t": 140,
+      "type": "experiment.none",
+      "severity": "info",
+      "title": "No experiment run",
+      "text": "Best option (Z2 to 95% pressure for 15 min) gains only 0.000 nats for a cost of 0.03 — not worth doing. Rejected: L123: lot L123 is a hot lot with a fixed start; L124: lot L124 is a hot lot with a fixed start; L125: lot L125 is a hot lot with a fixed start; L126: lot L126 is a hot lot with a fixed start.",
+      "refs": {},
+      "data": {}
+    },
+    {
+      "seq": 6,
+      "t": 170,
+      "type": "experiment.none",
+      "severity": "info",
+      "title": "No experiment run",
+      "text": "Best option (Z3 to 95% pressure for 15 min) gains only 0.000 nats for a cost of 0.03 — not worth doing. Rejected: L123: lot L123 is a hot lot with a fixed start; L124: lot L124 is a hot lot with a fixed start; L125: lot L125 is a hot lot with a fixed start; L126: lot L126 is a hot lot with a fixed start.",
+      "refs": {},
+      "data": {}
+    },
+    {
+      "seq": 7,
+      "t": 200,
+      "type": "experiment.none",
+      "severity": "info",
+      "title": "No experiment run",
+      "text": "Best option (Z3 to 95% pressure for 15 min) gains only 0.000 nats for a cost of 0.03 — not worth doing. Rejected: L129: lot L129 is a hot lot with a fixed start; L130: lot L130 is a hot lot with a fixed start; L131: lot L131 is a hot lot with a fixed start; L132: lot L132 is a hot lot with a fixed start.",
+      "refs": {},
+      "data": {}
+    },
+    {
+      "seq": 8,
+      "t": 201,
+      "type": "diagnosis.abstained",
+      "severity": "warning",
+      "title": "Unable to justify a conclusion",
+      "text": "After 151 min the leading explanation has P = 0.50; the 95% credible set is {T1, T2}. FABTRACE abstains from equipment action and requests an inspection of those candidates.",
+      "refs": {},
+      "data": {
+        "reason": "insufficient-evidence",
+        "credible": [
+          "T1",
+          "T2"
+        ]
+      }
+    },
+    {
+      "seq": 9,
+      "t": 230,
+      "type": "experiment.none",
+      "severity": "info",
+      "title": "No experiment run",
+      "text": "Best option (Z1 to 95% pressure for 15 min) gains only 0.000 nats for a cost of 0.03 — not worth doing. Rejected: L133: lot L133 is a hot lot with a fixed start; L134: lot L134 is a hot lot with a fixed start; L135: lot L135 is a hot lot with a fixed start; L136: lot L136 is a hot lot with a fixed start.",
+      "refs": {},
+      "data": {}
+    },
+    {
+      "seq": 10,
+      "t": 260,
+      "type": "experiment.none",
+      "severity": "info",
+      "title": "No experiment run",
+      "text": "Best option (Z2 to 95% pressure for 15 min) gains only 0.000 nats for a cost of 0.03 — not worth doing. Rejected: L133: lot L133 is a hot lot with a fixed start; L134: lot L134 is a hot lot with a fixed start; L135: lot L135 is a hot lot with a fixed start; L136: lot L136 is a hot lot with a fixed start.",
+      "refs": {},
+      "data": {}
+    },
+    {
+      "seq": 11,
+      "t": 290,
+      "type": "experiment.none",
+      "severity": "info",
+      "title": "No experiment run",
+      "text": "Best option (Z2 to 95% pressure for 15 min) gains only 0.000 nats for a cost of 0.03 — not worth doing. Rejected: L137: lot L137 is a hot lot with a fixed start; L138: lot L138 is a hot lot with a fixed start; L139: lot L139 is a hot lot with a fixed start; L140: lot L140 is a hot lot with a fixed start.",
+      "refs": {},
+      "data": {}
+    },
+    {
+      "seq": 12,
+      "t": 320,
+      "type": "experiment.none",
+      "severity": "info",
+      "title": "No experiment run",
+      "text": "Best option (Z1 to 95% pressure for 15 min) gains only 0.000 nats for a cost of 0.03 — not worth doing. Rejected: isolation Z2: Z2 may not be isolated (shared recirculation header).",
+      "refs": {},
+      "data": {}
+    },
+    {
+      "seq": 13,
+      "t": 350,
+      "type": "experiment.none",
+      "severity": "info",
+      "title": "No experiment run",
+      "text": "Best option (isolate idle Z1 for 8 min) gains only 0.000 nats for a cost of 0.05 — not worth doing. Rejected: pressure Z1: window extends past the planning horizon; pressure Z2: window extends past the planning horizon; pressure Z3: window extends past the planning horizon; isolation Z2: Z2 may not be isolated (shared recirculation header).",
+      "refs": {},
+      "data": {}
+    }
+  ]
+}

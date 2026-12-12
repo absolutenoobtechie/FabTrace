@@ -1,0 +1,124 @@
+{
+  "contractVersion": "2.1.0",
+  "status": {
+    "mode": "monitoring",
+    "phase": "resolved",
+    "headline": "T2 found, fixed and re-measured.",
+    "detail": "No renewed anomaly for 30 min after the action. Re-measured abnormal draw: 0.01 ± 0.46 L/min (was 3.77 L/min before the action).",
+    "confidence": "high",
+    "insufficientEvidence": false,
+    "insufficientReason": null,
+    "incident": 1
+  },
+  "sensorHealth": {
+    "meterNoiseDatasheet": 0.35,
+    "meterNoiseEstimate": 0.3314,
+    "dropouts": 0,
+    "outliersRejected": 0,
+    "meterFlagged": false,
+    "meterCorrectionGain": 1,
+    "lotVariability": {
+      "relativeSd": 0.0062,
+      "lotsMeasured": 19,
+      "note": "upper 80% credible bound of the lot-to-lot draw variation, learnt online"
+    }
+  },
+  "diagnosis": {
+    "hypothesis": "T2",
+    "label": "T2 over-consuming",
+    "location": {
+      "type": "tool",
+      "id": "T2"
+    },
+    "probability": 1,
+    "magnitude": {
+      "mean": 3.7723,
+      "sd": 0.2212,
+      "unit": "L/min"
+    },
+    "onsetEstimate": 34,
+    "identifiedAt": 92,
+    "incident": 1,
+    "profile": "constant",
+    "intermittent": null,
+    "intervention": {
+      "option": "act-now",
+      "reason": "Expected to save about 555 L (at least 522 L at the cautious size estimate) over the 147 min that T2 is scheduled to run after the fix, against 20 L of flush water.",
+      "confidence": 1,
+      "expectedWaterSavedL": 554.5354,
+      "expectedWaterSavedLowL": 522.0192,
+      "interventionWaterL": 20,
+      "netWaterL": 534.5354,
+      "activeMinutesAfterFix": 147,
+      "delayMinutes": 3,
+      "downtimeMinutes": 17,
+      "economics": {
+        "status": "illustrative placeholder values — replace with site data; not sourced industrial prices",
+        "currency": "USD",
+        "waterSavedValue": 5.5454,
+        "interventionWaterValue": 0.2,
+        "interventionFixed": 25,
+        "productionCost": 23,
+        "net": -42.6546,
+        "breakEvenWaterCostPerM3": 89.7976,
+        "currentWaterCostPerM3": 10,
+        "note": "Placeholder prices. A positive water balance can still cost money at these prices; the decision rule uses water, not money."
+      },
+      "alternatives": [
+        {
+          "option": "act-now",
+          "netWaterL": 534.5354,
+          "netWaterLowL": 502.0192,
+          "delayMinutes": 3,
+          "downtimeMinutes": 17,
+          "chosen": true
+        },
+        {
+          "option": "defer",
+          "netWaterL": 0,
+          "netWaterLowL": 0,
+          "delayMinutes": 0,
+          "downtimeMinutes": 0,
+          "note": "loss continues until a later maintenance opportunity",
+          "chosen": false
+        }
+      ]
+    }
+  },
+  "corrections": [
+    {
+      "id": "R1",
+      "incident": 1,
+      "kind": "maintenance",
+      "target": "T2",
+      "hypothesis": "T2",
+      "status": "verified",
+      "approvedAt": 92,
+      "window": {
+        "start": 122,
+        "duration": 15,
+        "flushMinutes": 2
+      },
+      "completedAt": 139,
+      "verifiedAt": 169,
+      "summary": "Maintain T2 for 15 min from 122 min, then flush 2 min; L118 → 139 min. Running lots finish first.",
+      "verdict": "Re-measured abnormal draw: 0.01 ± 0.46 L/min (was 3.77 L/min before the action).",
+      "beforeAfter": {
+        "before": 3.7723,
+        "after": 0.0105,
+        "afterSd": 0.4637,
+        "unit": "L/min",
+        "remainingFraction": 0.0028
+      },
+      "verification": {
+        "plannedMinutes": 30,
+        "maxMinutes": 90,
+        "minutesObserved": 30,
+        "readings": 30,
+        "profile": "constant",
+        "reason": null
+      }
+    }
+  ],
+  "pendingApproval": null
+}

@@ -1,0 +1,80 @@
+{
+  "available": true,
+  "simulationOnly": true,
+  "metrics": {
+    "seed": 69,
+    "policy": "active",
+    "faultType": "tool",
+    "truth": "T2",
+    "magnitude": 4,
+    "noise": 0.35,
+    "outcome": "correct",
+    "identified": "T2",
+    "components": 1,
+    "profile": "step",
+    "truthIds": [
+      "T2"
+    ],
+    "identifiedAll": [
+      "T2"
+    ],
+    "componentsFound": 1,
+    "wrongIdentifications": 0,
+    "detectDelay": 14,
+    "falseAlarms": 0,
+    "localizeDelay": 56,
+    "clearedAt": 137,
+    "leakLoss": 0,
+    "excessDraw": 240,
+    "avoidableLoss": 240,
+    "freshIn": 18403.545277188874,
+    "reclaimUsed": 10800,
+    "utilityShort": 0,
+    "discharge": 5632.927178968529,
+    "diagnosticWater": 0,
+    "maintenanceWater": 20,
+    "corrections": 1,
+    "recoveryVerdicts": [
+      "verified"
+    ],
+    "maintenanceMinutes": 17,
+    "proposals": 2,
+    "falseAlarmRun": false,
+    "detected": true,
+    "heldLots": 0,
+    "batchesTotal": 42,
+    "batchesDone": 42,
+    "scrapped": 0,
+    "unfinished": 0,
+    "lateStarts": 0,
+    "missedDeadlines": 0,
+    "delayMinutes": 3,
+    "experiments": 1,
+    "rejectedActions": 0,
+    "violations": 0,
+    "balanceErrors": 0
+  },
+  "impact": {
+    "assumptions": {
+      "status": "illustrative placeholder values — replace with site data; not sourced industrial prices",
+      "currency": "USD",
+      "upwPerM3": 5,
+      "freshPerM3": 1.5,
+      "wastewaterPerM3": 3,
+      "lotDelayPerMin": 2,
+      "toolDowntimePerMin": 1,
+      "interventionFixed": 25
+    },
+    "avoidableLossL": 240,
+    "freshFeedForLossL": 320,
+    "diagnosticWaterL": 0,
+    "maintenanceWaterL": 20,
+    "costs": {
+      "waterLoss": 2.4,
+      "diagnosticWater": 0,
+      "interventions": 50,
+      "production": 23,
+      "total": 75.4
+    }
+  }
+}

@@ -1,0 +1,196 @@
+[
+  {
+    "seq": 1,
+    "t": 50,
+    "type": "anomaly.detected",
+    "severity": "warning",
+    "title": "Anomaly detected",
+    "text": "Shared meter reads above the schedule-based expectation by 3.48 L/min on average since 48 min (CUSUM statistic crossed 9). Detection says something is wrong — not where.",
+    "refs": {},
+    "data": {
+      "tau": 48,
+      "excess": 3.4768,
+      "dir": "above",
+      "source": "cusum"
+    }
+  },
+  {
+    "seq": 2,
+    "t": 50,
+    "type": "experiment.none",
+    "severity": "info",
+    "title": "No experiment run",
+    "text": "Best option (move lot L112 on T1 -2 min) gains only 0.064 nats for a cost of 0.05 — not worth doing. Rejected: pressure Z1: T1 is scheduled to run in 52–67 min; pressure tests need an idle zone; pressure Z3: T5 is scheduled to run in 52–67 min; pressure tests need an idle zone; isolation Z2: Z2 may not be isolated (shared recirculation header).",
+    "refs": {},
+    "data": {}
+  },
+  {
+    "seq": 3,
+    "t": 53,
+    "type": "approval.requested",
+    "severity": "action",
+    "title": "Experiment: move lot L112 on T1 -2 min",
+    "text": "“T1 over-consuming” and “T2 over-consuming” are 0.0σ apart on the evidence so far — the shared meter cannot tell them apart. Move lot L112 on T1 from 92 to 90 min (-2 min; permitted start window respected, deadline 134 min still met). This changes which tools draw water together, so the two explanations predict different meter readings. Over the next 60 min their predictions would differ by 0.0σ without the change and 13.2σ with it. Expected information gain 0.095 nats (all hypotheses) for a cost of 0.05.",
+    "refs": {
+      "proposal": "P1"
+    },
+    "data": {
+      "proposal": "P1",
+      "category": "experiment",
+      "expiresAt": 89
+    }
+  },
+  {
+    "seq": 4,
+    "t": 53,
+    "type": "experiment.approved",
+    "severity": "info",
+    "title": "Approved: Experiment: move lot L112 on T1 -2 min",
+    "text": "Approved by the operator.",
+    "refs": {
+      "proposal": "P1"
+    },
+    "data": {
+      "proposal": "P1",
+      "by": "operator"
+    }
+  },
+  {
+    "seq": 5,
+    "t": 53,
+    "type": "experiment.started",
+    "severity": "info",
+    "title": "Experiment 1: move lot L112 on T1 -2 min",
+    "text": "“T1 over-consuming” and “T2 over-consuming” are 0.0σ apart on the evidence so far — the shared meter cannot tell them apart. Move lot L112 on T1 from 92 to 90 min (-2 min; permitted start window respected, deadline 134 min still met). This changes which tools draw water together, so the two explanations predict different meter readings. Over the next 60 min their predictions would differ by 0.0σ without the change and 13.2σ with it. Expected information gain 0.095 nats (all hypotheses) for a cost of 0.05.",
+    "refs": {
+      "experiment": 1
+    },
+    "data": {
+      "exp": 1
+    }
+  },
+  {
+    "seq": 6,
+    "t": 92,
+    "type": "diagnosis.identified",
+    "severity": "warning",
+    "title": "Identified: T2 over-consuming",
+    "text": "P = 1.000 (next: T3 over-consuming, P = 0.000). Estimated size 3.77 ± 0.22 L/min. Fit check passed (residuals 1.0σ from noise level).",
+    "refs": {
+      "hypothesis": "T2"
+    },
+    "data": {
+      "h": "T2",
+      "p": 1,
+      "theta": 3.7723,
+      "sd": 0.2212,
+      "profile": "constant"
+    }
+  },
+  {
+    "seq": 7,
+    "t": 92,
+    "type": "experiment.observed",
+    "severity": "info",
+    "title": "Experiment 1 observed",
+    "text": "The evidence now favours “T2 over-consuming” over “T1 over-consuming”. T1 21%→0%, T2 21%→100%; uncertainty 1.79→0.00 nats.",
+    "refs": {
+      "experiment": 1
+    },
+    "data": {
+      "exp": 1,
+      "verdict": "separated"
+    }
+  },
+  {
+    "seq": 8,
+    "t": 92,
+    "type": "approval.requested",
+    "severity": "action",
+    "title": "Maintain T2",
+    "text": "Maintain T2 for 15 min from 122 min, then flush 2 min; L118 → 139 min. Running lots finish first.",
+    "refs": {
+      "proposal": "P2"
+    },
+    "data": {
+      "proposal": "P2",
+      "category": "correction",
+      "expiresAt": 121
+    }
+  },
+  {
+    "seq": 9,
+    "t": 92,
+    "type": "correction.approved",
+    "severity": "info",
+    "title": "Approved: Maintain T2",
+    "text": "Approved by the operator.",
+    "refs": {
+      "proposal": "P2"
+    },
+    "data": {
+      "proposal": "P2",
+      "by": "operator"
+    }
+  },
+  {
+    "seq": 10,
+    "t": 92,
+    "type": "correction.started",
+    "severity": "info",
+    "title": "Recovery planned",
+    "text": "Maintain T2 for 15 min from 122 min, then flush 2 min; L118 → 139 min. Running lots finish first.",
+    "refs": {
+      "correction": "R1"
+    },
+    "data": {
+      "recovery": "R1",
+      "kind": "maintenance"
+    }
+  },
+  {
+    "seq": 11,
+    "t": 122,
+    "type": "correction.executing",
+    "severity": "info",
+    "title": "Maintenance under way",
+    "text": "T2 is out of service.",
+    "refs": {
+      "correction": "R1"
+    },
+    "data": {
+      "recovery": "R1"
+    }
+  },
+  {
+    "seq": 12,
+    "t": 139,
+    "type": "recovery.verifying",
+    "severity": "info",
+    "title": "Recovery executed — verifying",
+    "text": "T2 back in service. Monitoring restarts on fresh readings to measure the actual effect.",
+    "refs": {
+      "correction": "R1"
+    },
+    "data": {
+      "recovery": "R1"
+    }
+  },
+  {
+    "seq": 13,
+    "t": 169,
+    "type": "recovery.verified",
+    "severity": "success",
+    "title": "Recovery verified",
+    "text": "No renewed anomaly for 30 min after the action. Re-measured abnormal draw: 0.01 ± 0.46 L/min (was 3.77 L/min before the action).",
+    "refs": {
+      "correction": "R1"
+    },
+    "data": {
+      "recovery": "R1",
+      "before": 3.7723,
+      "after": 0.0105,
+      "sd": 0.4637
+    }
+  }
+]

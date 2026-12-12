@@ -1,0 +1,691 @@
+{
+  "contractVersion": "2.1.0",
+  "units": {
+    "time": "min",
+    "flow": "L/min",
+    "volume": "L",
+    "pressure": "bar",
+    "probability": "0-1",
+    "information": "nats",
+    "separation": "sigma"
+  },
+  "tools": [
+    {
+      "id": "T1",
+      "index": 0,
+      "zone": "Z1",
+      "homeRecipe": "A",
+      "qualifiedRecipes": [
+        "A"
+      ]
+    },
+    {
+      "id": "T2",
+      "index": 1,
+      "zone": "Z1",
+      "homeRecipe": "A",
+      "qualifiedRecipes": [
+        "A"
+      ]
+    },
+    {
+      "id": "T3",
+      "index": 2,
+      "zone": "Z2",
+      "homeRecipe": "A",
+      "qualifiedRecipes": [
+        "A",
+        "B"
+      ]
+    },
+    {
+      "id": "T4",
+      "index": 3,
+      "zone": "Z2",
+      "homeRecipe": "B",
+      "qualifiedRecipes": [
+        "A",
+        "B"
+      ]
+    },
+    {
+      "id": "T5",
+      "index": 4,
+      "zone": "Z3",
+      "homeRecipe": "B",
+      "qualifiedRecipes": [
+        "B"
+      ]
+    },
+    {
+      "id": "T6",
+      "index": 5,
+      "zone": "Z3",
+      "homeRecipe": "B",
+      "qualifiedRecipes": [
+        "B"
+      ]
+    }
+  ],
+  "zones": [
+    {
+      "id": "Z1",
+      "index": 0,
+      "tools": [
+        "T1",
+        "T2"
+      ],
+      "isolatable": true,
+      "note": null
+    },
+    {
+      "id": "Z2",
+      "index": 1,
+      "tools": [
+        "T3",
+        "T4"
+      ],
+      "isolatable": false,
+      "note": "shares the recirculation return header; may not be valved off (pressure may be trimmed)"
+    },
+    {
+      "id": "Z3",
+      "index": 2,
+      "tools": [
+        "T5",
+        "T6"
+      ],
+      "isolatable": true,
+      "note": null
+    }
+  ],
+  "nodes": [
+    {
+      "id": "FRESH",
+      "kind": "source",
+      "label": "Fresh water supply"
+    },
+    {
+      "id": "UPW_PLANT",
+      "kind": "treatment",
+      "label": "UPW plant (RO + polishing)"
+    },
+    {
+      "id": "UPW_TANK",
+      "kind": "tank",
+      "label": "UPW storage tank"
+    },
+    {
+      "id": "HEADER",
+      "kind": "header",
+      "label": "UPW distribution header (shared meter M1)"
+    },
+    {
+      "id": "Z1",
+      "kind": "zone",
+      "label": "Zone Z1"
+    },
+    {
+      "id": "Z2",
+      "kind": "zone",
+      "label": "Zone Z2"
+    },
+    {
+      "id": "Z3",
+      "kind": "zone",
+      "label": "Zone Z3"
+    },
+    {
+      "id": "T1",
+      "kind": "tool",
+      "label": "Wet bench T1",
+      "zone": "Z1"
+    },
+    {
+      "id": "T2",
+      "kind": "tool",
+      "label": "Wet bench T2",
+      "zone": "Z1"
+    },
+    {
+      "id": "T3",
+      "kind": "tool",
+      "label": "Wet bench T3",
+      "zone": "Z2"
+    },
+    {
+      "id": "T4",
+      "kind": "tool",
+      "label": "Wet bench T4",
+      "zone": "Z2"
+    },
+    {
+      "id": "T5",
+      "kind": "tool",
+      "label": "Wet bench T5",
+      "zone": "Z3"
+    },
+    {
+      "id": "T6",
+      "kind": "tool",
+      "label": "Wet bench T6",
+      "zone": "Z3"
+    },
+    {
+      "id": "RECLAIM_TANK",
+      "kind": "tank",
+      "label": "Reclaim tank (utility grade)"
+    },
+    {
+      "id": "UTILITY",
+      "kind": "consumer",
+      "label": "Scrubbers + cooling-tower make-up"
+    },
+    {
+      "id": "DRAIN",
+      "kind": "sink",
+      "label": "Drain / wastewater treatment"
+    }
+  ],
+  "pipes": [
+    {
+      "id": "P_FEED",
+      "from": "FRESH",
+      "to": "UPW_PLANT",
+      "grade": "fresh",
+      "sensor": null
+    },
+    {
+      "id": "P_PRODUCT",
+      "from": "UPW_PLANT",
+      "to": "UPW_TANK",
+      "grade": "UPW",
+      "sensor": "FT_MAKEUP"
+    },
+    {
+      "id": "P_REJECT",
+      "from": "UPW_PLANT",
+      "to": "RECLAIM_TANK",
+      "grade": "reject",
+      "sensor": null
+    },
+    {
+      "id": "P_HEADER",
+      "from": "UPW_TANK",
+      "to": "HEADER",
+      "grade": "UPW",
+      "sensor": "M1"
+    },
+    {
+      "id": "P_Z1",
+      "from": "HEADER",
+      "to": "Z1",
+      "grade": "UPW",
+      "sensor": "PT_Z1"
+    },
+    {
+      "id": "P_Z2",
+      "from": "HEADER",
+      "to": "Z2",
+      "grade": "UPW",
+      "sensor": "PT_Z2"
+    },
+    {
+      "id": "P_Z3",
+      "from": "HEADER",
+      "to": "Z3",
+      "grade": "UPW",
+      "sensor": "PT_Z3"
+    },
+    {
+      "id": "P_T1",
+      "from": "Z1",
+      "to": "T1",
+      "grade": "UPW",
+      "sensor": null
+    },
+    {
+      "id": "P_T2",
+      "from": "Z1",
+      "to": "T2",
+      "grade": "UPW",
+      "sensor": null
+    },
+    {
+      "id": "P_T3",
+      "from": "Z2",
+      "to": "T3",
+      "grade": "UPW",
+      "sensor": null
+    },
+    {
+      "id": "P_T4",
+      "from": "Z2",
+      "to": "T4",
+      "grade": "UPW",
+      "sensor": null
+    },
+    {
+      "id": "P_T5",
+      "from": "Z3",
+      "to": "T5",
+      "grade": "UPW",
+      "sensor": null
+    },
+    {
+      "id": "P_T6",
+      "from": "Z3",
+      "to": "T6",
+      "grade": "UPW",
+      "sensor": null
+    },
+    {
+      "id": "P_T1_DRAIN",
+      "from": "T1",
+      "to": "DRAIN",
+      "grade": "spent",
+      "sensor": null
+    },
+    {
+      "id": "P_T2_DRAIN",
+      "from": "T2",
+      "to": "DRAIN",
+      "grade": "spent",
+      "sensor": null
+    },
+    {
+      "id": "P_T3_DRAIN",
+      "from": "T3",
+      "to": "DRAIN",
+      "grade": "spent",
+      "sensor": null
+    },
+    {
+      "id": "P_T4_DRAIN",
+      "from": "T4",
+      "to": "DRAIN",
+      "grade": "spent",
+      "sensor": null
+    },
+    {
+      "id": "P_T5_DRAIN",
+      "from": "T5",
+      "to": "DRAIN",
+      "grade": "spent",
+      "sensor": null
+    },
+    {
+      "id": "P_T6_DRAIN",
+      "from": "T6",
+      "to": "DRAIN",
+      "grade": "spent",
+      "sensor": null
+    },
+    {
+      "id": "P_T1_RECLAIM",
+      "from": "T1",
+      "to": "RECLAIM_TANK",
+      "grade": "rinse reclaim",
+      "sensor": null
+    },
+    {
+      "id": "P_T2_RECLAIM",
+      "from": "T2",
+      "to": "RECLAIM_TANK",
+      "grade": "rinse reclaim",
+      "sensor": null
+    },
+    {
+      "id": "P_T3_RECLAIM",
+      "from": "T3",
+      "to": "RECLAIM_TANK",
+      "grade": "rinse reclaim",
+      "sensor": null
+    },
+    {
+      "id": "P_T4_RECLAIM",
+      "from": "T4",
+      "to": "RECLAIM_TANK",
+      "grade": "rinse reclaim",
+      "sensor": null
+    },
+    {
+      "id": "P_T5_RECLAIM",
+      "from": "T5",
+      "to": "RECLAIM_TANK",
+      "grade": "rinse reclaim",
+      "sensor": null
+    },
+    {
+      "id": "P_T6_RECLAIM",
+      "from": "T6",
+      "to": "RECLAIM_TANK",
+      "grade": "rinse reclaim",
+      "sensor": null
+    },
+    {
+      "id": "P_Z1_FLUSH",
+      "from": "Z1",
+      "to": "DRAIN",
+      "grade": "flush",
+      "sensor": null
+    },
+    {
+      "id": "P_Z2_FLUSH",
+      "from": "Z2",
+      "to": "DRAIN",
+      "grade": "flush",
+      "sensor": null
+    },
+    {
+      "id": "P_Z3_FLUSH",
+      "from": "Z3",
+      "to": "DRAIN",
+      "grade": "flush",
+      "sensor": null
+    },
+    {
+      "id": "P_RECLAIM_UTIL",
+      "from": "RECLAIM_TANK",
+      "to": "UTILITY",
+      "grade": "utility",
+      "sensor": null
+    },
+    {
+      "id": "P_FRESH_UTIL",
+      "from": "FRESH",
+      "to": "UTILITY",
+      "grade": "fresh",
+      "sensor": null
+    },
+    {
+      "id": "P_OVERFLOW",
+      "from": "RECLAIM_TANK",
+      "to": "DRAIN",
+      "grade": "utility",
+      "sensor": null
+    }
+  ],
+  "sensors": [
+    {
+      "id": "M1",
+      "kind": "flow",
+      "unit": "L/min",
+      "location": "P_HEADER",
+      "label": "Shared header meter (only flow meter on the UPW side)"
+    },
+    {
+      "id": "LT_UPW",
+      "kind": "level",
+      "unit": "L",
+      "location": "UPW_TANK",
+      "label": "UPW tank level"
+    },
+    {
+      "id": "FT_MAKEUP",
+      "kind": "flow",
+      "unit": "L/min",
+      "location": "P_PRODUCT",
+      "label": "UPW make-up flow"
+    },
+    {
+      "id": "PT_Z1",
+      "kind": "pressure",
+      "unit": "bar",
+      "location": "Z1",
+      "label": "Z1 supply pressure"
+    },
+    {
+      "id": "PT_Z2",
+      "kind": "pressure",
+      "unit": "bar",
+      "location": "Z2",
+      "label": "Z2 supply pressure"
+    },
+    {
+      "id": "PT_Z3",
+      "kind": "pressure",
+      "unit": "bar",
+      "location": "Z3",
+      "label": "Z3 supply pressure"
+    },
+    {
+      "id": "LT_RECLAIM",
+      "kind": "level",
+      "unit": "L",
+      "location": "RECLAIM_TANK",
+      "label": "Reclaim tank level"
+    },
+    {
+      "id": "MES",
+      "kind": "state",
+      "unit": null,
+      "location": "tools",
+      "label": "Tool states and running lots (manufacturing execution system)"
+    }
+  ],
+  "tanks": [
+    {
+      "id": "UPW_TANK",
+      "capacity": 8000,
+      "reserve": 600,
+      "unit": "L",
+      "grade": "UPW"
+    },
+    {
+      "id": "RECLAIM_TANK",
+      "capacity": 2500,
+      "reserve": 0,
+      "unit": "L",
+      "grade": "utility"
+    }
+  ],
+  "upwPlant": {
+    "productCapLpm": 90,
+    "recovery": 0.75
+  },
+  "reclaim": {
+    "rinseFraction": 0.6,
+    "servesOnly": "UTILITY"
+  },
+  "utilityDemandLpm": 30,
+  "freshAllowanceLpm": 160,
+  "pressure": {
+    "nominalBar": 4,
+    "minFraction": 0.95
+  },
+  "flushProcedure": {
+    "zoneMinutes": 3,
+    "zoneRate": 12,
+    "toolMinutes": 2,
+    "toolRate": 10
+  },
+  "recipes": {
+    "A": {
+      "id": "A",
+      "name": "SC1 clean + quick-dump rinse",
+      "durationMin": 30,
+      "totalL": 294,
+      "phases": [
+        {
+          "name": "pre-rinse",
+          "minutes": 6,
+          "drawLpm": 11,
+          "reclaimable": true
+        },
+        {
+          "name": "SC1 chemical",
+          "minutes": 8,
+          "drawLpm": 3,
+          "reclaimable": false
+        },
+        {
+          "name": "quick-dump rinse",
+          "minutes": 10,
+          "drawLpm": 15,
+          "reclaimable": true
+        },
+        {
+          "name": "final rinse",
+          "minutes": 6,
+          "drawLpm": 9,
+          "reclaimable": true
+        }
+      ]
+    },
+    "B": {
+      "id": "B",
+      "name": "HF dip + cascade rinse",
+      "durationMin": 26,
+      "totalL": 280,
+      "phases": [
+        {
+          "name": "HF dip",
+          "minutes": 4,
+          "drawLpm": 4,
+          "reclaimable": false
+        },
+        {
+          "name": "cascade rinse",
+          "minutes": 10,
+          "drawLpm": 16,
+          "reclaimable": true
+        },
+        {
+          "name": "spin rinse",
+          "minutes": 8,
+          "drawLpm": 7,
+          "reclaimable": true
+        },
+        {
+          "name": "final rinse",
+          "minutes": 4,
+          "drawLpm": 12,
+          "reclaimable": true
+        }
+      ]
+    }
+  },
+  "hypotheses": [
+    {
+      "id": "H0",
+      "kind": "none",
+      "label": "Normal operation",
+      "location": {
+        "type": "none",
+        "id": null
+      },
+      "magnitudeUnit": null
+    },
+    {
+      "id": "T1",
+      "kind": "tool",
+      "label": "T1 over-consuming",
+      "location": {
+        "type": "tool",
+        "id": "T1"
+      },
+      "magnitudeUnit": "L/min"
+    },
+    {
+      "id": "T2",
+      "kind": "tool",
+      "label": "T2 over-consuming",
+      "location": {
+        "type": "tool",
+        "id": "T2"
+      },
+      "magnitudeUnit": "L/min"
+    },
+    {
+      "id": "T3",
+      "kind": "tool",
+      "label": "T3 over-consuming",
+      "location": {
+        "type": "tool",
+        "id": "T3"
+      },
+      "magnitudeUnit": "L/min"
+    },
+    {
+      "id": "T4",
+      "kind": "tool",
+      "label": "T4 over-consuming",
+      "location": {
+        "type": "tool",
+        "id": "T4"
+      },
+      "magnitudeUnit": "L/min"
+    },
+    {
+      "id": "T5",
+      "kind": "tool",
+      "label": "T5 over-consuming",
+      "location": {
+        "type": "tool",
+        "id": "T5"
+      },
+      "magnitudeUnit": "L/min"
+    },
+    {
+      "id": "T6",
+      "kind": "tool",
+      "label": "T6 over-consuming",
+      "location": {
+        "type": "tool",
+        "id": "T6"
+      },
+      "magnitudeUnit": "L/min"
+    },
+    {
+      "id": "Z1",
+      "kind": "leak",
+      "label": "Leak in Z1",
+      "location": {
+        "type": "zone",
+        "id": "Z1"
+      },
+      "magnitudeUnit": "L/min"
+    },
+    {
+      "id": "Z2",
+      "kind": "leak",
+      "label": "Leak in Z2",
+      "location": {
+        "type": "zone",
+        "id": "Z2"
+      },
+      "magnitudeUnit": "L/min"
+    },
+    {
+      "id": "Z3",
+      "kind": "leak",
+      "label": "Leak in Z3",
+      "location": {
+        "type": "zone",
+        "id": "Z3"
+      },
+      "magnitudeUnit": "L/min"
+    },
+    {
+      "id": "MB",
+      "kind": "bias",
+      "label": "Shared meter bias",
+      "location": {
+        "type": "sensor",
+        "id": "M1"
+      },
+      "magnitudeUnit": "fraction (gain error)"
+    }
+  ],
+  "waterGrades": [
+    {
+      "id": "UPW",
+      "use": "all process steps; produced from fresh water only"
+    },
+    {
+      "id": "utility",
+      "use": "scrubbers and cooling-tower make-up only; never returned to UPW"
+    }
+  ]
+}

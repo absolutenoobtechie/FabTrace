@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FABTRACE: where is the water going?</title>
+  <meta name="description" content="FABTRACE is an interactive, simulated water investigation inside a semiconductor production section.">
+  <meta name="theme-color" content="#f3ece0">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Cpath d=%22M20 4C27 15 32 21 32 27a12 12 0 0 1-24 0c0-6 5-12 12-23Z%22 fill=%22%23ee5a24%22/%3E%3C/svg%3E">
+  <link rel="preload" href="app/fonts/ArchivoBlack-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="app/v3-style.css">
+  <link rel="stylesheet" href="app/v4-style.css">
+  <link rel="stylesheet" href="app/x/fabtrace.css">
+</head>
+<body data-mode="experience">
+  <a class="skip-link" href="#operate">Skip to the live factory</a>
+  <section id="entranceView" class="ent" aria-labelledby="entranceTitle">
+    <canvas class="ent-canvas" aria-hidden="true"></canvas>
+    <header class="ent-top">
+      <a class="ent-brand" href="#entrance" aria-label="FABTRACE"><span class="drop-mark" aria-hidden="true"></span>FABTRACE</a>
+      <span id="entranceStatus" class="ent-status"><i></i>Starting the simulation…</span>
+      <button class="ent-skip" type="button" data-intent="operate">Skip to the factory <span aria-hidden="true">→</span></button>
+    </header>
+    <div class="ent-layout">
+      <div class="ent-copy">
+        <p class="kicker">A water investigation inside a simulated chip factory</p>
+        <h1 id="entranceTitle">Where is the<br><em>water going?</em></h1>
+        <p class="ent-lede">Chip factories wash every wafer in ultrapure water. When one shared meter reads more than the plan, FABTRACE finds out why, without guessing and without stopping production.</p>
+        <nav class="ent-menu" aria-labelledby="entranceQuestion">
+          <p id="entranceQuestion" class="ent-q">What would you like to explore?</p>
+          <button type="button" data-intent="discover" data-hover="discover"><span class="n">01</span><span class="v">Discover</span><span class="d">Understand the problem and the idea</span></button>
+          <button type="button" data-intent="operate" data-hover="operate"><span class="n">02</span><span class="v">Operate</span><span class="d">Enter the factory and follow a live investigation</span></button>
+          <button type="button" data-intent="challenge" data-hover="challenge"><span class="n">03</span><span class="v">Challenge</span><span class="d">Water shortages, uncertainty, hard limits</span></button>
+          <button type="button" data-intent="validate" data-hover="validate"><span class="n">04</span><span class="v">Validate</span><span class="d">Method, benchmark evidence, Judge reveal</span></button>
+        </nav>
+      </div>
+      <div class="ent-stage" aria-hidden="true"></div>
+    </div>
+    <div class="ent-pins" aria-hidden="true">
+      <span class="ent-pin" data-pin="discover"><b>01</b>Discover<small>Purification plant</small></span>
+      <span class="ent-pin" data-pin="operate"><b>02</b>Operate<small>The fab</small></span>
+      <span class="ent-pin" data-pin="challenge"><b>03</b>Challenge<small>The reservoir</small></span>
+      <span class="ent-pin" data-pin="validate"><b>04</b>Validate<small>Science lab</small></span>
+    </div>
+    <footer class="ent-foot"><span>SIMULATED SEMICONDUCTOR FACILITY</span><span>SCIENTIFIC PROTOTYPE · NO REAL-FACTORY CLAIM</span></footer>
+  </section>
+
+  <div id="appShell" hidden>
+  <header class="site-header">
+    <a class="brand" href="#entrance" aria-label="FABTRACE entrance"><span class="drop-mark" aria-hidden="true"></span><span class="brand-word">FABTRACE</span></a>
+    <nav class="route-nav" aria-label="Experiences">
+      <button class="nav-button" type="button" data-view="discover">Discover</button>
+      <button class="nav-button" type="button" data-view="investigate">Operate</button>
+      <button class="nav-button" type="button" data-view="challenge">Challenge</button>
+      <button class="nav-button" type="button" data-view="validate">Validate</button>
+    </nav>
+    <div class="header-actions">
+      <div class="mode-switch" role="group" aria-label="Presentation mode"><button type="button" data-mode-set="experience" aria-pressed="true">Experience</button><button type="button" data-mode-set="engineering" aria-pressed="false">Engineering</button></div>
+      <button id="truthButton" class="truth-button" type="button" aria-pressed="false" title="Hidden fault status. Opens the Judge view; revealing needs a second, explicit click."><span class="truth-dot"></span><span id="truthLabel">Truth sealed</span></button>
+    </div>
+  </header>
+
+  <main>
+    <section id="view-investigate" class="view investigate-view">
+      <section id="experienceMode" class="xp" aria-label="Experience mode"></section>
+      <section id="engineeringMode" class="eng" aria-label="Engineering mode" hidden>
+        <section class="control-strip" aria-label="Simulation controls">
+    <button id="scenarioButton" class="scenario-button" type="button"><span class="micro-label">CASE</span><strong id="scenarioName">Loading…</strong><span class="text-link">change</span></button>
+    <div class="clock-readout"><span class="micro-label">LIVE CLOCK</span><strong id="clock">000</strong><span>/ <span id="horizon">360</span> min</span></div>
+    <div class="transport" aria-label="Transport controls"><button id="resetButton" type="button" title="Reset (R)">Reset</button><button id="playButton" class="button-dark" type="button" title="Play or pause (Space)">Play</button><button id="stepButton" type="button" title="Advance exactly one minute (ArrowRight)">+1 minute</button><button id="nextButton" type="button" title="Run until the next engine decision (N)">Next decision</button></div>
+    <label class="speed-picker"><span>speed</span><select id="speedSelect" aria-label="Simulation speed"><option value="1">1 min/s</option><option value="3" selected>3 min/s</option><option value="8">8 min/s</option><option value="20">20 min/s</option></select></label>
+    <label class="pause-picker"><input id="pauseOnDecision" type="checkbox" checked><span>pause on decisions</span></label>
+    <div id="runtimeStatus" class="runtime-status" role="status" aria-live="polite">Connecting to the simulation…</div>
+    <p class="control-help">Play runs time · +1 minute takes one minute · Next decision runs until the engine needs an operator choice.</p>
+  </section>
+<section class="story-header" aria-labelledby="storyTitle"><div class="story-copy"><div class="eyebrow">FABTRACE / LIVE INVESTIGATION</div><div class="story-context">SIMULATED SEMICONDUCTOR LINE · PROCESS-GRADE WATER</div><h1 id="storyTitle">Find the water the meter cannot explain.</h1><p id="storySummary">FABTRACE monitors ultrapure water in a simulated semiconductor line. When a shared meter detects waste but cannot locate its source, FABTRACE safely changes the production schedule to create the evidence needed to act.</p></div><div class="story-next" id="storyNext"><span class="eyebrow">NEXT</span><strong id="nextPrompt">Start with the first plant observations.</strong><button id="nextPromptButton" type="button">Run to first change</button></div></section>
+      <div class="experience-switch" role="group" aria-label="Operation detail level"><span>VIEW</span><button type="button" class="is-active" data-detail-mode="guided">Guided</button><button type="button" data-detail-mode="engineering">Engineering</button><small id="detailModeNote">Plain-language story first; open the measurements when you need them.</small></div>
+      <div id="storyProgress" class="story-progress" aria-label="Investigation progress"></div>
+      <section id="guidedLens" class="guided-lens" aria-live="polite"></section>
+      <section class="workbench" aria-label="Live factory and operator decision">
+        <section class="factory-section"><div class="section-topline"><div><span class="eyebrow">01 / LIVE FACTORY</span><h2>Where the water moves</h2></div><div class="legend"><span><i class="legend-pipe upw"></i>ultrapure water</span><span><i class="legend-pipe reclaim"></i>reclaim</span><span><i class="legend-pipe suspect"></i>attention</span><span class="measurement-key"><i class="legend-dot measured"></i>M1 measured</span><span class="measurement-key"><i class="legend-dot estimated"></i>tool flow estimated</span></div></div><div class="factory-frame"><svg id="factorySvg" class="factory-svg" viewBox="0 0 1280 610" role="img" aria-label="Live factory schematic"></svg><div class="factory-key"><span>Click a machine or zone for detail</span><span>Flow direction follows the engine network</span></div></div><div class="selected-strip" id="selectedEquipment" aria-live="polite"></div><div id="allocationRibbon" class="allocation-ribbon" aria-label="Live water allocation and grade boundary"></div><div id="signatureStage" class="signature-stage" hidden></div></section>
+        <aside class="command-panel" aria-label="Current situation and next action"><section id="situationPanel" class="situation-panel"></section><section id="actionPanel" class="action-panel"></section><section id="possibleCauses" class="causes-panel"></section><div class="panel-links"><button type="button" data-open="details">Open technical detail</button><button type="button" data-view-link="evidence">See stored evidence</button></div></aside>
+      </section>
+      <section id="waterMetrics" class="water-metrics" aria-label="Current water readings"></section>
+      <section class="signal-section"><div class="section-topline"><div><span class="eyebrow">02 / THE SHARED METER</span><h2>Measured water versus the plan</h2></div><p id="signalBasis" class="section-note">The meter is the observation. Tool-level draw is an engine estimate.</p></div><div class="signal-chart"><canvas id="signalChart" aria-label="Measured and expected header water flow"></canvas></div><div class="chart-legend-line"><span><i class="line-key measured"></i>measured M1</span><span><i class="line-key expected"></i>expected from schedule</span><span><i class="line-key gap"></i>unexplained difference</span><span class="null-note">null readings remain gaps</span></div></section>
+      <section class="detail-grid"><details id="technicalDetails" class="detail-panel" open><summary><span><span class="eyebrow">03 / WHY THIS IS HARD</span><strong>Possible causes and confidence</strong></span><span class="summary-hint">expand / collapse</span></summary><div id="hypothesisDetail" class="detail-body"></div></details><details id="evidenceDetails" class="detail-panel"><summary><span><span class="eyebrow">04 / THE TEST</span><strong>How FABTRACE creates evidence</strong></span><span class="summary-hint">expand / collapse</span></summary><div id="experimentDetail" class="detail-body"></div></details><details id="plantDetails" class="detail-panel"><summary><span><span class="eyebrow">05 / PLANT STATE</span><strong>Tanks, supply and production</strong></span><span class="summary-hint">expand / collapse</span></summary><div id="plantDetail" class="detail-body"></div></details><details id="logDetails" class="detail-panel"><summary><span><span class="eyebrow">06 / LAB LOG</span><strong>What the engine has observed</strong></span><span id="eventCount" class="summary-count">0 events</span></summary><div id="eventDetail" class="detail-body"></div></details></section>
+    
+      </section>
+    </section>
+    <nav class="validate-nav" aria-label="Validation sections"><button class="nav-button sub" type="button" data-view="validate">Overview</button><button class="nav-button sub" type="button" data-view="method">Method</button><button class="nav-button sub" type="button" data-view="evidence">Benchmark evidence</button><button class="nav-button sub" type="button" data-view="judge">Judge verification</button></nav>
+    <section id="view-evidence" class="view secondary-view" hidden><div id="evidenceContent"></div></section><section id="view-method" class="view secondary-view" hidden><div id="methodContent"></div></section><section id="view-judge" class="view secondary-view" hidden><div id="judgeContent"></div></section><section id="view-discover" class="view intent-view" hidden><div id="discoverContent"></div></section><section id="view-challenge" class="view intent-view" hidden><div id="challengeContent"></div></section><section id="view-validate" class="view intent-view" hidden><div id="validateContent"></div></section>
+  </main>
+
+  <dialog id="scenarioDialog" aria-labelledby="scenarioTitle"><form method="dialog" id="scenarioForm"><div class="dialog-kicker">SESSION SETUP</div><h2 id="scenarioTitle">Choose a scenario.</h2><p class="dialog-copy">The controller sees sensor and production observations only. The fault stays sealed until you explicitly open Judge view.</p><label class="field-label" for="scenarioSelect">Scenario catalogue</label><select id="scenarioSelect"></select><p id="scenarioDescription" class="scenario-description"></p><div id="scenarioCards" class="scenario-cards"></div><div id="scenarioError" class="form-error" role="alert"></div><div class="dialog-actions"><button value="cancel">Keep current case</button><button id="scenarioConfirm" value="ok" class="button-orange">Start this scenario</button></div></form></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  </div>
+  <noscript>FABTRACE needs JavaScript; the simulation runs in a local Web Worker.</noscript><script type="module" src="app/v3-main.js"></script>
+</body>
+</html>

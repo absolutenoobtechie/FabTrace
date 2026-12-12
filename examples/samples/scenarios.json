@@ -1,0 +1,80 @@
+[
+  {
+    "id": "twins",
+    "name": "Twin tools",
+    "category": "core",
+    "description": "T1 and T2 always start together. Something over-draws."
+  },
+  {
+    "id": "leak",
+    "name": "Hidden leak",
+    "category": "core",
+    "description": "Water is vanishing with no tool to blame."
+  },
+  {
+    "id": "leakZ3",
+    "name": "Leak behind a valve",
+    "category": "core",
+    "description": "Unexplained draw with all tools behaving."
+  },
+  {
+    "id": "bias",
+    "name": "Lying meter",
+    "category": "core",
+    "description": "The meter says water is missing. Is it?"
+  },
+  {
+    "id": "normal",
+    "name": "Quiet shift",
+    "category": "core",
+    "description": "Does it stay quiet when nothing is wrong?"
+  },
+  {
+    "id": "shortage",
+    "name": "Dry spell",
+    "category": "operations",
+    "description": "Fresh supply capped at 18 L/min for most of the shift."
+  },
+  {
+    "id": "frozen",
+    "name": "Frozen schedule",
+    "category": "limits",
+    "description": "Every lot is a hot lot. No experiment is allowed."
+  },
+  {
+    "id": "faint",
+    "name": "Too faint",
+    "category": "limits",
+    "description": "A small fault under heavy meter noise."
+  },
+  {
+    "id": "double",
+    "name": "Two at once",
+    "category": "limits",
+    "description": "More than one thing may be wrong."
+  },
+  {
+    "id": "creeping",
+    "name": "Creeping fault",
+    "category": "v2",
+    "description": "Something grows slowly. Can it hide in the calibration?"
+  },
+  {
+    "id": "flicker",
+    "name": "On-and-off leak",
+    "category": "v2",
+    "description": "A loss that comes and goes."
+  },
+  {
+    "id": "dirtyData",
+    "name": "Dirty data",
+    "category": "v2",
+    "description": "Missing readings, spikes and a noisier meter than its datasheet."
+  },
+  {
+    "id": "leakyValve",
+    "name": "Passing valve",
+    "category": "v2",
+    "description": "The isolation valve itself is not perfectly tight."
+  }
+]

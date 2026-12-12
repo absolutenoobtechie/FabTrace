@@ -1,0 +1,3082 @@
+{
+  "contractVersion": "2.1.0",
+  "session": {
+    "scenario": {
+      "source": "preset",
+      "id": "twins",
+      "name": "Twin tools",
+      "description": "T1 and T2 always start together. Something over-draws."
+    },
+    "seed": 69,
+    "policy": "active",
+    "policyLabel": "FABTRACE active",
+    "approval": "interactive",
+    "truthRevealed": false
+  },
+  "clock": {
+    "t": 51,
+    "horizon": 360,
+    "done": false,
+    "lastObservedMinute": 50
+  },
+  "status": {
+    "mode": "investigating",
+    "phase": "investigating",
+    "headline": "The meter reads 3.5 L/min more than the schedule explains. It can’t yet say where.",
+    "detail": "Still plausible: MB, T1, T2, T4, T3. MB and T3 predict the same readings (0.1σ apart) — waiting will not separate them. Best option (move lot L112 on T1 -2 min) gains only 0.064 nats for a cost of 0.05 — not worth doing. Rejected: pressure Z1: T1 is scheduled to run in 52–67 min; pressure tests need an idle zone; pressure Z3: T5 is scheduled to run in 52–67 min; pressure tests need an idle zone; isolation Z2: Z2 may not be isolated (shared recirculation header).",
+    "confidence": "low",
+    "insufficientEvidence": false,
+    "insufficientReason": null,
+    "incident": 1
+  },
+  "plant": {
+    "tools": [
+      {
+        "id": "T1",
+        "zone": "Z1",
+        "state": "run",
+        "lot": "L106",
+        "recipe": "A",
+        "phase": "pre-rinse",
+        "minuteInRecipe": 2,
+        "recipeMinutes": 30,
+        "nominalDrawLpm": 11,
+        "expectedDrawLpm": 11.31,
+        "calibration": 0.0286,
+        "flushRateLpm": 0,
+        "suspicion": 0.1378
+      },
+      {
+        "id": "T2",
+        "zone": "Z1",
+        "state": "run",
+        "lot": "L107",
+        "recipe": "A",
+        "phase": "pre-rinse",
+        "minuteInRecipe": 2,
+        "recipeMinutes": 30,
+        "nominalDrawLpm": 11,
+        "expectedDrawLpm": 11.31,
+        "calibration": 0.0286,
+        "flushRateLpm": 0,
+        "suspicion": 0.1378
+      },
+      {
+        "id": "T3",
+        "zone": "Z2",
+        "state": "run",
+        "lot": "L108",
+        "recipe": "A",
+        "phase": "pre-rinse",
+        "minuteInRecipe": 2,
+        "recipeMinutes": 30,
+        "nominalDrawLpm": 11,
+        "expectedDrawLpm": 10.73,
+        "calibration": -0.0241,
+        "flushRateLpm": 0,
+        "suspicion": 0.1011
+      },
+      {
+        "id": "T4",
+        "zone": "Z2",
+        "state": "run",
+        "lot": "L109",
+        "recipe": "B",
+        "phase": "HF dip",
+        "minuteInRecipe": 2,
+        "recipeMinutes": 26,
+        "nominalDrawLpm": 4,
+        "expectedDrawLpm": 3.91,
+        "calibration": -0.0217,
+        "flushRateLpm": 0,
+        "suspicion": 0.1378
+      },
+      {
+        "id": "T5",
+        "zone": "Z3",
+        "state": "idle",
+        "lot": null,
+        "recipe": null,
+        "phase": null,
+        "minuteInRecipe": null,
+        "recipeMinutes": null,
+        "nominalDrawLpm": 0,
+        "expectedDrawLpm": 0,
+        "calibration": 0,
+        "flushRateLpm": 0,
+        "suspicion": 0
+      },
+      {
+        "id": "T6",
+        "zone": "Z3",
+        "state": "idle",
+        "lot": null,
+        "recipe": null,
+        "phase": null,
+        "minuteInRecipe": null,
+        "recipeMinutes": null,
+        "nominalDrawLpm": 0,
+        "expectedDrawLpm": 0,
+        "calibration": -0.0032,
+        "flushRateLpm": 0,
+        "suspicion": 0
+      }
+    ],
+    "zones": [
+      {
+        "id": "Z1",
+        "state": "normal",
+        "pressureBar": 3.9984,
+        "commandedPressureFraction": 1,
+        "isolatable": true,
+        "flushRateLpm": 0,
+        "leakSuspicion": 0.0123
+      },
+      {
+        "id": "Z2",
+        "state": "normal",
+        "pressureBar": 3.9943,
+        "commandedPressureFraction": 1,
+        "isolatable": false,
+        "flushRateLpm": 0,
+        "leakSuspicion": 0.0123
+      },
+      {
+        "id": "Z3",
+        "state": "normal",
+        "pressureBar": 4.002,
+        "commandedPressureFraction": 1,
+        "isolatable": true,
+        "flushRateLpm": 0,
+        "leakSuspicion": 0.0123
+      }
+    ],
+    "tanks": [
+      {
+        "id": "UPW_TANK",
+        "levelL": 5556.57,
+        "capacityL": 8000,
+        "reserveL": 600,
+        "setpointL": 5600,
+        "measured": true
+      },
+      {
+        "id": "RECLAIM_TANK",
+        "levelL": 1014.04,
+        "capacityL": 2500,
+        "measured": true
+      }
+    ],
+    "sensors": {
+      "M1": 41.34,
+      "FT_MAKEUP": 39.99,
+      "LT_UPW": 5556.57,
+      "LT_RECLAIM": 1014.04,
+      "PT_Z1": 3.9984,
+      "PT_Z2": 3.9943,
+      "PT_Z3": 4.002
+    },
+    "supply": {
+      "freshAllowanceLpm": 160,
+      "nominalLpm": 160,
+      "restricted": false
+    },
+    "allocation": {
+      "upwProductionLpm": 45.55,
+      "utilityFromReclaimLpm": 30,
+      "utilityFromFreshLpm": 0,
+      "utilityShortLpm": 0,
+      "productionCapLpm": 90,
+      "upwLimited": false
+    }
+  },
+  "network": {
+    "pipes": [
+      {
+        "id": "P_FEED",
+        "expectedLpm": 60.74,
+        "measuredLpm": 53.31,
+        "basis": "make-up ÷ recovery"
+      },
+      {
+        "id": "P_PRODUCT",
+        "expectedLpm": 45.55,
+        "measuredLpm": 39.99,
+        "basis": "FT_MAKEUP"
+      },
+      {
+        "id": "P_REJECT",
+        "expectedLpm": 15.18,
+        "measuredLpm": null,
+        "basis": "computed"
+      },
+      {
+        "id": "P_HEADER",
+        "expectedLpm": 37.26,
+        "measuredLpm": 41.34,
+        "unexplainedLpm": 4.08,
+        "basis": "M1 (bias-corrected if flagged)"
+      },
+      {
+        "id": "P_Z1",
+        "expectedLpm": 22.62,
+        "measuredLpm": null,
+        "basis": "schedule + calibration"
+      },
+      {
+        "id": "P_Z2",
+        "expectedLpm": 14.64,
+        "measuredLpm": null,
+        "basis": "schedule + calibration"
+      },
+      {
+        "id": "P_Z3",
+        "expectedLpm": 0,
+        "measuredLpm": null,
+        "basis": "schedule + calibration"
+      },
+      {
+        "id": "P_T1",
+        "expectedLpm": 11.31,
+        "measuredLpm": null,
+        "basis": "schedule + calibration"
+      },
+      {
+        "id": "P_T2",
+        "expectedLpm": 11.31,
+        "measuredLpm": null,
+        "basis": "schedule + calibration"
+      },
+      {
+        "id": "P_T3",
+        "expectedLpm": 10.73,
+        "measuredLpm": null,
+        "basis": "schedule + calibration"
+      },
+      {
+        "id": "P_T4",
+        "expectedLpm": 3.91,
+        "measuredLpm": null,
+        "basis": "schedule + calibration"
+      },
+      {
+        "id": "P_T5",
+        "expectedLpm": 0,
+        "measuredLpm": null,
+        "basis": "schedule + calibration"
+      },
+      {
+        "id": "P_T6",
+        "expectedLpm": 0,
+        "measuredLpm": null,
+        "basis": "schedule + calibration"
+      },
+      {
+        "id": "P_Z1_FLUSH",
+        "expectedLpm": 0,
+        "measuredLpm": null,
+        "basis": "commanded flush"
+      },
+      {
+        "id": "P_Z2_FLUSH",
+        "expectedLpm": 0,
+        "measuredLpm": null,
+        "basis": "commanded flush"
+      },
+      {
+        "id": "P_Z3_FLUSH",
+        "expectedLpm": 0,
+        "measuredLpm": null,
+        "basis": "commanded flush"
+      },
+      {
+        "id": "P_RECLAIM_UTIL",
+        "expectedLpm": 30,
+        "measuredLpm": null,
+        "basis": "allocation"
+      },
+      {
+        "id": "P_FRESH_UTIL",
+        "expectedLpm": 0,
+        "measuredLpm": null,
+        "basis": "allocation"
+      }
+    ],
+    "note": "Per-tool and per-zone flows are not metered; they are FABTRACE expectations. Only P_HEADER and P_PRODUCT are measured. The difference at the header is the unexplained flow."
+  },
+  "sensorHealth": {
+    "meterNoiseDatasheet": 0.35,
+    "meterNoiseEstimate": 0.3191,
+    "dropouts": 0,
+    "outliersRejected": 0,
+    "meterFlagged": false,
+    "meterCorrectionGain": 1,
+    "lotVariability": {
+      "relativeSd": 0.0206,
+      "lotsMeasured": 0,
+      "note": "upper 80% credible bound of the lot-to-lot draw variation, learnt online"
+    }
+  },
+  "investigation": {
+    "active": true,
+    "alarm": {
+      "raisedAt": 50,
+      "changeEstimate": 48,
+      "direction": "above",
+      "meanExcessLpm": 3.48,
+      "windowStart": 28,
+      "source": "cusum",
+      "incident": 1
+    },
+    "hypotheses": [
+      {
+        "id": "MB",
+        "label": "Shared meter bias",
+        "kind": "bias",
+        "location": {
+          "type": "sensor",
+          "id": "M1"
+        },
+        "probability": 0.4487,
+        "inCredibleSet": true,
+        "magnitude": {
+          "mean": 0.0932,
+          "sd": 0.0149,
+          "unit": "fraction"
+        },
+        "onsetEstimate": 38
+      },
+      {
+        "id": "T1",
+        "label": "T1 over-consuming",
+        "kind": "tool",
+        "location": {
+          "type": "tool",
+          "id": "T1"
+        },
+        "probability": 0.1378,
+        "inCredibleSet": true,
+        "magnitude": {
+          "mean": 3.4763,
+          "sd": 0.5438,
+          "unit": "L/min"
+        },
+        "onsetEstimate": 34
+      },
+      {
+        "id": "T2",
+        "label": "T2 over-consuming",
+        "kind": "tool",
+        "location": {
+          "type": "tool",
+          "id": "T2"
+        },
+        "probability": 0.1378,
+        "inCredibleSet": true,
+        "magnitude": {
+          "mean": 3.4763,
+          "sd": 0.5438,
+          "unit": "L/min"
+        },
+        "onsetEstimate": 34
+      },
+      {
+        "id": "T4",
+        "label": "T4 over-consuming",
+        "kind": "tool",
+        "location": {
+          "type": "tool",
+          "id": "T4"
+        },
+        "probability": 0.1378,
+        "inCredibleSet": true,
+        "magnitude": {
+          "mean": 3.4763,
+          "sd": 0.5438,
+          "unit": "L/min"
+        },
+        "onsetEstimate": 34
+      },
+      {
+        "id": "T3",
+        "label": "T3 over-consuming",
+        "kind": "tool",
+        "location": {
+          "type": "tool",
+          "id": "T3"
+        },
+        "probability": 0.1011,
+        "inCredibleSet": true,
+        "magnitude": {
+          "mean": 3.4763,
+          "sd": 0.5438,
+          "unit": "L/min"
+        },
+        "onsetEstimate": 38
+      },
+      {
+        "id": "Z1",
+        "label": "Leak in Z1",
+        "kind": "leak",
+        "location": {
+          "type": "zone",
+          "id": "Z1"
+        },
+        "probability": 0.0123,
+        "inCredibleSet": false,
+        "magnitude": {
+          "mean": 3.4763,
+          "sd": 0.5438,
+          "unit": "L/min"
+        },
+        "onsetEstimate": 48
+      },
+      {
+        "id": "Z2",
+        "label": "Leak in Z2",
+        "kind": "leak",
+        "location": {
+          "type": "zone",
+          "id": "Z2"
+        },
+        "probability": 0.0123,
+        "inCredibleSet": false,
+        "magnitude": {
+          "mean": 3.4763,
+          "sd": 0.5438,
+          "unit": "L/min"
+        },
+        "onsetEstimate": 48
+      },
+      {
+        "id": "Z3",
+        "label": "Leak in Z3",
+        "kind": "leak",
+        "location": {
+          "type": "zone",
+          "id": "Z3"
+        },
+        "probability": 0.0123,
+        "inCredibleSet": false,
+        "magnitude": {
+          "mean": 3.4763,
+          "sd": 0.5438,
+          "unit": "L/min"
+        },
+        "onsetEstimate": 48
+      },
+      {
+        "id": "H0",
+        "label": "Normal operation",
+        "kind": "none",
+        "location": {
+          "type": "none",
+          "id": null
+        },
+        "probability": 0,
+        "inCredibleSet": false,
+        "magnitude": null,
+        "onsetEstimate": null
+      },
+      {
+        "id": "T5",
+        "label": "T5 over-consuming",
+        "kind": "tool",
+        "location": {
+          "type": "tool",
+          "id": "T5"
+        },
+        "probability": 0,
+        "inCredibleSet": false,
+        "magnitude": {
+          "mean": null,
+          "sd": null,
+          "unit": "L/min"
+        },
+        "onsetEstimate": 39
+      },
+      {
+        "id": "T6",
+        "label": "T6 over-consuming",
+        "kind": "tool",
+        "location": {
+          "type": "tool",
+          "id": "T6"
+        },
+        "probability": 0,
+        "inCredibleSet": false,
+        "magnitude": {
+          "mean": 0.3607,
+          "sd": 0.1827,
+          "unit": "L/min"
+        },
+        "onsetEstimate": 28
+      }
+    ],
+    "credibleSet": [
+      "MB",
+      "T1",
+      "T2",
+      "T4",
+      "T3"
+    ],
+    "ambiguity": [
+      {
+        "a": "MB",
+        "b": "T1",
+        "separationSigma": 3.24,
+        "indistinguishable": false
+      },
+      {
+        "a": "MB",
+        "b": "T2",
+        "separationSigma": 3.24,
+        "indistinguishable": false
+      },
+      {
+        "a": "MB",
+        "b": "T4",
+        "separationSigma": 3.24,
+        "indistinguishable": false
+      },
+      {
+        "a": "MB",
+        "b": "T3",
+        "separationSigma": 0.05,
+        "indistinguishable": true
+      },
+      {
+        "a": "MB",
+        "b": "Z1",
+        "separationSigma": 34.45,
+        "indistinguishable": false
+      },
+      {
+        "a": "T1",
+        "b": "T2",
+        "separationSigma": 0,
+        "indistinguishable": true
+      },
+      {
+        "a": "T1",
+        "b": "T4",
+        "separationSigma": 0,
+        "indistinguishable": true
+      },
+      {
+        "a": "T1",
+        "b": "T3",
+        "separationSigma": 13.43,
+        "indistinguishable": false
+      },
+      {
+        "a": "T1",
+        "b": "Z1",
+        "separationSigma": 36.98,
+        "indistinguishable": false
+      },
+      {
+        "a": "T2",
+        "b": "T4",
+        "separationSigma": 0,
+        "indistinguishable": true
+      },
+      {
+        "a": "T2",
+        "b": "T3",
+        "separationSigma": 13.43,
+        "indistinguishable": false
+      },
+      {
+        "a": "T2",
+        "b": "Z1",
+        "separationSigma": 36.98,
+        "indistinguishable": false
+      },
+      {
+        "a": "T4",
+        "b": "T3",
+        "separationSigma": 13.43,
+        "indistinguishable": false
+      },
+      {
+        "a": "T4",
+        "b": "Z1",
+        "separationSigma": 36.98,
+        "indistinguishable": false
+      },
+      {
+        "a": "T3",
+        "b": "Z1",
+        "separationSigma": 34.45,
+        "indistinguishable": false
+      }
+    ],
+    "entropy": 1.5724,
+    "fit": {
+      "z": 0.58,
+      "ok": true,
+      "threshold": 4.5
+    },
+    "thresholds": {
+      "identifyAt": 0.95,
+      "dismissAt": 0.95,
+      "minMeterRows": 10,
+      "abstainAfterMin": 150
+    },
+    "evidence": {
+      "meterRows": 23,
+      "tankRows": 0,
+      "windowStart": 28
+    },
+    "diagnosis": null,
+    "probabilityHistory": [
+      {
+        "t": 50,
+        "entropy": 1.5724,
+        "p": {
+          "H0": 0,
+          "T1": 0.1378,
+          "T2": 0.1378,
+          "T3": 0.1011,
+          "T4": 0.1378,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0.0123,
+          "Z2": 0.0123,
+          "Z3": 0.0123,
+          "MB": 0.4487
+        }
+      },
+      {
+        "t": 50,
+        "entropy": 1.5724,
+        "p": {
+          "H0": 0,
+          "T1": 0.1378,
+          "T2": 0.1378,
+          "T3": 0.1011,
+          "T4": 0.1378,
+          "T5": 0,
+          "T6": 0,
+          "Z1": 0.0123,
+          "Z2": 0.0123,
+          "Z3": 0.0123,
+          "MB": 0.4487
+        }
+      }
+    ]
+  },
+  "experiments": [],
+  "proposals": [],
+  "pendingApproval": null,
+  "corrections": [],
+  "production": {
+    "lotsTotal": 42,
+    "lotsDone": 5,
+    "lotsRunning": 4,
+    "lotsPending": 33,
+    "lotsHeld": 0,
+    "lotsScrapped": 0,
+    "lateStarts": 0,
+    "missedDeadlines": 0,
+    "startDelayMinutes": 0,
+    "lotsMovedByFabtrace": 0
+  },
+  "water": {
+    "basis": "FABTRACE estimates from its own measurements; not ground truth",
+    "meteredVolumeL": 1569.92,
+    "expectedVolumeL": 1558.11,
+    "unexplainedVolumeL": 11.81,
+    "validMinutes": 51,
+    "currentUnexplainedLpm": 1,
+    "estimatedLossRateLpm": 0,
+    "diagnosticWaterUsedL": 0,
+    "costPerLitreLost": 0.01,
+    "currency": "USD",
+    "costStatus": "illustrative placeholder values — replace with site data; not sourced industrial prices"
+  },
+  "lastEventSeq": 2,
+  "lots": [
+    {
+      "id": "L101",
+      "batchId": 0,
+      "tool": "T1",
+      "recipe": "A",
+      "status": "done",
+      "hot": false,
+      "held": false,
+      "reassigned": false,
+      "plannedStart": 4,
+      "scheduledStart": 4,
+      "actualStart": 4,
+      "finish": 34,
+      "earliestStart": 0,
+      "latestStart": 16,
+      "deadline": 46,
+      "durationMin": 30,
+      "requiredL": 294,
+      "shiftedByMinutes": 0
+    },
+    {
+      "id": "L102",
+      "batchId": 1,
+      "tool": "T2",
+      "recipe": "A",
+      "status": "done",
+      "hot": false,
+      "held": false,
+      "reassigned": false,
+      "plannedStart": 4,
+      "scheduledStart": 4,
+      "actualStart": 4,
+      "finish": 34,
+      "earliestStart": 0,
+      "latestStart": 16,
+      "deadline": 46,
+      "durationMin": 30,
+      "requiredL": 294,
+      "shiftedByMinutes": 0
+    },
+    {
+      "id": "L103",
+      "batchId": 2,
+      "tool": "T3",
+      "recipe": "A",
+      "status": "done",
+      "hot": false,
+      "held": false,
+      "reassigned": false,
+      "plannedStart": 8,
+      "scheduledStart": 8,
+      "actualStart": 8,
+      "finish": 38,
+      "earliestStart": 4,
+      "latestStart": 20,
+      "deadline": 50,
+      "durationMin": 30,
+      "requiredL": 294,
+      "shiftedByMinutes": 0
+    },
+    {
+      "id": "L104",
+      "batchId": 3,
+      "tool": "T4",
+      "recipe": "B",
+      "status": "done",
+      "hot": true,
+      "held": false,
+      "reassigned": false,
+      "plannedStart": 8,
+      "scheduledStart": 8,
+      "actualStart": 8,
+      "finish": 34,
+      "earliestStart": 8,
+      "latestStart": 8,
+      "deadline": 34,
+      "durationMin": 26,
+      "requiredL": 280,
+      "shiftedByMinutes": 0
+    },
+    {
+      "id": "L105",
+      "batchId": 4,
+      "tool": "T6",
+      "recipe": "B",
+      "status": "done",
+      "hot": false,
+      "held": false,
+      "reassigned": false,
+      "plannedStart": 4,
+      "scheduledStart": 4,
+      "actualStart": 4,
+      "finish": 30,
+      "earliestStart": 0,
+      "latestStart": 16,
+      "deadline": 42,
+      "durationMin": 26,
+      "requiredL": 280,
+      "shiftedByMinutes": 0
+    },
+    {
+      "id": "L106",
+      "batchId": 5,
+      "tool": "T1",
+      "recipe": "A",
+      "status": "running",
+      "hot": true,
+      "held": false,
+      "reassigned": false,
+      "plannedStart": 48,
+      "scheduledStart": 48,
+      "actualStart": 48,
+      "finish": null,
+      "earliestStart": 48,
+      "latestStart": 48,
+      "deadline": 78,
+      "durationMin": 30,
+      "requiredL": 294,
+      "shiftedByMinutes": 0
+    },
+    {
+      "id": "L107",
+      "batchId": 6,
+      "tool": "T2",
+      "recipe": "A",
+      "status": "running",
+      "hot": false,
+      "held": false,
+      "reassigned": false,
+      "plannedStart": 48,
+      "scheduledStart": 48,
+      "actualStart": 48,
+      "finish": null,
+      "earliestStart": 44,
+      "latestStart": 60,
+      "deadline": 90,
+      "durationMin": 30,
+      "requiredL": 294,
+      "shiftedByMinutes": 0
+    },
+    {
+      "id": "L108",
+      "batchId": 7,
+      "tool": "T3",
+      "recipe": "A",
+      "status": "running",
+      "hot": false,
+      "held": false,
+      "reassigned": false,
+      "plannedStart": 48,
+      "scheduledStart": 48,
+      "actualStart": 48,
+      "finish": null,
+      "earliestStart": 44,
+      "latestStart": 60,
+      "deadline": 90,
+      "durationMin": 30,
+      "requiredL": 294,
+      "shiftedByMinutes": 0
+    },
+    {
+      "id": "L109",
+      "batchId": 8,
+      "tool": "T4",
+      "recipe": "B",
+      "status": "running",
+      "hot": false,
+      "held": false,
+      "reassigned": false,
+      "plannedStart": 48,
+      "scheduledStart": 48,
+      "actualStart": 48,
+      "finish": null,
+      "earliestStart": 44,
+      "latestStart": 60,
+      "deadline": 86,
+      "durationMin": 26,
+      "requiredL": 280,
+      "shiftedByMinutes": 0
+    },
+    {
+      "id": "L110",
+      "batchId": 9,
+      "tool": "T5",
+      "recipe": "B",
+      "status": "pending",
+      "hot": false,
+      "held": false,
+      "reassigned": false,
+      "plannedStart": 52,
+      "scheduledStart": 52,
+      "actualStart": null,
+      "finish": null,
+      "earliestStart": 48,
+      "latestStart": 64,
+      "deadline": 90,
+      "durationMin": 26,
+      "requiredL": 280,
+      "shiftedByMinutes": 0
+    },
+    {
+      "id": "L111",
+      "batchId": 10,
+      "tool": "T6",
+      "recipe": "B",
+      "status": "pending",
+      "hot": false,
+      "held": false,
+      "reassigned": false,
+      "plannedStart": 51,
+      "scheduledStart": 51,
+      "actualStart": null,
+      "finish": null,
+      "earliestStart": 47,
+      "latestStart": 63,
+      "deadline": 89,
+      "durationMin": 26,
+      "requiredL": 280,
+      "shiftedByMinutes": 0
+    },
+    {
+      "id": "L112",
+      "batchId": 11,
+      "tool": "T1",
+      "recipe": "A",
+      "status": "pending",
+      "hot": false,
+      "held": false,
+      "reassigned": false,
+      "plannedStart": 92,
+      "scheduledStart": 92,
+      "actualStart": null,
+      "finish": null,
+      "earliestStart": 88,
+      "latestStart": 104,
+      "deadline": 134,
+      "durationMin": 30,
+      "requiredL": 294,
+      "shiftedByMinutes": 0
+    },
+    {
+      "id": "L113",
+      "batchId": 12,
+      "tool": "T2",
+      "recipe": "A",
+      "status": "pending",
+      "hot": false,
+      "held": false,
+      "reassigned": false,
+      "plannedStart": 92,
+      "scheduledStart": 92,
+      "actualStart": null,
+      "finish": null,
+      "earliestStart": 88,
+      "latestStart": 104,
+      "deadline": 134,
+      "durationMin": 30,
+      "requiredL": 294,
+      "shiftedByMinutes": 0
+    },
+    {
+      "id": "L114",
+      "batchId": 13,
+      "tool": "T3",
+      "recipe": "A",
+      "status": "pending",
+      "hot": false,
+      "held": false,
+      "reassigned": false,
+      "plannedStart": 96,
+      "scheduledStart": 96,
+      "actualStart": null,
+      "finish": null,
+      "earliestStart": 92,
+      "latestStart": 108,
+      "deadline": 138,
+      "durationMin": 30,
+      "requiredL": 294,
+      "shiftedByMinutes": 0
+    },
+    {
+      "id": "L115",
+      "batchId": 14,
+      "tool": "T4",
+      "recipe": "B",
+      "status": "pending",
+      "hot": false,
+      "held": false,
+      "reassigned": false,
+      "plannedStart": 96,
+      "scheduledStart": 96,
+      "actualStart": null,
+      "finish": null,
+      "earliestStart": 92,
+      "latestStart": 108,
+      "deadline": 134,
+      "durationMin": 26,
+      "requiredL": 280,
+      "shiftedByMinutes": 0
+    },
+    {
+      "id": "L116",
+      "batchId": 15,
+      "tool": "T6",
+      "recipe": "B",
+      "status": "pending",
+      "hot": false,
+      "held": false,
+      "reassigned": false,
+      "plannedStart": 92,
+      "scheduledStart": 92,
+      "actualStart": null,
+      "finish": null,
+      "earliestStart": 88,
+      "latestStart": 104,
+      "deadline": 130,
+      "durationMin": 26,
+      "requiredL": 280,
+      "shiftedByMinutes": 0
+    },
+    {
+      "id": "L117",
+      "batchId": 16,
+      "tool": "T1",
+      "recipe": "A",
+      "status": "pending",
+      "hot": false,
+      "held": false,
+      "reassigned": false,
+      "plannedStart": 136,
+      "scheduledStart": 136,
+      "actualStart": null,
+      "finish": null,
+      "earliestStart": 132,
+      "latestStart": 148,
+      "deadline": 178,
+      "durationMin": 30,
+      "requiredL": 294,
+      "shiftedByMinutes": 0
+    },
+    {
+      "id": "L118",
+      "batchId": 17,
+      "tool": "T2",
+      "recipe": "A",
+      "status": "pending",
+      "hot": false,
+      "held": false,
+      "reassigned": false,
+      "plannedStart": 136,
+      "scheduledStart": 136,
+      "actualStart": null,
+      "finish": null,
+      "earliestStart": 132,
+      "latestStart": 148,
+      "deadline": 178,
+      "durationMin": 30,
+      "requiredL": 294,
+      "shiftedByMinutes": 0
+    },
+    {
+      "id": "L119",
+      "batchId": 18,
+      "tool": "T3",
+      "recipe": "A",
+      "status": "pending",
+      "hot": false,
+      "held": false,
+      "reassigned": false,
+      "plannedStart": 136,
+      "scheduledStart": 136,
+      "actualStart": null,
+      "finish": null,
+      "earliestStart": 132,
+      "latestStart": 148,
+      "deadline": 178,
+      "durationMin": 30,
+      "requiredL": 294,
+      "shiftedByMinutes": 0
+    },
+    {
+      "id": "L120",
+      "batchId": 19,
+      "tool": "T4",
+      "recipe": "B",
+      "status": "pending",
+      "hot": false,
+      "held": false,
+      "reassigned": false,
+      "plannedStart": 136,
+      "scheduledStart": 136,
+      "actualStart": null,
+      "finish": null,
+      "earliestStart": 132,
+      "latestStart": 148,
+      "deadline": 174,
+      "durationMin": 26,
+      "requiredL": 280,
+      "shiftedByMinutes": 0
+    },
+    {
+      "id": "L121",
+      "batchId": 20,
+      "tool": "T5",
+      "recipe": "B",
+      "status": "pending",
+      "hot": false,
+      "held": false,
+      "reassigned": false,
+      "plannedStart": 138,
+      "scheduledStart": 138,
+      "actualStart": null,
+      "finish": null,
+      "earliestStart": 134,
+      "latestStart": 150,
+      "deadline": 176,
+      "durationMin": 26,
+      "requiredL": 280,
+      "shiftedByMinutes": 0
+    },
+    {
+      "id": "L122",
+      "batchId": 21,
+      "tool": "T6",
+      "recipe": "B",
+      "status": "pending",
+      "hot": false,
+      "held": false,
+      "reassigned": false,
+      "plannedStart": 136,
+      "scheduledStart": 136,
+      "actualStart": null,
+      "finish": null,
+      "earliestStart": 132,
+      "latestStart": 148,
+      "deadline": 174,
+      "durationMin": 26,
+      "requiredL": 280,
+      "shiftedByMinutes": 0
+    },
+    {
+      "id": "L123",
+      "batchId": 22,
+      "tool": "T1",
+      "recipe": "A",
+      "status": "pending",
+      "hot": false,
+      "held": false,
+      "reassigned": false,
+      "plannedStart": 180,
+      "scheduledStart": 180,
+      "actualStart": null,
+      "finish": null,
+      "earliestStart": 176,
+      "latestStart": 192,
+      "deadline": 222,
+      "durationMin": 30,
+      "requiredL": 294,
+      "shiftedByMinutes": 0
+    },
+    {
+      "id": "L124",
+      "batchId": 23,
+      "tool": "T2",
+      "recipe": "A",
+      "status": "pending",
+      "hot": false,
+      "held": false,
+      "reassigned": false,
+      "plannedStart": 180,
+      "scheduledStart": 180,
+      "actualStart": null,
+      "finish": null,
+      "earliestStart": 176,
+      "latestStart": 192,
+      "deadline": 222,
+      "durationMin": 30,
+      "requiredL": 294,
+      "shiftedByMinutes": 0
+    },
+    {
+      "id": "L125",
+      "batchId": 24,
+      "tool": "T3",
+      "recipe": "A",
+      "status": "pending",
+      "hot": true,
+      "held": false,
+      "reassigned": false,
+      "plannedStart": 182,
+      "scheduledStart": 182,
+      "actualStart": null,
+      "finish": null,
+      "earliestStart": 182,
+      "latestStart": 182,
+      "deadline": 212,
+      "durationMin": 30,
+      "requiredL": 294,
+      "shiftedByMinutes": 0
+    },
+    {
+      "id": "L126",
+      "batchId": 25,
+      "tool": "T4",
+      "recipe": "B",
+      "status": "pending",
+      "hot": false,
+      "held": false,
+      "reassigned": false,
+      "plannedStart": 182,
+      "scheduledStart": 182,
+      "actualStart": null,
+      "finish": null,
+      "earliestStart": 178,
+      "latestStart": 194,
+      "deadline": 220,
+      "durationMin": 26,
+      "requiredL": 280,
+      "shiftedByMinutes": 0
+    },
+    {
+      "id": "L127",
+      "batchId": 26,
+      "tool": "T5",
+      "recipe": "B",
+      "status": "pending",
+      "hot": false,
+      "held": false,
+      "reassigned": false,
+      "plannedStart": 183,
+      "scheduledStart": 183,
+      "actualStart": null,
+      "finish": null,
+      "earliestStart": 179,
+      "latestStart": 195,
+      "deadline": 221,
+      "durationMin": 26,
+      "requiredL": 280,
+      "shiftedByMinutes": 0
+    },
+    {
+      "id": "L128",
+      "batchId": 27,
+      "tool": "T6",
+      "recipe": "B",
+      "status": "pending",
+      "hot": false,
+      "held": false,
+      "reassigned": false,
+      "plannedStart": 183,
+      "scheduledStart": 183,
+      "actualStart": null,
+      "finish": null,
+      "earliestStart": 179,
+      "latestStart": 195,
+      "deadline": 221,
+      "durationMin": 26,
+      "requiredL": 280,
+      "shiftedByMinutes": 0
+    },
+    {
+      "id": "L129",
+      "batchId": 28,
+      "tool": "T1",
+      "recipe": "A",
+      "status": "pending",
+      "hot": true,
+      "held": false,
+      "reassigned": false,
+      "plannedStart": 224,
+      "scheduledStart": 224,
+      "actualStart": null,
+      "finish": null,
+      "earliestStart": 224,
+      "latestStart": 224,
+      "deadline": 254,
+      "durationMin": 30,
+      "requiredL": 294,
+      "shiftedByMinutes": 0
+    },
+    {
+      "id": "L130",
+      "batchId": 29,
+      "tool": "T2",
+      "recipe": "A",
+      "status": "pending",
+      "hot": false,
+      "held": false,
+      "reassigned": false,
+      "plannedStart": 224,
+      "scheduledStart": 224,
+      "actualStart": null,
+      "finish": null,
+      "earliestStart": 220,
+      "latestStart": 236,
+      "deadline": 266,
+      "durationMin": 30,
+      "requiredL": 294,
+      "shiftedByMinutes": 0
+    },
+    {
+      "id": "L131",
+      "batchId": 30,
+      "tool": "T3",
+      "recipe": "A",
+      "status": "pending",
+      "hot": false,
+      "held": false,
+      "reassigned": false,
+      "plannedStart": 224,
+      "scheduledStart": 224,
+      "actualStart": null,
+      "finish": null,
+      "earliestStart": 220,
+      "latestStart": 236,
+      "deadline": 266,
+      "durationMin": 30,
+      "requiredL": 294,
+      "shiftedByMinutes": 0
+    },
+    {
+      "id": "L132",
+      "batchId": 31,
+      "tool": "T4",
+      "recipe": "B",
+      "status": "pending",
+      "hot": false,
+      "held": false,
+      "reassigned": false,
+      "plannedStart": 224,
+      "scheduledStart": 224,
+      "actualStart": null,
+      "finish": null,
+      "earliestStart": 220,
+      "latestStart": 236,
+      "deadline": 262,
+      "durationMin": 26,
+      "requiredL": 280,
+      "shiftedByMinutes": 0
+    },
+    {
+      "id": "L133",
+      "batchId": 32,
+      "tool": "T1",
+      "recipe": "A",
+      "status": "pending",
+      "hot": false,
+      "held": false,
+      "reassigned": false,
+      "plannedStart": 269,
+      "scheduledStart": 269,
+      "actualStart": null,
+      "finish": null,
+      "earliestStart": 265,
+      "latestStart": 281,
+      "deadline": 311,
+      "durationMin": 30,
+      "requiredL": 294,
+      "shiftedByMinutes": 0
+    },
+    {
+      "id": "L134",
+      "batchId": 33,
+      "tool": "T2",
+      "recipe": "A",
+      "status": "pending",
+      "hot": false,
+      "held": false,
+      "reassigned": false,
+      "plannedStart": 269,
+      "scheduledStart": 269,
+      "actualStart": null,
+      "finish": null,
+      "earliestStart": 265,
+      "latestStart": 281,
+      "deadline": 311,
+      "durationMin": 30,
+      "requiredL": 294,
+      "shiftedByMinutes": 0
+    },
+    {
+      "id": "L135",
+      "batchId": 34,
+      "tool": "T5",
+      "recipe": "B",
+      "status": "pending",
+      "hot": false,
+      "held": false,
+      "reassigned": false,
+      "plannedStart": 268,
+      "scheduledStart": 268,
+      "actualStart": null,
+      "finish": null,
+      "earliestStart": 264,
+      "latestStart": 280,
+      "deadline": 306,
+      "durationMin": 26,
+      "requiredL": 280,
+      "shiftedByMinutes": 0
+    },
+    {
+      "id": "L136",
+      "batchId": 35,
+      "tool": "T6",
+      "recipe": "B",
+      "status": "pending",
+      "hot": false,
+      "held": false,
+      "reassigned": false,
+      "plannedStart": 268,
+      "scheduledStart": 268,
+      "actualStart": null,
+      "finish": null,
+      "earliestStart": 264,
+      "latestStart": 280,
+      "deadline": 306,
+      "durationMin": 26,
+      "requiredL": 280,
+      "shiftedByMinutes": 0
+    },
+    {
+      "id": "L137",
+      "batchId": 36,
+      "tool": "T1",
+      "recipe": "A",
+      "status": "pending",
+      "hot": false,
+      "held": false,
+      "reassigned": false,
+      "plannedStart": 312,
+      "scheduledStart": 312,
+      "actualStart": null,
+      "finish": null,
+      "earliestStart": 308,
+      "latestStart": 324,
+      "deadline": 354,
+      "durationMin": 30,
+      "requiredL": 294,
+      "shiftedByMinutes": 0
+    },
+    {
+      "id": "L138",
+      "batchId": 37,
+      "tool": "T2",
+      "recipe": "A",
+      "status": "pending",
+      "hot": false,
+      "held": false,
+      "reassigned": false,
+      "plannedStart": 312,
+      "scheduledStart": 312,
+      "actualStart": null,
+      "finish": null,
+      "earliestStart": 308,
+      "latestStart": 324,
+      "deadline": 354,
+      "durationMin": 30,
+      "requiredL": 294,
+      "shiftedByMinutes": 0
+    },
+    {
+      "id": "L139",
+      "batchId": 38,
+      "tool": "T3",
+      "recipe": "A",
+      "status": "pending",
+      "hot": false,
+      "held": false,
+      "reassigned": false,
+      "plannedStart": 312,
+      "scheduledStart": 312,
+      "actualStart": null,
+      "finish": null,
+      "earliestStart": 308,
+      "latestStart": 324,
+      "deadline": 354,
+      "durationMin": 30,
+      "requiredL": 294,
+      "shiftedByMinutes": 0
+    },
+    {
+      "id": "L140",
+      "batchId": 39,
+      "tool": "T4",
+      "recipe": "B",
+      "status": "pending",
+      "hot": false,
+      "held": false,
+      "reassigned": false,
+      "plannedStart": 312,
+      "scheduledStart": 312,
+      "actualStart": null,
+      "finish": null,
+      "earliestStart": 308,
+      "latestStart": 324,
+      "deadline": 350,
+      "durationMin": 26,
+      "requiredL": 280,
+      "shiftedByMinutes": 0
+    },
+    {
+      "id": "L141",
+      "batchId": 40,
+      "tool": "T5",
+      "recipe": "B",
+      "status": "pending",
+      "hot": false,
+      "held": false,
+      "reassigned": false,
+      "plannedStart": 312,
+      "scheduledStart": 312,
+      "actualStart": null,
+      "finish": null,
+      "earliestStart": 308,
+      "latestStart": 324,
+      "deadline": 350,
+      "durationMin": 26,
+      "requiredL": 280,
+      "shiftedByMinutes": 0
+    },
+    {
+      "id": "L142",
+      "batchId": 41,
+      "tool": "T6",
+      "recipe": "B",
+      "status": "pending",
+      "hot": false,
+      "held": false,
+      "reassigned": false,
+      "plannedStart": 313,
+      "scheduledStart": 313,
+      "actualStart": null,
+      "finish": null,
+      "earliestStart": 309,
+      "latestStart": 325,
+      "deadline": 351,
+      "durationMin": 26,
+      "requiredL": 280,
+      "shiftedByMinutes": 0
+    }
+  ],
+  "history": [
+    {
+      "t": 0,
+      "meter": 0.47,
+      "meterRaw": 0.47,
+      "expected": 0,
+      "residual": 0.47,
+      "validReading": true,
+      "tankLevel": 4241.71,
+      "reclaimLevel": 682,
+      "makeup": 40.04,
+      "supplyCap": 160,
+      "pressure": [
+        4.0056,
+        4.0204,
+        3.9936
+      ],
+      "cusum": 0.86,
+      "leading": null,
+      "leadingP": null
+    },
+    {
+      "t": 1,
+      "meter": -0.16,
+      "meterRaw": -0.16,
+      "expected": 0,
+      "residual": -0.16,
+      "validReading": true,
+      "tankLevel": 4331.29,
+      "reclaimLevel": 683.73,
+      "makeup": 89.81,
+      "supplyCap": 160,
+      "pressure": [
+        3.9881,
+        3.9889,
+        3.9964
+      ],
+      "cusum": 0,
+      "leading": null,
+      "leadingP": null
+    },
+    {
+      "t": 2,
+      "meter": 0.54,
+      "meterRaw": 0.54,
+      "expected": 0,
+      "residual": 0.54,
+      "validReading": true,
+      "tankLevel": 4424.28,
+      "reclaimLevel": 684.47,
+      "makeup": 89.88,
+      "supplyCap": 160,
+      "pressure": [
+        4.016,
+        4.0213,
+        4.0037
+      ],
+      "cusum": 1.04,
+      "leading": null,
+      "leadingP": null
+    },
+    {
+      "t": 3,
+      "meter": 0.04,
+      "meterRaw": 0.04,
+      "expected": 0,
+      "residual": 0.04,
+      "validReading": true,
+      "tankLevel": 4499.77,
+      "reclaimLevel": 672.42,
+      "makeup": 89.83,
+      "supplyCap": 160,
+      "pressure": [
+        4.0053,
+        4.01,
+        4.0066
+      ],
+      "cusum": 0.64,
+      "leading": null,
+      "leadingP": null
+    },
+    {
+      "t": 4,
+      "meter": 27.52,
+      "meterRaw": 27.52,
+      "expected": 26,
+      "residual": 1.52,
+      "validReading": true,
+      "tankLevel": 4569.09,
+      "reclaimLevel": 697.25,
+      "makeup": 89.79,
+      "supplyCap": 160,
+      "pressure": [
+        3.9897,
+        3.9986,
+        3.9909
+      ],
+      "cusum": 2.7,
+      "leading": null,
+      "leadingP": null
+    },
+    {
+      "t": 5,
+      "meter": 26.57,
+      "meterRaw": 26.57,
+      "expected": 26,
+      "residual": 0.57,
+      "validReading": true,
+      "tankLevel": 4628.67,
+      "reclaimLevel": 708.6,
+      "makeup": 90.02,
+      "supplyCap": 160,
+      "pressure": [
+        4.011,
+        3.9895,
+        4.0028
+      ],
+      "cusum": 3.15,
+      "leading": null,
+      "leadingP": null
+    },
+    {
+      "t": 6,
+      "meter": 26.67,
+      "meterRaw": 26.67,
+      "expected": 26,
+      "residual": 0.67,
+      "validReading": true,
+      "tankLevel": 4693.05,
+      "reclaimLevel": 714.77,
+      "makeup": 90.24,
+      "supplyCap": 160,
+      "pressure": [
+        4.0104,
+        3.9979,
+        3.9984
+      ],
+      "cusum": 3.78,
+      "leading": null,
+      "leadingP": null
+    },
+    {
+      "t": 7,
+      "meter": 26.26,
+      "meterRaw": 26.26,
+      "expected": 27,
+      "residual": -0.74,
+      "validReading": true,
+      "tankLevel": 4765.33,
+      "reclaimLevel": 742.87,
+      "makeup": 89.88,
+      "supplyCap": 160,
+      "pressure": [
+        3.9947,
+        4.0004,
+        3.9957
+      ],
+      "cusum": 1.64,
+      "leading": null,
+      "leadingP": null
+    },
+    {
+      "t": 8,
+      "meter": 52.79,
+      "meterRaw": 52.79,
+      "expected": 53.98,
+      "residual": -1.19,
+      "validReading": true,
+      "tankLevel": 4791.77,
+      "reclaimLevel": 764.22,
+      "makeup": 90.13,
+      "supplyCap": 160,
+      "pressure": [
+        4.0006,
+        4.0127,
+        4.0038
+      ],
+      "cusum": 2.44,
+      "leading": null,
+      "leadingP": null
+    },
+    {
+      "t": 9,
+      "meter": 53.29,
+      "meterRaw": 53.29,
+      "expected": 53.93,
+      "residual": -0.64,
+      "validReading": true,
+      "tankLevel": 4838.55,
+      "reclaimLevel": 798.51,
+      "makeup": 89.77,
+      "supplyCap": 160,
+      "pressure": [
+        4.0025,
+        4.0097,
+        3.9892
+      ],
+      "cusum": 2.94,
+      "leading": null,
+      "leadingP": null
+    },
+    {
+      "t": 10,
+      "meter": 37.01,
+      "meterRaw": 37.01,
+      "expected": 37.34,
+      "residual": -0.32,
+      "validReading": true,
+      "tankLevel": 4892.3,
+      "reclaimLevel": 811.32,
+      "makeup": 89.91,
+      "supplyCap": 160,
+      "pressure": [
+        4.0038,
+        3.993,
+        4.0039
+      ],
+      "cusum": 2.92,
+      "leading": null,
+      "leadingP": null
+    },
+    {
+      "t": 11,
+      "meter": 36.54,
+      "meterRaw": 36.54,
+      "expected": 36.62,
+      "residual": -0.08,
+      "validReading": true,
+      "tankLevel": 4951.1,
+      "reclaimLevel": 833.17,
+      "makeup": 89.87,
+      "supplyCap": 160,
+      "pressure": [
+        4.0013,
+        4.0098,
+        3.9962
+      ],
+      "cusum": 2.59,
+      "leading": null,
+      "leadingP": null
+    },
+    {
+      "t": 12,
+      "meter": 48.71,
+      "meterRaw": 48.71,
+      "expected": 48.61,
+      "residual": 0.1,
+      "validReading": true,
+      "tankLevel": 4984.65,
+      "reclaimLevel": 858.53,
+      "makeup": 90.01,
+      "supplyCap": 160,
+      "pressure": [
+        3.9811,
+        3.9988,
+        3.9943
+      ],
+      "cusum": 1.91,
+      "leading": null,
+      "leadingP": null
+    },
+    {
+      "t": 13,
+      "meter": 48.17,
+      "meterRaw": 48.17,
+      "expected": 48.73,
+      "residual": -0.56,
+      "validReading": true,
+      "tankLevel": 5012.5,
+      "reclaimLevel": 888.93,
+      "makeup": 90.09,
+      "supplyCap": 160,
+      "pressure": [
+        4.0036,
+        3.9996,
+        4.007
+      ],
+      "cusum": 2.43,
+      "leading": null,
+      "leadingP": null
+    },
+    {
+      "t": 14,
+      "meter": 40.5,
+      "meterRaw": 40.5,
+      "expected": 40.82,
+      "residual": -0.32,
+      "validReading": true,
+      "tankLevel": 5080.6,
+      "reclaimLevel": 895.17,
+      "makeup": 88.31,
+      "supplyCap": 160,
+      "pressure": [
+        4.0116,
+        3.9963,
+        4.013
+      ],
+      "cusum": 2.48,
+      "leading": null,
+      "leadingP": null
+    },
+    {
+      "t": 15,
+      "meter": 40.93,
+      "meterRaw": 40.93,
+      "expected": 40.85,
+      "residual": 0.08,
+      "validReading": true,
+      "tankLevel": 5119.07,
+      "reclaimLevel": 913.83,
+      "makeup": 82.46,
+      "supplyCap": 160,
+      "pressure": [
+        3.9945,
+        4.0198,
+        4.0079
+      ],
+      "cusum": 1.81,
+      "leading": null,
+      "leadingP": null
+    },
+    {
+      "t": 16,
+      "meter": 40.89,
+      "meterRaw": 40.89,
+      "expected": 40.66,
+      "residual": 0.23,
+      "validReading": true,
+      "tankLevel": 5148.58,
+      "reclaimLevel": 933.76,
+      "makeup": 79.33,
+      "supplyCap": 160,
+      "pressure": [
+        3.9888,
+        3.993,
+        3.9958
+      ],
+      "cusum": 0.78,
+      "leading": null,
+      "leadingP": null
+    },
+    {
+      "t": 17,
+      "meter": 40.46,
+      "meterRaw": 40.46,
+      "expected": 40.59,
+      "residual": -0.14,
+      "validReading": true,
+      "tankLevel": 5181.08,
+      "reclaimLevel": 949.52,
+      "makeup": 77.02,
+      "supplyCap": 160,
+      "pressure": [
+        3.992,
+        4.0189,
+        4.0065
+      ],
+      "cusum": 0.62,
+      "leading": null,
+      "leadingP": null
+    },
+    {
+      "t": 18,
+      "meter": 56.39,
+      "meterRaw": 56.39,
+      "expected": 56.48,
+      "residual": -0.09,
+      "validReading": true,
+      "tankLevel": 5231.24,
+      "reclaimLevel": 978.47,
+      "makeup": 89.36,
+      "supplyCap": 160,
+      "pressure": [
+        4.0221,
+        4.0238,
+        3.9932
+      ],
+      "cusum": 0.31,
+      "leading": null,
+      "leadingP": null
+    },
+    {
+      "t": 19,
+      "meter": 56.23,
+      "meterRaw": 56.23,
+      "expected": 56.51,
+      "residual": -0.28,
+      "validReading": true,
+      "tankLevel": 5244.12,
+      "reclaimLevel": 1003.3,
+      "makeup": 85.25,
+      "supplyCap": 160,
+      "pressure": [
+        3.9986,
+        4.0033,
+        4.0048
+      ],
+      "cusum": 0.43,
+      "leading": null,
+      "leadingP": null
+    },
+    {
+      "t": 20,
+      "meter": 56.79,
+      "meterRaw": 56.79,
+      "expected": 56.48,
+      "residual": 0.31,
+      "validReading": true,
+      "tankLevel": 5285.1,
+      "reclaimLevel": 1042.88,
+      "makeup": 84.24,
+      "supplyCap": 160,
+      "pressure": [
+        3.9975,
+        3.9873,
+        4.0023
+      ],
+      "cusum": 0.19,
+      "leading": null,
+      "leadingP": null
+    },
+    {
+      "t": 21,
+      "meter": 56.29,
+      "meterRaw": 56.29,
+      "expected": 56.43,
+      "residual": -0.15,
+      "validReading": true,
+      "tankLevel": 5315.31,
+      "reclaimLevel": 1072.7,
+      "makeup": 81.35,
+      "supplyCap": 160,
+      "pressure": [
+        4.007,
+        3.9969,
+        4.0036
+      ],
+      "cusum": 0,
+      "leading": null,
+      "leadingP": null
+    },
+    {
+      "t": 22,
+      "meter": 59.48,
+      "meterRaw": 59.48,
+      "expected": 59.28,
+      "residual": 0.21,
+      "validReading": true,
+      "tankLevel": 5325.72,
+      "reclaimLevel": 1099.66,
+      "makeup": 81.47,
+      "supplyCap": 160,
+      "pressure": [
+        4.0024,
+        3.9876,
+        3.9978
+      ],
+      "cusum": 0,
+      "leading": null,
+      "leadingP": null
+    },
+    {
+      "t": 23,
+      "meter": 59.39,
+      "meterRaw": 59.39,
+      "expected": 59.35,
+      "residual": 0.04,
+      "validReading": true,
+      "tankLevel": 5351.38,
+      "reclaimLevel": 1133.79,
+      "makeup": 81.1,
+      "supplyCap": 160,
+      "pressure": [
+        4.0086,
+        3.9999,
+        4.0111
+      ],
+      "cusum": 0,
+      "leading": null,
+      "leadingP": null
+    },
+    {
+      "t": 24,
+      "meter": 58.69,
+      "meterRaw": 58.69,
+      "expected": 59.32,
+      "residual": -0.63,
+      "validReading": true,
+      "tankLevel": 5362.86,
+      "reclaimLevel": 1164.38,
+      "makeup": 79.52,
+      "supplyCap": 160,
+      "pressure": [
+        4.0185,
+        4.0056,
+        3.9835
+      ],
+      "cusum": 1.07,
+      "leading": null,
+      "leadingP": null
+    },
+    {
+      "t": 25,
+      "meter": 59.06,
+      "meterRaw": 59.06,
+      "expected": 59.39,
+      "residual": -0.33,
+      "validReading": true,
+      "tankLevel": 5384.79,
+      "reclaimLevel": 1197.9,
+      "makeup": 77.91,
+      "supplyCap": 160,
+      "pressure": [
+        3.995,
+        4.0134,
+        4.0084
+      ],
+      "cusum": 1.48,
+      "leading": null,
+      "leadingP": null
+    },
+    {
+      "t": 26,
+      "meter": 64.67,
+      "meterRaw": 64.67,
+      "expected": 64.34,
+      "residual": 0.34,
+      "validReading": true,
+      "tankLevel": 5403.09,
+      "reclaimLevel": 1229.83,
+      "makeup": 81.68,
+      "supplyCap": 160,
+      "pressure": [
+        3.9861,
+        3.9941,
+        3.9989
+      ],
+      "cusum": 0.51,
+      "leading": null,
+      "leadingP": null
+    },
+    {
+      "t": 27,
+      "meter": 64.69,
+      "meterRaw": 64.69,
+      "expected": 64.2,
+      "residual": 0.49,
+      "validReading": true,
+      "tankLevel": 5416.07,
+      "reclaimLevel": 1269.08,
+      "makeup": 80.12,
+      "supplyCap": 160,
+      "pressure": [
+        3.9867,
+        4.0087,
+        4.0052
+      ],
+      "cusum": 1.52,
+      "leading": null,
+      "leadingP": null
+    },
+    {
+      "t": 28,
+      "meter": 52.41,
+      "meterRaw": 52.41,
+      "expected": 51.85,
+      "residual": 0.56,
+      "validReading": true,
+      "tankLevel": 5438.84,
+      "reclaimLevel": 1293.56,
+      "makeup": 67.11,
+      "supplyCap": 160,
+      "pressure": [
+        4.0153,
+        3.9929,
+        4.0043
+      ],
+      "cusum": 2.71,
+      "leading": null,
+      "leadingP": null
+    },
+    {
+      "t": 29,
+      "meter": 51.72,
+      "meterRaw": 51.72,
+      "expected": 51.91,
+      "residual": -0.19,
+      "validReading": true,
+      "tankLevel": 5445.26,
+      "reclaimLevel": 1310.27,
+      "makeup": 65.48,
+      "supplyCap": 160,
+      "pressure": [
+        3.9856,
+        4.0031,
+        4.0149
+      ],
+      "cusum": 1.63,
+      "leading": null,
+      "leadingP": null
+    },
+    {
+      "t": 30,
+      "meter": 45.35,
+      "meterRaw": 45.35,
+      "expected": 44.89,
+      "residual": 0.46,
+      "validReading": true,
+      "tankLevel": 5462.49,
+      "reclaimLevel": 1325.93,
+      "makeup": 57.82,
+      "supplyCap": 160,
+      "pressure": [
+        3.999,
+        4.0022,
+        3.9841
+      ],
+      "cusum": 2.35,
+      "leading": null,
+      "leadingP": null
+    },
+    {
+      "t": 31,
+      "meter": 44.88,
+      "meterRaw": 44.88,
+      "expected": 44.94,
+      "residual": -0.05,
+      "validReading": true,
+      "tankLevel": 5472.75,
+      "reclaimLevel": 1341.64,
+      "makeup": 56.26,
+      "supplyCap": 160,
+      "pressure": [
+        3.9964,
+        4.0149,
+        3.9924
+      ],
+      "cusum": 1.7,
+      "leading": null,
+      "leadingP": null
+    },
+    {
+      "t": 32,
+      "meter": 38.99,
+      "meterRaw": 38.99,
+      "expected": 39.05,
+      "residual": -0.06,
+      "validReading": true,
+      "tankLevel": 5486.09,
+      "reclaimLevel": 1353.45,
+      "makeup": 49.44,
+      "supplyCap": 160,
+      "pressure": [
+        3.9967,
+        4.0037,
+        3.9954
+      ],
+      "cusum": 1.04,
+      "leading": null,
+      "leadingP": null
+    },
+    {
+      "t": 33,
+      "meter": 39.54,
+      "meterRaw": 39.54,
+      "expected": 39.15,
+      "residual": 0.39,
+      "validReading": true,
+      "tankLevel": 5490.03,
+      "reclaimLevel": 1362.71,
+      "makeup": 48.27,
+      "supplyCap": 160,
+      "pressure": [
+        3.9897,
+        3.9825,
+        4.0022
+      ],
+      "cusum": 1.68,
+      "leading": null,
+      "leadingP": null
+    },
+    {
+      "t": 34,
+      "meter": 8.84,
+      "meterRaw": 8.84,
+      "expected": 8.84,
+      "residual": 0.01,
+      "validReading": true,
+      "tankLevel": 5497.91,
+      "reclaimLevel": 1355.88,
+      "makeup": 17.96,
+      "supplyCap": 160,
+      "pressure": [
+        3.9998,
+        4.0128,
+        4.0015
+      ],
+      "cusum": 1.2,
+      "leading": null,
+      "leadingP": null
+    },
+    {
+      "t": 35,
+      "meter": 9.32,
+      "meterRaw": 9.32,
+      "expected": 8.83,
+      "residual": 0.48,
+      "validReading": true,
+      "tankLevel": 5499.55,
+      "reclaimLevel": 1326.36,
+      "makeup": 17.62,
+      "supplyCap": 160,
+      "pressure": [
+        3.998,
+        3.9948,
+        4.0097
+      ],
+      "cusum": 2.19,
+      "leading": null,
+      "leadingP": null
+    },
+    {
+      "t": 36,
+      "meter": 8.99,
+      "meterRaw": 8.99,
+      "expected": 8.85,
+      "residual": 0.14,
+      "validReading": true,
+      "tankLevel": 5515.43,
+      "reclaimLevel": 1305.28,
+      "makeup": 17.3,
+      "supplyCap": 160,
+      "pressure": [
+        4.0067,
+        4.0059,
+        3.9896
+      ],
+      "cusum": 2.13,
+      "leading": null,
+      "leadingP": null
+    },
+    {
+      "t": 37,
+      "meter": 9.12,
+      "meterRaw": 9.12,
+      "expected": 8.85,
+      "residual": 0.27,
+      "validReading": true,
+      "tankLevel": 5528.15,
+      "reclaimLevel": 1289.6,
+      "makeup": 15.82,
+      "supplyCap": 160,
+      "pressure": [
+        3.9721,
+        4.0055,
+        3.9988
+      ],
+      "cusum": 2.47,
+      "leading": null,
+      "leadingP": null
+    },
+    {
+      "t": 38,
+      "meter": 0.06,
+      "meterRaw": 0.06,
+      "expected": 0,
+      "residual": 0.06,
+      "validReading": true,
+      "tankLevel": 5530.3,
+      "reclaimLevel": 1264.01,
+      "makeup": 5.58,
+      "supplyCap": 160,
+      "pressure": [
+        4.0134,
+        4.0056,
+        4.0137
+      ],
+      "cusum": 2.18,
+      "leading": null,
+      "leadingP": null
+    },
+    {
+      "t": 39,
+      "meter": 0.18,
+      "meterRaw": 0.18,
+      "expected": 0,
+      "residual": 0.18,
+      "validReading": true,
+      "tankLevel": 5533.71,
+      "reclaimLevel": 1230.98,
+      "makeup": 5.82,
+      "supplyCap": 160,
+      "pressure": [
+        4.017,
+        3.9946,
+        4.0094
+      ],
+      "cusum": 2.26,
+      "leading": null,
+      "leadingP": null
+    },
+    {
+      "t": 40,
+      "meter": -0.15,
+      "meterRaw": -0.15,
+      "expected": 0,
+      "residual": -0.15,
+      "validReading": true,
+      "tankLevel": 5540.8,
+      "reclaimLevel": 1205.91,
+      "makeup": 5.82,
+      "supplyCap": 160,
+      "pressure": [
+        4.0088,
+        4.005,
+        4.0072
+      ],
+      "cusum": 1.28,
+      "leading": null,
+      "leadingP": null
+    },
+    {
+      "t": 41,
+      "meter": -0.36,
+      "meterRaw": -0.36,
+      "expected": 0,
+      "residual": -0.36,
+      "validReading": true,
+      "tankLevel": 5564.99,
+      "reclaimLevel": 1176.39,
+      "makeup": 4.78,
+      "supplyCap": 160,
+      "pressure": [
+        3.996,
+        3.9939,
+        4.0022
+      ],
+      "cusum": 0.67,
+      "leading": null,
+      "leadingP": null
+    },
+    {
+      "t": 42,
+      "meter": -0.56,
+      "meterRaw": -0.56,
+      "expected": 0,
+      "residual": -0.56,
+      "validReading": true,
+      "tankLevel": 5546.14,
+      "reclaimLevel": 1149.72,
+      "makeup": 3.07,
+      "supplyCap": 160,
+      "pressure": [
+        4.0055,
+        4.0187,
+        3.9832
+      ],
+      "cusum": 2,
+      "leading": null,
+      "leadingP": null
+    },
+    {
+      "t": 43,
+      "meter": 0.45,
+      "meterRaw": 0.45,
+      "expected": 0,
+      "residual": 0.45,
+      "validReading": true,
+      "tankLevel": 5554.38,
+      "reclaimLevel": 1110.35,
+      "makeup": 4.17,
+      "supplyCap": 160,
+      "pressure": [
+        3.9982,
+        4.0165,
+        3.9998
+      ],
+      "cusum": 0.99,
+      "leading": null,
+      "leadingP": null
+    },
+    {
+      "t": 44,
+      "meter": -0.3,
+      "meterRaw": -0.3,
+      "expected": 0,
+      "residual": -0.3,
+      "validReading": true,
+      "tankLevel": 5556.71,
+      "reclaimLevel": 1087.61,
+      "makeup": 3.79,
+      "supplyCap": 160,
+      "pressure": [
+        3.9936,
+        3.9981,
+        3.9928
+      ],
+      "cusum": 0.48,
+      "leading": null,
+      "leadingP": null
+    },
+    {
+      "t": 45,
+      "meter": 0.36,
+      "meterRaw": 0.36,
+      "expected": 0,
+      "residual": 0.36,
+      "validReading": true,
+      "tankLevel": 5561.09,
+      "reclaimLevel": 1064.86,
+      "makeup": 3.7,
+      "supplyCap": 160,
+      "pressure": [
+        3.9882,
+        3.9899,
+        4.0081
+      ],
+      "cusum": 0.69,
+      "leading": null,
+      "leadingP": null
+    },
+    {
+      "t": 46,
+      "meter": 0.28,
+      "meterRaw": 0.28,
+      "expected": 0,
+      "residual": 0.28,
+      "validReading": true,
+      "tankLevel": 5561.24,
+      "reclaimLevel": 1032.7,
+      "makeup": 2.85,
+      "supplyCap": 160,
+      "pressure": [
+        3.9971,
+        3.9821,
+        3.9979
+      ],
+      "cusum": 1.08,
+      "leading": null,
+      "leadingP": null
+    },
+    {
+      "t": 47,
+      "meter": -0.64,
+      "meterRaw": -0.64,
+      "expected": 0,
+      "residual": -0.64,
+      "validReading": true,
+      "tankLevel": 5572.37,
+      "reclaimLevel": 1003.03,
+      "makeup": 3.06,
+      "supplyCap": 160,
+      "pressure": [
+        4.0022,
+        4.0054,
+        3.9996
+      ],
+      "cusum": 1.54,
+      "leading": null,
+      "leadingP": null
+    },
+    {
+      "t": 48,
+      "meter": 40.47,
+      "meterRaw": 40.47,
+      "expected": 37.38,
+      "residual": 3.1,
+      "validReading": true,
+      "tankLevel": 5567.52,
+      "reclaimLevel": 1007.82,
+      "makeup": 38.84,
+      "supplyCap": 160,
+      "pressure": [
+        3.9988,
+        3.9872,
+        3.9997
+      ],
+      "cusum": 3.5,
+      "leading": null,
+      "leadingP": null
+    },
+    {
+      "t": 49,
+      "meter": 40.75,
+      "meterRaw": 40.75,
+      "expected": 37.38,
+      "residual": 3.37,
+      "validReading": true,
+      "tankLevel": 5571.91,
+      "reclaimLevel": 1008.06,
+      "makeup": 39.88,
+      "supplyCap": 160,
+      "pressure": [
+        3.9967,
+        4.0033,
+        3.9916
+      ],
+      "cusum": 7,
+      "leading": null,
+      "leadingP": null
+    },
+    {
+      "t": 50,
+      "meter": 41.34,
+      "meterRaw": 41.34,
+      "expected": 37.28,
+      "residual": 4.06,
+      "validReading": true,
+      "tankLevel": 5556.57,
+      "reclaimLevel": 1014.04,
+      "makeup": 39.99,
+      "supplyCap": 160,
+      "pressure": [
+        3.9984,
+        3.9943,
+        4.002
+      ],
+      "cusum": 0,
+      "leading": "MB",
+      "leadingP": 0.4487
+    }
+  ],
+  "traces": {
+    "hypotheses": [
+      "MB",
+      "T1",
+      "T2"
+    ],
+    "past": [
+      {
+        "t": 48,
+        "expected": 37.28,
+        "observed": 40.47,
+        "byHypothesis": {
+          "MB": 40.73,
+          "T1": 40.75,
+          "T2": 40.75
+        }
+      },
+      {
+        "t": 49,
+        "expected": 37.28,
+        "observed": 40.75,
+        "byHypothesis": {
+          "MB": 40.73,
+          "T1": 40.75,
+          "T2": 40.75
+        }
+      },
+      {
+        "t": 50,
+        "expected": 37.28,
+        "observed": 41.34,
+        "byHypothesis": {
+          "MB": 40.73,
+          "T1": 40.75,
+          "T2": 40.75
+        }
+      }
+    ],
+    "future": [
+      {
+        "t": 51,
+        "expected": 41.26,
+        "observed": null,
+        "byHypothesis": {
+          "MB": 45.09,
+          "T1": 44.74,
+          "T2": 44.74
+        }
+      },
+      {
+        "t": 52,
+        "expected": 57,
+        "observed": null,
+        "byHypothesis": {
+          "MB": 62.32,
+          "T1": 60.48,
+          "T2": 60.48
+        }
+      },
+      {
+        "t": 53,
+        "expected": 57,
+        "observed": null,
+        "byHypothesis": {
+          "MB": 62.32,
+          "T1": 60.48,
+          "T2": 60.48
+        }
+      },
+      {
+        "t": 54,
+        "expected": 32.74,
+        "observed": null,
+        "byHypothesis": {
+          "MB": 35.82,
+          "T1": 36.22,
+          "T2": 36.22
+        }
+      },
+      {
+        "t": 55,
+        "expected": 44.7,
+        "observed": null,
+        "byHypothesis": {
+          "MB": 48.9,
+          "T1": 48.18,
+          "T2": 48.18
+        }
+      },
+      {
+        "t": 56,
+        "expected": 56.7,
+        "observed": null,
+        "byHypothesis": {
+          "MB": 62.01,
+          "T1": 60.18,
+          "T2": 60.18
+        }
+      },
+      {
+        "t": 57,
+        "expected": 56.7,
+        "observed": null,
+        "byHypothesis": {
+          "MB": 62.01,
+          "T1": 60.18,
+          "T2": 60.18
+        }
+      },
+      {
+        "t": 58,
+        "expected": 56.7,
+        "observed": null,
+        "byHypothesis": {
+          "MB": 62.01,
+          "T1": 60.18,
+          "T2": 60.18
+        }
+      },
+      {
+        "t": 59,
+        "expected": 56.7,
+        "observed": null,
+        "byHypothesis": {
+          "MB": 62.01,
+          "T1": 60.18,
+          "T2": 60.18
+        }
+      },
+      {
+        "t": 60,
+        "expected": 56.7,
+        "observed": null,
+        "byHypothesis": {
+          "MB": 62.01,
+          "T1": 60.18,
+          "T2": 60.18
+        }
+      },
+      {
+        "t": 61,
+        "expected": 56.7,
+        "observed": null,
+        "byHypothesis": {
+          "MB": 62.01,
+          "T1": 60.18,
+          "T2": 60.18
+        }
+      },
+      {
+        "t": 62,
+        "expected": 84.29,
+        "observed": null,
+        "byHypothesis": {
+          "MB": 92.12,
+          "T1": 87.77,
+          "T2": 87.77
+        }
+      },
+      {
+        "t": 63,
+        "expected": 84.29,
+        "observed": null,
+        "byHypothesis": {
+          "MB": 92.12,
+          "T1": 87.77,
+          "T2": 87.77
+        }
+      },
+      {
+        "t": 64,
+        "expected": 84.29,
+        "observed": null,
+        "byHypothesis": {
+          "MB": 92.12,
+          "T1": 87.77,
+          "T2": 87.77
+        }
+      },
+      {
+        "t": 65,
+        "expected": 75.32,
+        "observed": null,
+        "byHypothesis": {
+          "MB": 82.31,
+          "T1": 78.8,
+          "T2": 78.8
+        }
+      },
+      {
+        "t": 66,
+        "expected": 66.32,
+        "observed": null,
+        "byHypothesis": {
+          "MB": 72.47,
+          "T1": 69.8,
+          "T2": 69.8
+        }
+      },
+      {
+        "t": 67,
+        "expected": 66.32,
+        "observed": null,
+        "byHypothesis": {
+          "MB": 72.47,
+          "T1": 69.8,
+          "T2": 69.8
+        }
+      },
+      {
+        "t": 68,
+        "expected": 66.32,
+        "observed": null,
+        "byHypothesis": {
+          "MB": 72.47,
+          "T1": 69.8,
+          "T2": 69.8
+        }
+      },
+      {
+        "t": 69,
+        "expected": 66.32,
+        "observed": null,
+        "byHypothesis": {
+          "MB": 72.47,
+          "T1": 69.8,
+          "T2": 69.8
+        }
+      },
+      {
+        "t": 70,
+        "expected": 71.21,
+        "observed": null,
+        "byHypothesis": {
+          "MB": 77.83,
+          "T1": 74.69,
+          "T2": 74.69
+        }
+      },
+      {
+        "t": 71,
+        "expected": 71.21,
+        "observed": null,
+        "byHypothesis": {
+          "MB": 77.83,
+          "T1": 74.69,
+          "T2": 74.69
+        }
+      },
+      {
+        "t": 72,
+        "expected": 53.02,
+        "observed": null,
+        "byHypothesis": {
+          "MB": 57.96,
+          "T1": 56.49,
+          "T2": 56.49
+        }
+      },
+      {
+        "t": 73,
+        "expected": 58,
+        "observed": null,
+        "byHypothesis": {
+          "MB": 63.41,
+          "T1": 61.48,
+          "T2": 61.48
+        }
+      },
+      {
+        "t": 74,
+        "expected": 51.26,
+        "observed": null,
+        "byHypothesis": {
+          "MB": 56.01,
+          "T1": 54.74,
+          "T2": 54.74
+        }
+      },
+      {
+        "t": 75,
+        "expected": 51.26,
+        "observed": null,
+        "byHypothesis": {
+          "MB": 56.01,
+          "T1": 54.74,
+          "T2": 54.74
+        }
+      },
+      {
+        "t": 76,
+        "expected": 51.26,
+        "observed": null,
+        "byHypothesis": {
+          "MB": 56.01,
+          "T1": 54.74,
+          "T2": 54.74
+        }
+      },
+      {
+        "t": 77,
+        "expected": 39.3,
+        "observed": null,
+        "byHypothesis": {
+          "MB": 42.93,
+          "T1": 42.77,
+          "T2": 42.77
+        }
+      },
+      {
+        "t": 78,
+        "expected": 0,
+        "observed": null,
+        "byHypothesis": {
+          "MB": 0,
+          "T1": 0,
+          "T2": 0
+        }
+      },
+      {
+        "t": 79,
+        "expected": 0,
+        "observed": null,
+        "byHypothesis": {
+          "MB": 0,
+          "T1": 0,
+          "T2": 0
+        }
+      },
+      {
+        "t": 80,
+        "expected": 0,
+        "observed": null,
+        "byHypothesis": {
+          "MB": 0,
+          "T1": 0,
+          "T2": 0
+        }
+      },
+      {
+        "t": 81,
+        "expected": 0,
+        "observed": null,
+        "byHypothesis": {
+          "MB": 0,
+          "T1": 0,
+          "T2": 0
+        }
+      },
+      {
+        "t": 82,
+        "expected": 0,
+        "observed": null,
+        "byHypothesis": {
+          "MB": 0,
+          "T1": 0,
+          "T2": 0
+        }
+      },
+      {
+        "t": 83,
+        "expected": 0,
+        "observed": null,
+        "byHypothesis": {
+          "MB": 0,
+          "T1": 0,
+          "T2": 0
+        }
+      },
+      {
+        "t": 84,
+        "expected": 0,
+        "observed": null,
+        "byHypothesis": {
+          "MB": 0,
+          "T1": 0,
+          "T2": 0
+        }
+      },
+      {
+        "t": 85,
+        "expected": 0,
+        "observed": null,
+        "byHypothesis": {
+          "MB": 0,
+          "T1": 0,
+          "T2": 0
+        }
+      },
+      {
+        "t": 86,
+        "expected": 0,
+        "observed": null,
+        "byHypothesis": {
+          "MB": 0,
+          "T1": 0,
+          "T2": 0
+        }
+      },
+      {
+        "t": 87,
+        "expected": 0,
+        "observed": null,
+        "byHypothesis": {
+          "MB": 0,
+          "T1": 0,
+          "T2": 0
+        }
+      },
+      {
+        "t": 88,
+        "expected": 0,
+        "observed": null,
+        "byHypothesis": {
+          "MB": 0,
+          "T1": 0,
+          "T2": 0
+        }
+      },
+      {
+        "t": 89,
+        "expected": 0,
+        "observed": null,
+        "byHypothesis": {
+          "MB": 0,
+          "T1": 0,
+          "T2": 0
+        }
+      },
+      {
+        "t": 90,
+        "expected": 0,
+        "observed": null,
+        "byHypothesis": {
+          "MB": 0,
+          "T1": 0,
+          "T2": 0
+        }
+      },
+      {
+        "t": 91,
+        "expected": 0,
+        "observed": null,
+        "byHypothesis": {
+          "MB": 0,
+          "T1": 0,
+          "T2": 0
+        }
+      },
+      {
+        "t": 92,
+        "expected": 26.62,
+        "observed": null,
+        "byHypothesis": {
+          "MB": 29.04,
+          "T1": 30.09,
+          "T2": 30.09
+        }
+      },
+      {
+        "t": 93,
+        "expected": 26.62,
+        "observed": null,
+        "byHypothesis": {
+          "MB": 29.04,
+          "T1": 30.09,
+          "T2": 30.09
+        }
+      },
+      {
+        "t": 94,
+        "expected": 26.62,
+        "observed": null,
+        "byHypothesis": {
+          "MB": 29.04,
+          "T1": 30.09,
+          "T2": 30.09
+        }
+      },
+      {
+        "t": 95,
+        "expected": 26.62,
+        "observed": null,
+        "byHypothesis": {
+          "MB": 29.04,
+          "T1": 30.09,
+          "T2": 30.09
+        }
+      }
+    ]
+  },
+  "events": [
+    {
+      "seq": 1,
+      "t": 50,
+      "type": "anomaly.detected",
+      "severity": "warning",
+      "title": "Anomaly detected",
+      "text": "Shared meter reads above the schedule-based expectation by 3.48 L/min on average since 48 min (CUSUM statistic crossed 9). Detection says something is wrong — not where.",
+      "refs": {},
+      "data": {
+        "tau": 48,
+        "excess": 3.4768,
+        "dir": "above",
+        "source": "cusum"
+      }
+    },
+    {
+      "seq": 2,
+      "t": 50,
+      "type": "experiment.none",
+      "severity": "info",
+      "title": "No experiment run",
+      "text": "Best option (move lot L112 on T1 -2 min) gains only 0.064 nats for a cost of 0.05 — not worth doing. Rejected: pressure Z1: T1 is scheduled to run in 52–67 min; pressure tests need an idle zone; pressure Z3: T5 is scheduled to run in 52–67 min; pressure tests need an idle zone; isolation Z2: Z2 may not be isolated (shared recirculation header).",
+      "refs": {},
+      "data": {}
+    }
+  ]
+}

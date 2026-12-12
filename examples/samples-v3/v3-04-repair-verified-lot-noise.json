@@ -1,0 +1,124 @@
+{
+  "contractVersion": "2.1.0",
+  "status": {
+    "mode": "unresolved",
+    "phase": "insufficient-evidence",
+    "headline": "Not enough evidence to name a source. FABTRACE won’t guess.",
+    "detail": "After 151 min the leading explanation has P = 0.46; the 95% credible set is {H0, T4, T2, T5, T6}. FABTRACE abstains from equipment action and requests an inspection of those candidates.",
+    "confidence": "low",
+    "insufficientEvidence": true,
+    "insufficientReason": "insufficient-evidence",
+    "incident": 2
+  },
+  "sensorHealth": {
+    "meterNoiseDatasheet": 0.5195743936637882,
+    "meterNoiseEstimate": 0.8128,
+    "dropouts": 8,
+    "outliersRejected": 2,
+    "meterFlagged": false,
+    "meterCorrectionGain": 1,
+    "lotVariability": {
+      "relativeSd": 0.0206,
+      "lotsMeasured": 0,
+      "note": "upper 80% credible bound of the lot-to-lot draw variation, learnt online"
+    }
+  },
+  "diagnosis": {
+    "hypothesis": "Z1",
+    "label": "Leak in Z1",
+    "location": {
+      "type": "zone",
+      "id": "Z1"
+    },
+    "probability": 0.9877,
+    "magnitude": {
+      "mean": 1.6547,
+      "sd": 0.1926,
+      "unit": "L/min"
+    },
+    "onsetEstimate": 39,
+    "identifiedAt": 85,
+    "incident": 1,
+    "profile": "constant",
+    "intermittent": null,
+    "intervention": {
+      "option": "act-now",
+      "reason": "Expected to save about 342 L (at least 302 L at the cautious size estimate) over the 209 min left after the fix, against 36 L of flush water.",
+      "confidence": 0.9877,
+      "expectedWaterSavedL": 341.5733,
+      "expectedWaterSavedLowL": 301.8099,
+      "interventionWaterL": 36,
+      "netWaterL": 305.5733,
+      "activeMinutesAfterFix": 209,
+      "delayMinutes": 24,
+      "downtimeMinutes": 28,
+      "economics": {
+        "status": "illustrative placeholder values — replace with site data; not sourced industrial prices",
+        "currency": "USD",
+        "waterSavedValue": 3.4157,
+        "interventionWaterValue": 0.36,
+        "interventionFixed": 25,
+        "productionCost": 48,
+        "net": -69.9443,
+        "breakEvenWaterCostPerM3": 238.8952,
+        "currentWaterCostPerM3": 10,
+        "note": "Placeholder prices. A positive water balance can still cost money at these prices; the decision rule uses water, not money."
+      },
+      "alternatives": [
+        {
+          "option": "act-now",
+          "netWaterL": 305.5733,
+          "netWaterLowL": 265.8099,
+          "delayMinutes": 24,
+          "downtimeMinutes": 28,
+          "chosen": true
+        },
+        {
+          "option": "defer",
+          "netWaterL": 0,
+          "netWaterLowL": 0,
+          "delayMinutes": 0,
+          "downtimeMinutes": 0,
+          "note": "loss continues until a later maintenance opportunity",
+          "chosen": false
+        }
+      ]
+    }
+  },
+  "corrections": [
+    {
+      "id": "R1",
+      "incident": 1,
+      "kind": "repair",
+      "target": "Z1",
+      "hypothesis": "Z1",
+      "status": "verified",
+      "approvedAt": 85,
+      "window": {
+        "start": 123,
+        "duration": 25,
+        "flushMinutes": 3
+      },
+      "completedAt": 151,
+      "verifiedAt": 161,
+      "summary": "Lower Z1 to 95% pressure now; isolate and repair for 25 min from 123 min, then flush 3 min after moving L116, L117.",
+      "verdict": "Re-measured abnormal draw: 0.72 ± 0.50 L/min (was 1.65 L/min before the action).",
+      "beforeAfter": {
+        "before": 1.6547,
+        "after": 0.7195,
+        "afterSd": 0.5042,
+        "unit": "L/min",
+        "remainingFraction": 0.4348
+      },
+      "verification": {
+        "plannedMinutes": 30,
+        "maxMinutes": 90,
+        "minutesObserved": null,
+        "readings": null,
+        "profile": "constant",
+        "reason": null
+      }
+    }
+  ],
+  "pendingApproval": null
+}

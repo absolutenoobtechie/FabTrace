@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FABTRACE engine — minimal integration example</title>
+<style>
+  body { font: 15px/1.45 system-ui, sans-serif; margin: 24px; max-width: 1100px; color: #111; }
+  button { font: inherit; padding: 6px 12px; margin-right: 6px; }
+  .row { display: flex; gap: 24px; flex-wrap: wrap; }
+  .card { border: 1px solid #ccc; border-radius: 6px; padding: 12px 14px; margin: 10px 0; flex: 1 1 320px; }
+  .approval { border-color: #c60; background: #fff6ec; }
+  table { border-collapse: collapse; width: 100%; } td, th { padding: 2px 6px; text-align: left; border-bottom: 1px solid #eee; }
+  .bar { height: 8px; background: #36c; display: inline-block; vertical-align: middle; }
+  #log { max-height: 260px; overflow: auto; font-size: 13px; }
+  svg { width: 100%; height: 120px; background: #fafafa; }
+</style>
+</head>
+<body>
+<!-- Serve the repository root (node tools/serve.mjs) and open /examples/minimal.html.
+     Everything below uses only engine/client.js + engine/worker.js (contract v2). -->
+<h1>FABTRACE — minimal engine integration</h1>
+<p>
+  <select id="scenario"></select>
+  <button id="reset">Reset</button>
+  <button id="step">+1 min</button>
+  <button id="next">Next decision</button>
+  <button id="play">Play</button>
+  <button id="truth">Reveal truth</button>
+  <span id="clock"></span>
+</p>
+<h2 id="headline"></h2>
+<p id="detail"></p>
+<div id="approval"></div>
+<div class="row">
+  <div class="card"><h3>Hypotheses</h3><table id="hyps"></table></div>
+  <div class="card"><h3>Meter: observed vs expected</h3><svg id="chart" viewBox="0 0 360 120" preserveAspectRatio="none"></svg></div>
+</div>
+<div class="row">
+  <div class="card"><h3>Tools</h3><table id="tools"></table></div>
+  <div class="card"><h3>Event log</h3><div id="log"></div></div>
+</div>
+<pre id="truthOut"></pre>
+<script type="module">
+import { EngineClient } from '../engine/client.js';
+const $ = s => document.querySelector(s);
+const eng = new EngineClient(new Worker(new URL('../engine/worker.js', import.meta.url), { type: 'module' }));
+let s = null, playing = false, lastSeq = 0;
+
+const scenarios = await eng.listScenarios();
+$('#scenario').innerHTML = scenarios.map(x => `<option value="${x.id}">${x.name} — ${x.description}</option>`).join('');
+
+async function start() {
+  if (s) await s.close();
+  s = await eng.createSession({ scenario: { preset: $('#scenario').value }, approval: 'interactive' });
+  lastSeq = 0; $('#log').innerHTML = ''; $('#truthOut').textContent = '';
+  await render();
+}
+
+async function render() {
+  const snap = await s.snapshot({ eventsSince: lastSeq });
+  $('#clock').textContent = `t = ${snap.clock.t} / ${snap.clock.horizon} min · phase: ${snap.status.phase}`;
+  $('#headline').textContent = snap.status.headline;
+  $('#detail').textContent = snap.status.detail;
+  for (const e of snap.events) $('#log').insertAdjacentHTML('afterbegin', `<div><b>${e.t}</b> [${e.severity}] ${e.title}</div>`);
+  lastSeq = snap.lastEventSeq;
+  $('#hyps').innerHTML = snap.investigation.hypotheses.slice(0, 6).map(h =>
+    `<tr><td>${h.id}</td><td>${h.label}</td><td><span class="bar" style="width:${Math.round(h.probability * 120)}px"></span> ${(h.probability * 100).toFixed(0)}%</td></tr>`).join('') || '<tr><td>No open investigation.</td></tr>';
+  $('#tools').innerHTML = snap.plant.tools.map(t => `<tr><td>${t.id}</td><td>${t.state}</td><td>${t.lot ?? ''} ${t.phase ?? ''}</td><td>${t.expectedDrawLpm ?? 0} L/min</td></tr>`).join('');
+  const h = snap.history, y = v => 120 - Math.max(0, Math.min(120, v * 1.2));
+  const line = key => h.filter(p => p[key] != null).map((p, i) => `${i ? 'L' : 'M'}${p.t},${y(p[key])}`).join('');
+  $('#chart').innerHTML = `<path d="${line('expected')}" fill="none" stroke="#999"/><path d="${line('meter')}" fill="none" stroke="#c33" stroke-width=".6"/>`;
+  const p = snap.pendingApproval;
+  $('#approval').innerHTML = p ? `<div class="card approval"><h3>Approval needed (${p.category}): ${p.title}</h3><p>${p.summary}</p>
+    <p>Delay ${p.consequences.delayMinutes} min · water ${p.consequences.waterLitres} L · ${p.consequences.production}</p>
+    <button id="ok">Approve</button><button id="no">Reject</button></div>` : '';
+  if (p) {
+    $('#ok').onclick = async () => { await s.approve(p.id, { operator: 'demo' }); await render(); };
+    $('#no').onclick = async () => { await s.reject(p.id, { operator: 'demo', reason: 'not now' }); await render(); };
+  }
+}
+
+async function loop() {
+  while (playing) {
+    const r = await s.step(3);
+    await render();
+    if (r.done || r.stoppedBy === 'approval') { playing = false; $('#play').textContent = 'Play'; }
+    await new Promise(res => setTimeout(res, 60));
+  }
+}
+$('#scenario').onchange = start;
+$('#reset').onclick = start;
+$('#step').onclick = async () => { await s.step(1); await render(); };
+$('#next').onclick = async () => { await s.runToNextDecision(); await render(); };
+$('#play').onclick = () => { playing = !playing; $('#play').textContent = playing ? 'Pause' : 'Play'; if (playing) loop(); };
+$('#truth').onclick = async () => { $('#truthOut').textContent = JSON.stringify((await s.revealTruth()).components, null, 2); await render(); };
+await start();
+</script>
+</body>
+</html>

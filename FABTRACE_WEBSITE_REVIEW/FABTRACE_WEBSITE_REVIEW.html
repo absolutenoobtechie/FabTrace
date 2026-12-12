@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FABTRACE V3 website review</title>
+  <style>
+    :root{--paper:#f6f0e6;--ink:#171715;--orange:#f15b2a;--teal:#1e7d7c;--line:#b9ad9e}
+    *{box-sizing:border-box} body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Georgia,serif}
+    header{padding:28px clamp(20px,6vw,90px);border-bottom:1px solid var(--line);background:#efe6d7}
+    header small, .kicker{font:700 11px/1.2 Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--orange)}
+    h1,h2,h3{font-family:Arial,sans-serif;line-height:1.08;margin:0 0 .5em} h1{font-size:clamp(34px,6vw,72px);max-width:800px} h2{font-size:30px;margin-top:1.8em} h3{font-size:20px;margin-top:1.3em}
+    main{max-width:980px;margin:0 auto;padding:0 24px 80px}.intro{font-size:21px;max-width:760px;margin:22px 0}.meta{font:13px/1.5 Arial,sans-serif;color:#62594e}
+    nav{position:sticky;top:0;background:rgba(246,240,230,.96);border-bottom:1px solid var(--line);padding:12px 24px;z-index:2} nav a{margin-right:18px;color:var(--ink);font:700 13px Arial,sans-serif;text-decoration:none} nav a:hover{color:var(--orange)}
+    section{border-top:2px solid var(--ink);padding-top:18px;margin-top:36px}.capture{border:1px dashed var(--orange);padding:18px;background:#f8e1d5;margin:18px 0}.capture strong{font-family:Arial,sans-serif}.capture p{margin:.4em 0}.metric{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1px;background:var(--line);margin:18px 0}.metric div{background:#f3eadf;padding:16px}.metric b{display:block;font:700 27px Arial,sans-serif}.metric span{font-size:13px}.note{border-left:4px solid var(--teal);padding:10px 16px;background:#e8f0ed}
+    table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:9px;text-align:left;vertical-align:top}th{font:700 12px Arial,sans-serif;text-transform:uppercase;letter-spacing:.07em}
+    code{font:13px Consolas,monospace;background:#e9dfd2;padding:1px 4px} footer{border-top:1px solid var(--line);padding:24px 0;color:#62594e;font:13px Arial,sans-serif}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="kicker">FABTRACE / live website investigation</div>
+    <h1>Sophisticated science underneath. Clearer evidence on the surface.</h1>
+    <p class="intro">A first-time-user and hackathon-judge audit of the running FABTRACE V3 application. The app was explored live; no source files were modified.</p>
+    <div class="meta">Audit date: 11 December 2026 · local URL: http://localhost:5173/ · contract 2.1.0 · primary case: Twin tools</div>
+  </header>
+  <nav>
+    <a href="#summary">Summary</a><a href="#walkthrough">Walkthrough</a><a href="#innovation">Innovation</a><a href="#ps09">PS09</a><a href="#ux">UX audit</a><a href="#recommendations">Recommendations</a>
+  </nav>
+  <main>
+    <section id="summary"><div class="kicker">Executive summary</div><h2>Functional, credible, but not yet self-explanatory</h2>
+      <p>FABTRACE genuinely demonstrates active diagnosis: it detects an unexplained shared-meter draw, uses a permitted schedule change to separate competing causes, recommends a repair and verifies the measured outcome. The main communication gap is that the schedule-as-sensor innovation is clearer after reading a technical panel than it is on the first screen.</p>
+      <div class="metric"><div><b>41.3 vs 37.3</b><span>L/min measured vs expected at t=51</span></div><div><b>0.0 → 13.2σ</b><span>predicted separation before/after test</span></div><div><b>0.01 ± 0.46</b><span>L/min abnormal draw after repair</span></div><div><b>30 / 30</b><span>planned verification minutes observed</span></div></div>
+      <div class="note"><strong>Simulation caveat.</strong> These are synthetic-engine outputs, not real semiconductor-factory measurements or validation. V3 Evidence labels fresh simulations, V2 held-out evidence and placeholder economics separately.</div>
+    </section>
+    <section id="walkthrough"><div class="kicker">Observed user walkthrough</div><h2>Twin tools from monitoring to recovery</h2>
+      <div class="capture"><strong>01 · Fresh start</strong><p>At t=000, truth is sealed, readings are unavailable, estimated volume is 0 L, and the user is asked to start observing.</p><p><em>Screenshot reference:</em> <code>01-fresh-twin-tools.png</code></p></div>
+      <div class="capture"><strong>02 · Abnormal usage</strong><p>At t=051, M1 is 41.3 L/min versus 37.3 expected. The interface says this detects a problem, not its location.</p><p><em>Screenshot reference:</em> <code>02-t51-anomaly.png</code></p></div>
+      <div class="capture"><strong>03 · Diagnostic proposal</strong><p>At t=054, L112 on T1 is shifted by two minutes: 0.0σ separation without the change, 13.2σ with it, 0 L water and 0 min delay.</p><p><em>Screenshot reference:</em> <code>03-t54-diagnostic-proposal.png</code></p></div>
+      <div class="capture"><strong>04 · Identification and correction</strong><p>The approved experiment moves T2 to 100% confidence at t=092. The engine proposes maintaining T2, flushing, and returning L118 at 139 min.</p><p><em>Screenshot references:</em> <code>04-test-approved.png</code>, <code>05-t92-correction-proposal.png</code></p></div>
+      <div class="capture"><strong>05 · Recovery</strong><p>At t=170 the engine reports verified recovery: 0.01 ± 0.46 L/min after vs 3.77 L/min before, over 30/30 minutes.</p><p><em>Screenshot references:</em> <code>08-t140-verifying.png</code>, <code>09-t170-verified-recovery.png</code></p></div>
+      <div class="capture"><strong>06 · Judge truth and comparison</strong><p>Truth remains sealed until explicit reveal. After reveal, the hidden fault is T2, avoidable loss is 240 L, and passive diagnosis loses 600 L more than the active reference in this paired run.</p><p><em>Screenshot references:</em> <code>10-judge-truth-sealed.png</code>, <code>11-judge-truth-revealed.png</code>, <code>12-judge-comparison.png</code></p></div>
+      <div class="capture"><strong>07 · Evidence and How it works</strong><p>Evidence separates V3 fresh simulations, V2 comparison and the V2 held-out detectability frontier. How it works explains the schedule-as-sensor loop and the measured-versus-estimated boundary.</p><p><em>Screenshot references:</em> <code>13-evidence-full-page.png</code>, <code>14-how-it-works.png</code></p></div>
+    </section>
+    <section id="innovation"><div class="kicker">Core innovation</div><h2>The schedule becomes a sensor</h2><p>The website's most convincing proof is the actual test card: current evidence cannot separate T1 and T2, a permitted lot shift changes the predicted meter patterns, and fresh observations change the confidence. The concept is implemented; the opportunity is to expose the plain-language version earlier.</p></section>
+    <section id="ps09"><div class="kicker">PS09 mapping</div><h2>What is visible versus background</h2><table><tr><th>Capability</th><th>Observed website evidence</th><th>Assessment</th></tr><tr><td>Monitoring and anomaly detection</td><td>M1 versus schedule, unexplained draw, meter chart, CUSUM event</td><td>Clearly visible</td></tr><tr><td>Active diagnosis</td><td>Schedule experiment, predictions, approval, updated confidence</td><td>Visible but technical</td></tr><tr><td>Water allocation/reclamation</td><td>Fresh allowance, UPW/reclaim tanks, utility loop, grade warning</td><td>Mostly supplementary</td></tr><tr><td>Production protection</td><td>Windows, deadlines, hot-lot restrictions, delay and flush costs</td><td>Partially visible</td></tr><tr><td>Recovery</td><td>Executing, verifying, measured verdict and 30/30 window</td><td>Clearly visible</td></tr></table></section>
+    <section id="ux"><div class="kicker">UX and communication audit</div><h2>Where a judge may hesitate</h2><ul><li>The first heading is evocative but does not say semiconductor or ultrapure water.</li><li>UPW, M1, σ, nats and credible set need first-use explanations.</li><li>“Review the decision in the right-hand panel” is inaccurate in a vertical responsive layout.</li><li>“Advance” jumps to the next decision while “+1 min” steps one minute; the distinction needs a plain-language cue.</li><li>The Judge comparison savings label is ambiguous.</li><li>Allocation and reclaim are meaningful engine capabilities but can look like background infrastructure.</li></ul></section>
+    <section id="recommendations"><div class="kicker">Prioritized recommendations</div><h2>Make the innovation obvious sooner</h2><ol><li>Add the one-sentence plain-language proposition under the main heading.</li><li>Keep the pending decision summary and action buttons in the first laptop viewport.</li><li>Clarify control semantics and use layout-aware next-action text.</li><li>Bring the real before/after prediction strip into the diagnostic card.</li><li>Rename the paired comparison metric so policy attribution cannot be misunderstood.</li><li>Promote water-grade and allocation constraints with an engine-derived status line.</li><li>Keep the existing truth seal, uncertainty, approvals, negative results and simulation caveats.</li></ol><p class="note"><strong>Not verified:</strong> the official PS09 statement is absent; no real-factory validation, dedicated performance benchmark or assistive-technology audit was performed; the available Computer Use screenshot API displayed live captures but did not provide a supported local file-write path.</p></section>
+    <footer>Prepared from live browser observations and repository documentation. Application source, engine, tests and benchmark files were not modified.</footer>
+  </main>
+</body>
+</html>

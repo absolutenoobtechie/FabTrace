@@ -1,0 +1,124 @@
+{
+  "contractVersion": "2.1.0",
+  "status": {
+    "mode": "recovering",
+    "phase": "correcting",
+    "headline": "T6 over-consuming: 1.8 L/min.",
+    "detail": "Maintain T6 for 15 min from 208 min, then flush 2 min; L134 → 225 min. Running lots finish first.",
+    "confidence": "high",
+    "insufficientEvidence": false,
+    "insufficientReason": null,
+    "incident": 1
+  },
+  "sensorHealth": {
+    "meterNoiseDatasheet": 0.4447456637804862,
+    "meterNoiseEstimate": 0.4502,
+    "dropouts": 0,
+    "outliersRejected": 0,
+    "meterFlagged": false,
+    "meterCorrectionGain": 1,
+    "lotVariability": {
+      "relativeSd": 0.0362,
+      "lotsMeasured": 5,
+      "note": "upper 80% credible bound of the lot-to-lot draw variation, learnt online"
+    }
+  },
+  "diagnosis": {
+    "hypothesis": "T6",
+    "label": "T6 over-consuming",
+    "location": {
+      "type": "tool",
+      "id": "T6"
+    },
+    "probability": 0.993,
+    "magnitude": {
+      "mean": 1.777,
+      "sd": 0.0152,
+      "unit": "L/min"
+    },
+    "onsetEstimate": 92,
+    "identifiedAt": 206,
+    "incident": 1,
+    "profile": "intermittent",
+    "intermittent": {
+      "rateWhenOn": 3.0007,
+      "rateWhenOnSd": 0.0257,
+      "dutyCycle": 0.5922,
+      "episodes": 5,
+      "meanOnMinutes": 12,
+      "meanOffMinutes": 12
+    },
+    "intervention": {
+      "option": "act-now",
+      "reason": "Expected to save about 136 L (at least 135 L at the cautious size estimate) over the 77 min that T6 is scheduled to run after the fix, against 20 L of flush water.",
+      "confidence": 0.993,
+      "expectedWaterSavedL": 135.8661,
+      "expectedWaterSavedLowL": 134.701,
+      "interventionWaterL": 20,
+      "netWaterL": 115.8661,
+      "activeMinutesAfterFix": 77,
+      "delayMinutes": 1,
+      "downtimeMinutes": 17,
+      "economics": {
+        "status": "illustrative placeholder values — replace with site data; not sourced industrial prices",
+        "currency": "USD",
+        "waterSavedValue": 1.3587,
+        "interventionWaterValue": 0.2,
+        "interventionFixed": 25,
+        "productionCost": 19,
+        "net": -42.8413,
+        "breakEvenWaterCostPerM3": 379.7486,
+        "currentWaterCostPerM3": 10,
+        "note": "Placeholder prices. A positive water balance can still cost money at these prices; the decision rule uses water, not money."
+      },
+      "alternatives": [
+        {
+          "option": "act-now",
+          "netWaterL": 115.8661,
+          "netWaterLowL": 114.701,
+          "delayMinutes": 1,
+          "downtimeMinutes": 17,
+          "chosen": true
+        },
+        {
+          "option": "defer",
+          "netWaterL": 0,
+          "netWaterLowL": 0,
+          "delayMinutes": 0,
+          "downtimeMinutes": 0,
+          "note": "loss continues until a later maintenance opportunity",
+          "chosen": false
+        }
+      ]
+    }
+  },
+  "corrections": [
+    {
+      "id": "R1",
+      "incident": 1,
+      "kind": "maintenance",
+      "target": "T6",
+      "hypothesis": "T6",
+      "status": "scheduled",
+      "approvedAt": 206,
+      "window": {
+        "start": 208,
+        "duration": 15,
+        "flushMinutes": 2
+      },
+      "completedAt": null,
+      "verifiedAt": null,
+      "summary": "Maintain T6 for 15 min from 208 min, then flush 2 min; L134 → 225 min. Running lots finish first.",
+      "verdict": null,
+      "beforeAfter": {
+        "before": 1.777,
+        "after": null,
+        "afterSd": null,
+        "unit": "L/min",
+        "remainingFraction": null
+      },
+      "verification": null
+    }
+  ],
+  "pendingApproval": null
+}

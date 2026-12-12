@@ -1,0 +1,85 @@
+{
+  "id": "P2",
+  "category": "correction",
+  "status": "pending",
+  "title": "Maintain T2",
+  "summary": "Maintain T2 for 15 min from 122 min, then flush 2 min; L118 → 139 min. Running lots finish first.",
+  "createdAt": 92,
+  "expiresAt": 121,
+  "decidedAt": null,
+  "decidedBy": null,
+  "note": null,
+  "reasons": [],
+  "consequences": {
+    "delayMinutes": 3,
+    "waterLitres": 20,
+    "lotsAffected": [
+      "L118"
+    ],
+    "equipment": [
+      "T2"
+    ],
+    "production": "1 lot(s) moved or re-routed inside their permitted windows; running lots finish first."
+  },
+  "actions": [
+    {
+      "type": "shift",
+      "lot": "L118",
+      "batchId": 17,
+      "startMinute": 139,
+      "text": "start L118 at 139 min"
+    },
+    {
+      "type": "maintenance",
+      "target": "T2",
+      "startMinute": 122,
+      "durationMinutes": 15,
+      "purpose": "maintenance",
+      "text": "valve/flow-controller maintenance on T2"
+    }
+  ],
+  "experiment": null,
+  "assessment": {
+    "option": "act-now",
+    "reason": "Expected to save about 555 L (at least 522 L at the cautious size estimate) over the 147 min that T2 is scheduled to run after the fix, against 20 L of flush water.",
+    "confidence": 1,
+    "expectedWaterSavedL": 554.5354,
+    "expectedWaterSavedLowL": 522.0192,
+    "interventionWaterL": 20,
+    "netWaterL": 534.5354,
+    "activeMinutesAfterFix": 147,
+    "delayMinutes": 3,
+    "downtimeMinutes": 17,
+    "economics": {
+      "status": "illustrative placeholder values — replace with site data; not sourced industrial prices",
+      "currency": "USD",
+      "waterSavedValue": 5.5454,
+      "interventionWaterValue": 0.2,
+      "interventionFixed": 25,
+      "productionCost": 23,
+      "net": -42.6546,
+      "breakEvenWaterCostPerM3": 89.7976,
+      "currentWaterCostPerM3": 10,
+      "note": "Placeholder prices. A positive water balance can still cost money at these prices; the decision rule uses water, not money."
+    },
+    "alternatives": [
+      {
+        "option": "act-now",
+        "netWaterL": 534.5354,
+        "netWaterLowL": 502.0192,
+        "delayMinutes": 3,
+        "downtimeMinutes": 17,
+        "chosen": true
+      },
+      {
+        "option": "defer",
+        "netWaterL": 0,
+        "netWaterLowL": 0,
+        "delayMinutes": 0,
+        "downtimeMinutes": 0,
+        "note": "loss continues until a later maintenance opportunity",
+        "chosen": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,2215 @@
+{
+  "faultType": "tool",
+  "components": [
+    {
+      "type": "tool",
+      "target": "T2",
+      "hypothesis": "T2",
+      "magnitude": 4,
+      "unit": "L/min",
+      "onset": 36,
+      "profile": "step",
+      "active": false,
+      "clearedAt": 137
+    }
+  ],
+  "ledger": {
+    "leakL": 0,
+    "toolExcessL": 240,
+    "avoidableLossL": 240,
+    "freshInL": 18403.55,
+    "reclaimUsedL": 10800,
+    "dischargeL": 5632.93,
+    "diagnosticFlushL": 0,
+    "maintenanceFlushL": 20,
+    "utilityShortL": 0
+  },
+  "hiddenPlant": {
+    "drawMismatch": {
+      "T1": 0.0231,
+      "T2": 0.0238,
+      "T3": 0.0004,
+      "T4": -0.0308,
+      "T5": 0.0018,
+      "T6": 0.002
+    },
+    "leakExponent": 1.2583,
+    "realism": {
+      "lotVar": 0,
+      "driftPerHour": 0,
+      "dropout": 0,
+      "spikeProb": 0,
+      "spikeSize": 8,
+      "noiseScale": 1,
+      "leakBy": 0,
+      "mismatchSd": 0.02,
+      "n1Range": [
+        1.05,
+        1.35
+      ]
+    },
+    "trueMeterNoise": 0.35
+  },
+  "trueLossSeries": [
+    {
+      "t": 0,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 1,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 2,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 3,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 4,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 26.52
+    },
+    {
+      "t": 5,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 26.52
+    },
+    {
+      "t": 6,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 26.52
+    },
+    {
+      "t": 7,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 26.52
+    },
+    {
+      "t": 8,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 53.43
+    },
+    {
+      "t": 9,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 53.43
+    },
+    {
+      "t": 10,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 37.05
+    },
+    {
+      "t": 11,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 37.05
+    },
+    {
+      "t": 12,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 48.68
+    },
+    {
+      "t": 13,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 48.68
+    },
+    {
+      "t": 14,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 40.68
+    },
+    {
+      "t": 15,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 40.68
+    },
+    {
+      "t": 16,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 40.68
+    },
+    {
+      "t": 17,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 40.68
+    },
+    {
+      "t": 18,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 56.23
+    },
+    {
+      "t": 19,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 56.23
+    },
+    {
+      "t": 20,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 56.23
+    },
+    {
+      "t": 21,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 56.23
+    },
+    {
+      "t": 22,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 59.51
+    },
+    {
+      "t": 23,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 59.51
+    },
+    {
+      "t": 24,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 59.51
+    },
+    {
+      "t": 25,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 59.51
+    },
+    {
+      "t": 26,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 64.52
+    },
+    {
+      "t": 27,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 64.52
+    },
+    {
+      "t": 28,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 52.24
+    },
+    {
+      "t": 29,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 52.24
+    },
+    {
+      "t": 30,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 45.06
+    },
+    {
+      "t": 31,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 45.06
+    },
+    {
+      "t": 32,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 39.06
+    },
+    {
+      "t": 33,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 39.06
+    },
+    {
+      "t": 34,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 9
+    },
+    {
+      "t": 35,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 9
+    },
+    {
+      "t": 36,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 9
+    },
+    {
+      "t": 37,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 9
+    },
+    {
+      "t": 38,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 39,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 40,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 41,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 42,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 43,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 44,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 45,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 46,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 47,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 48,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 41.4
+    },
+    {
+      "t": 49,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 41.4
+    },
+    {
+      "t": 50,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 41.4
+    },
+    {
+      "t": 51,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 45.41
+    },
+    {
+      "t": 52,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 61.04
+    },
+    {
+      "t": 53,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 61.04
+    },
+    {
+      "t": 54,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 36.66
+    },
+    {
+      "t": 55,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 48.69
+    },
+    {
+      "t": 56,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 60.71
+    },
+    {
+      "t": 57,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 60.71
+    },
+    {
+      "t": 58,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 60.71
+    },
+    {
+      "t": 59,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 60.71
+    },
+    {
+      "t": 60,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 60.71
+    },
+    {
+      "t": 61,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 60.71
+    },
+    {
+      "t": 62,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 88.56
+    },
+    {
+      "t": 63,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 88.56
+    },
+    {
+      "t": 64,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 88.56
+    },
+    {
+      "t": 65,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 79.54
+    },
+    {
+      "t": 66,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 70.52
+    },
+    {
+      "t": 67,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 70.52
+    },
+    {
+      "t": 68,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 70.52
+    },
+    {
+      "t": 69,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 70.52
+    },
+    {
+      "t": 70,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 75.37
+    },
+    {
+      "t": 71,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 75.37
+    },
+    {
+      "t": 72,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 57.08
+    },
+    {
+      "t": 73,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 62.09
+    },
+    {
+      "t": 74,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 55.47
+    },
+    {
+      "t": 75,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 55.47
+    },
+    {
+      "t": 76,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 55.47
+    },
+    {
+      "t": 77,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 43.45
+    },
+    {
+      "t": 78,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 79,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 80,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 81,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 82,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 83,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 84,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 85,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 86,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 87,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 88,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 89,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 90,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 11.25
+    },
+    {
+      "t": 91,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 11.25
+    },
+    {
+      "t": 92,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 30.52
+    },
+    {
+      "t": 93,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 30.52
+    },
+    {
+      "t": 94,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 30.52
+    },
+    {
+      "t": 95,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 30.52
+    },
+    {
+      "t": 96,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 49.24
+    },
+    {
+      "t": 97,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 49.24
+    },
+    {
+      "t": 98,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 41.05
+    },
+    {
+      "t": 99,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 41.05
+    },
+    {
+      "t": 100,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 52.68
+    },
+    {
+      "t": 101,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 52.68
+    },
+    {
+      "t": 102,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 44.68
+    },
+    {
+      "t": 103,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 44.68
+    },
+    {
+      "t": 104,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 56.96
+    },
+    {
+      "t": 105,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 56.96
+    },
+    {
+      "t": 106,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 60.23
+    },
+    {
+      "t": 107,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 60.23
+    },
+    {
+      "t": 108,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 60.23
+    },
+    {
+      "t": 109,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 60.23
+    },
+    {
+      "t": 110,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 63.51
+    },
+    {
+      "t": 111,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 63.51
+    },
+    {
+      "t": 112,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 63.51
+    },
+    {
+      "t": 113,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 63.51
+    },
+    {
+      "t": 114,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 62.38
+    },
+    {
+      "t": 115,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 62.38
+    },
+    {
+      "t": 116,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 56.24
+    },
+    {
+      "t": 117,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 56.24
+    },
+    {
+      "t": 118,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 49.06
+    },
+    {
+      "t": 119,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 49.06
+    },
+    {
+      "t": 120,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 33.85
+    },
+    {
+      "t": 121,
+      "leakLpm": 0,
+      "excessLpm": 4,
+      "trueHeaderFlowLpm": 33.85
+    },
+    {
+      "t": 122,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 9
+    },
+    {
+      "t": 123,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 9
+    },
+    {
+      "t": 124,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 9
+    },
+    {
+      "t": 125,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 9
+    },
+    {
+      "t": 126,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 127,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 128,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 129,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 130,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 131,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 132,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 133,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 134,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 135,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 136,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 30.14
+    },
+    {
+      "t": 137,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 40.14
+    },
+    {
+      "t": 138,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 44.15
+    },
+    {
+      "t": 139,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 45.41
+    },
+    {
+      "t": 140,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 69.07
+    },
+    {
+      "t": 141,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 69.07
+    },
+    {
+      "t": 142,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 64.9
+    },
+    {
+      "t": 143,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 64.9
+    },
+    {
+      "t": 144,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 64.9
+    },
+    {
+      "t": 145,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 56.71
+    },
+    {
+      "t": 146,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 56.71
+    },
+    {
+      "t": 147,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 56.71
+    },
+    {
+      "t": 148,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 56.71
+    },
+    {
+      "t": 149,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 56.71
+    },
+    {
+      "t": 150,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 63.25
+    },
+    {
+      "t": 151,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 63.25
+    },
+    {
+      "t": 152,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 54.24
+    },
+    {
+      "t": 153,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 66.52
+    },
+    {
+      "t": 154,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 66.52
+    },
+    {
+      "t": 155,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 66.52
+    },
+    {
+      "t": 156,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 66.52
+    },
+    {
+      "t": 157,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 66.52
+    },
+    {
+      "t": 158,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 76.38
+    },
+    {
+      "t": 159,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 76.38
+    },
+    {
+      "t": 160,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 69.24
+    },
+    {
+      "t": 161,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 69.24
+    },
+    {
+      "t": 162,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 45.59
+    },
+    {
+      "t": 163,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 39.45
+    },
+    {
+      "t": 164,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 27.43
+    },
+    {
+      "t": 165,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 27.43
+    },
+    {
+      "t": 166,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 9.21
+    },
+    {
+      "t": 167,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 9.21
+    },
+    {
+      "t": 168,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 9.21
+    },
+    {
+      "t": 169,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 170,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 171,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 172,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 173,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 174,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 175,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 176,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 177,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 178,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 179,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 180,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 22.52
+    },
+    {
+      "t": 181,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 22.52
+    },
+    {
+      "t": 182,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 37.4
+    },
+    {
+      "t": 183,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 45.41
+    },
+    {
+      "t": 184,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 45.41
+    },
+    {
+      "t": 185,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 45.41
+    },
+    {
+      "t": 186,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 40.67
+    },
+    {
+      "t": 187,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 64.71
+    },
+    {
+      "t": 188,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 56.71
+    },
+    {
+      "t": 189,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 56.71
+    },
+    {
+      "t": 190,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 56.71
+    },
+    {
+      "t": 191,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 56.71
+    },
+    {
+      "t": 192,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 56.71
+    },
+    {
+      "t": 193,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 56.71
+    },
+    {
+      "t": 194,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 81.27
+    },
+    {
+      "t": 195,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 81.27
+    },
+    {
+      "t": 196,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 84.56
+    },
+    {
+      "t": 197,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 66.52
+    },
+    {
+      "t": 198,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 66.52
+    },
+    {
+      "t": 199,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 66.52
+    },
+    {
+      "t": 200,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 66.52
+    },
+    {
+      "t": 201,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 66.52
+    },
+    {
+      "t": 202,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 66.52
+    },
+    {
+      "t": 203,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 66.52
+    },
+    {
+      "t": 204,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 59.09
+    },
+    {
+      "t": 205,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 69.1
+    },
+    {
+      "t": 206,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 63.1
+    },
+    {
+      "t": 207,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 63.1
+    },
+    {
+      "t": 208,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 51.47
+    },
+    {
+      "t": 209,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 27.43
+    },
+    {
+      "t": 210,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 9
+    },
+    {
+      "t": 211,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 9
+    },
+    {
+      "t": 212,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 213,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 214,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 215,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 216,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 217,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 218,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 219,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 220,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 221,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 222,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 223,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 224,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 37.4
+    },
+    {
+      "t": 225,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 37.4
+    },
+    {
+      "t": 226,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 37.4
+    },
+    {
+      "t": 227,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 37.4
+    },
+    {
+      "t": 228,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 49.03
+    },
+    {
+      "t": 229,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 49.03
+    },
+    {
+      "t": 230,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 24.65
+    },
+    {
+      "t": 231,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 24.65
+    },
+    {
+      "t": 232,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 24.65
+    },
+    {
+      "t": 233,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 24.65
+    },
+    {
+      "t": 234,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 24.65
+    },
+    {
+      "t": 235,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 24.65
+    },
+    {
+      "t": 236,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 24.65
+    },
+    {
+      "t": 237,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 24.65
+    },
+    {
+      "t": 238,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 52.5
+    },
+    {
+      "t": 239,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 52.5
+    },
+    {
+      "t": 240,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 52.5
+    },
+    {
+      "t": 241,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 52.5
+    },
+    {
+      "t": 242,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 52.5
+    },
+    {
+      "t": 243,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 52.5
+    },
+    {
+      "t": 244,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 52.5
+    },
+    {
+      "t": 245,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 52.5
+    },
+    {
+      "t": 246,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 57.34
+    },
+    {
+      "t": 247,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 57.34
+    },
+    {
+      "t": 248,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 39.06
+    },
+    {
+      "t": 249,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 39.06
+    },
+    {
+      "t": 250,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 27.43
+    },
+    {
+      "t": 251,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 27.43
+    },
+    {
+      "t": 252,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 27.43
+    },
+    {
+      "t": 253,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 27.43
+    },
+    {
+      "t": 254,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 255,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 256,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 257,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 258,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 259,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 260,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 261,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 262,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 263,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 264,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 265,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 266,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 267,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 268,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 8.02
+    },
+    {
+      "t": 269,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 30.53
+    },
+    {
+      "t": 270,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 30.53
+    },
+    {
+      "t": 271,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 30.53
+    },
+    {
+      "t": 272,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 54.58
+    },
+    {
+      "t": 273,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 54.58
+    },
+    {
+      "t": 274,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 54.58
+    },
+    {
+      "t": 275,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 38.2
+    },
+    {
+      "t": 276,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 38.2
+    },
+    {
+      "t": 277,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 38.2
+    },
+    {
+      "t": 278,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 38.2
+    },
+    {
+      "t": 279,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 38.2
+    },
+    {
+      "t": 280,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 38.2
+    },
+    {
+      "t": 281,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 38.2
+    },
+    {
+      "t": 282,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 20.17
+    },
+    {
+      "t": 283,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 44.73
+    },
+    {
+      "t": 284,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 44.73
+    },
+    {
+      "t": 285,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 44.73
+    },
+    {
+      "t": 286,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 44.73
+    },
+    {
+      "t": 287,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 44.73
+    },
+    {
+      "t": 288,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 44.73
+    },
+    {
+      "t": 289,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 44.73
+    },
+    {
+      "t": 290,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 54.75
+    },
+    {
+      "t": 291,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 54.75
+    },
+    {
+      "t": 292,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 54.75
+    },
+    {
+      "t": 293,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 42.47
+    },
+    {
+      "t": 294,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 18.42
+    },
+    {
+      "t": 295,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 18.42
+    },
+    {
+      "t": 296,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 18.42
+    },
+    {
+      "t": 297,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 18.42
+    },
+    {
+      "t": 298,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 18.42
+    },
+    {
+      "t": 299,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 300,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 301,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 302,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 303,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 304,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 305,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 306,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 307,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 308,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 309,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 310,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 311,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 312,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 41.41
+    },
+    {
+      "t": 313,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 45.41
+    },
+    {
+      "t": 314,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 45.41
+    },
+    {
+      "t": 315,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 45.41
+    },
+    {
+      "t": 316,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 69.06
+    },
+    {
+      "t": 317,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 81.09
+    },
+    {
+      "t": 318,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 56.71
+    },
+    {
+      "t": 319,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 56.71
+    },
+    {
+      "t": 320,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 56.71
+    },
+    {
+      "t": 321,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 56.71
+    },
+    {
+      "t": 322,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 56.71
+    },
+    {
+      "t": 323,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 56.71
+    },
+    {
+      "t": 324,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 56.71
+    },
+    {
+      "t": 325,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 56.71
+    },
+    {
+      "t": 326,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 75.54
+    },
+    {
+      "t": 327,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 66.52
+    },
+    {
+      "t": 328,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 66.52
+    },
+    {
+      "t": 329,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 66.52
+    },
+    {
+      "t": 330,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 66.52
+    },
+    {
+      "t": 331,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 66.52
+    },
+    {
+      "t": 332,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 66.52
+    },
+    {
+      "t": 333,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 66.52
+    },
+    {
+      "t": 334,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 76.38
+    },
+    {
+      "t": 335,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 81.39
+    },
+    {
+      "t": 336,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 63.1
+    },
+    {
+      "t": 337,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 63.1
+    },
+    {
+      "t": 338,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 39.45
+    },
+    {
+      "t": 339,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 27.43
+    },
+    {
+      "t": 340,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 27.43
+    },
+    {
+      "t": 341,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 27.43
+    },
+    {
+      "t": 342,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 343,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 344,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 345,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 346,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 347,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 348,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 349,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 350,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 351,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 352,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 353,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 354,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 355,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 356,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 357,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 358,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    },
+    {
+      "t": 359,
+      "leakLpm": 0,
+      "excessLpm": 0,
+      "trueHeaderFlowLpm": 0
+    }
+  ]
+}

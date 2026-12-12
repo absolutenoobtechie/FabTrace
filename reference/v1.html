@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FABTRACE — V1 reference</title>
+<meta name="claude:search" content="The archived FABTRACE V1 interface. Kept for reference while the V2 Living Blueprint is served at the root URL.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 24%22%3E%3Cpath d=%22M2 12H16C22 12 24 4 38 4M2 12H16C22 12 24 20 38 20%22 fill=%22none%22 stroke=%22%2317150f%22 stroke-width=%224%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../app/style.css">
+</head>
+<body>
+<header class="mast">
+  <div class="brand"><svg class="mark" viewBox="0 0 40 24" aria-hidden="true"><path d="M2 12 H16 C22 12 24 4 38 4" /><path d="M2 12 H16 C22 12 24 20 38 20" /></svg><span class="word">FABTRACE</span><span class="sub">V1 reference · archived interface</span></div>
+  <nav class="views" role="tablist" aria-label="Views"><button role="tab" data-view="investigate" aria-selected="true">Investigate</button><button role="tab" data-view="compare">Compare</button><button role="tab" data-view="evidence">Evidence</button><button role="tab" data-view="method">Method</button></nav>
+  <div class="mast-right"><button class="seal" id="truthBtn" aria-pressed="false" title="Judge view"><span class="seal-dot"></span><span id="truthLabel">Truth sealed</span></button></div>
+</header>
+<section class="transport" aria-label="Simulation controls">
+  <button class="scn" id="setupBtn"><span class="scn-k">Scenario</span><span id="scnName">—</span><span class="scn-edit">change</span></button>
+  <div class="clock"><span class="clock-k">t</span><span id="clock">000</span><span class="clock-u">min</span><span class="clock-of" id="horizonLbl">/ 360</span></div>
+  <div class="tbtns"><button id="resetBtn">Reset</button><button id="playBtn" class="primary">Play</button><button id="stepBtn">+1 min</button><button id="nextBtn">Next decision</button></div>
+  <label class="speed">Speed <select id="speed"><option value="1">1 min/s</option><option value="3" selected>3 min/s</option><option value="8">8 min/s</option><option value="20">20 min/s</option></select></label>
+  <label class="chk"><input type="checkbox" id="pauseOnDecision" checked> pause on decisions</label><span class="status" id="status" role="status" aria-live="polite"></span>
+</section>
+<main>
+  <section class="view" id="view-investigate"><div class="stage"><h1 class="headline" id="headline">Six tools share one meter.</h1><p class="dek" id="dek"></p><div class="score-wrap"><canvas id="score" aria-label="Timeline of meter readings, predictions, tool schedule and inventories"></canvas><div class="score-tip" id="scoreTip" hidden></div></div><div class="legend" id="legend"></div><div class="ledger" id="ledger"></div></div><aside class="casefile" aria-label="Case file"><div class="cf-head"><span class="cf-k">Case file</span><span class="stamp" id="stamp">monitoring</span></div><div class="hyps" id="hyps"></div><p class="fit" id="fit"></p><div class="cf-k log-k">Lab log</div><ol class="log" id="log"></ol></aside></section>
+  <section class="view" id="view-compare" hidden><div class="cmp-intro"><h2>Same plant, same fault, same noise. Different policy.</h2><p>Both runs start from identical conditions. Loss figures here are ground truth from the simulator.</p><label>Compare FABTRACE with <select id="cmpPolicy"><option value="passive">Passive diagnosis</option><option value="scheduleOnly">Schedule-only active</option><option value="random">Random feasible experiments</option><option value="conventional">Conventional alarm</option></select></label></div><div class="cmp-grid"><div class="cmp-col"><h3 class="cmp-h a">FABTRACE active</h3><canvas class="cmp-score" id="cmpA"></canvas><ol class="cmp-ev" id="cmpEvA"></ol></div><div class="cmp-col"><h3 class="cmp-h b" id="cmpBName">Passive diagnosis</h3><canvas class="cmp-score" id="cmpB"></canvas><ol class="cmp-ev" id="cmpEvB"></ol></div></div><div class="cmp-loss"><canvas id="cmpLoss"></canvas><table class="cmp-table" id="cmpTable"></table></div></section>
+  <section class="view" id="view-evidence" hidden><div id="evidence"></div></section><section class="view prose" id="view-method" hidden></section>
+</main>
+<dialog id="setup" aria-label="Scenario setup"><form method="dialog" id="setupForm"><h2>Set up an investigation</h2><p class="hint">This archived V1 view is retained as a reference. Use the Living Blueprint at the root URL for the v2 operator flow.</p><div class="presets" id="presets"></div><fieldset><legend>Hidden fault</legend><label>Type <select name="ftype"><option value="random">Random</option><option value="none">None</option><option value="tool">Tool over-consumption</option><option value="leak">Zone leak</option><option value="bias">Shared meter bias</option><option value="double">Two tools at once</option></select></label><label>Where <select name="target"></select></label><label>Size <input name="magnitude" type="number" step="0.1" min="0" max="20"> <span class="unit" id="magUnit">L/min</span></label><label>Starts at <input name="onset" type="number" min="0" max="300" step="1"> <span class="unit">min</span></label></fieldset><fieldset><legend>Conditions</legend><label>Meter noise σ <input name="noise" type="number" step="0.05" min="0.05" max="3"> <span class="unit">L/min</span></label><label>Schedule slack <input name="slack" type="number" step="1" min="0" max="20"> <span class="unit">min</span></label><label>Hot lots <input name="locked" type="number" step="0.05" min="0" max="1"> <span class="unit">share fixed</span></label><label>Seed <input name="seed" type="number" step="1" min="1" max="999999"></label><label class="wide"><input type="checkbox" name="shortage"> Fresh-water restriction from <input name="shStart" type="number" min="0" max="350" step="1"> to <input name="shEnd" type="number" min="1" max="360" step="1"> min at <input name="shCap" type="number" min="0" max="160" step="1"> L/min</label></fieldset><p class="err" id="setupErr" role="alert"></p><menu><button value="cancel" formnovalidate>Cancel</button><button value="ok" class="primary" id="setupGo">Seal and start</button></menu></form></dialog>
+<script type="module" src="../app/main.js"></script>
+</body>
+</html>
