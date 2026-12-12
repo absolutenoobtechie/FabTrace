@@ -381,7 +381,7 @@ function applyDim() {
   const host3d = $('factory3dHost');
   if (svg && host3d) {
     const eng3d = use3d && state.view === 'investigate' && state.detailMode === 'engineering';
-    svg.hidden = use3d;
+    svg.toggleAttribute('hidden', use3d); // SVG elements ignore the .hidden property
     host3d.hidden = !use3d;
     if (eng3d) factory3d?.resume(); else factory3d?.pause();
   }
@@ -424,6 +424,7 @@ function setMode(mode) {
   state.detailMode = mode;
   storage.set('fabtrace.mode', mode);
   applyMode();
+  applyDim(); // resume/pause the Engineering 3D twin when switching modes
   render();
 }
 
