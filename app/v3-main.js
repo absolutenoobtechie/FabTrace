@@ -2,6 +2,7 @@ import { EngineClient } from '../engine/client.js';
 import { drawProbabilityChart, drawSignalChart, previewSvg, renderFactory as renderFactoryViz } from './v3-viz.js';
 import { createExperience } from './x/experience.js';
 import { createEntrance } from './x/entrance.js';
+import { createSplit } from './x/split.js';
 import { allocationComparison, allocationPanel, modeLabel, v4EvidenceSection } from './x/v4.js';
 import { renderDiscover as renderDiscoverRoute, renderChallenge as renderChallengeRoute, renderValidate as renderValidateRoute } from './x/routes.js';
 import { benchmarkRows, comparisonRows, displayValue, frontierMatrix, headerPipe, labelText, percentValue, phaseLabel, phaseTone, recoverySummary, storyProgress, storyPrompt, v3BenchmarkRows, v3PairedLoss, wholeValue } from './v3-model.js';
@@ -11,7 +12,7 @@ const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&a
 const finite = value => Number.isFinite(value);
 const fmt = (value, digits = 1, suffix = '') => finite(value) ? `${value.toLocaleString(undefined, { maximumFractionDigits: digits, minimumFractionDigits: digits })}${suffix}` : '—';
 const whole = (value, suffix = '') => finite(value) ? `${Math.round(value).toLocaleString()}${suffix}` : '—';
-const routeNames = new Set(['entrance', 'investigate', 'evidence', 'method', 'judge', 'discover', 'challenge', 'validate']);
+const routeNames = new Set(['entrance', 'investigate', 'evidence', 'method', 'judge', 'discover', 'challenge', 'validate', 'compare']);
 const ROUTE_ALIASES = { operate: 'investigate' };
 const hashFor = view => view === 'investigate' ? 'operate' : view;
 const routeFromHash = () => { const key = ROUTE_ALIASES[location.hash.slice(1)] || location.hash.slice(1); return routeNames.has(key) ? key : 'entrance'; };
@@ -88,6 +89,7 @@ async function init() {
     $('entranceStatus').innerHTML = `<i></i>Simulation ready · runs in your browser · engine ${esc(state.version)}`;
     if (state.view === 'challenge') renderChallenge();
     if (state.view === 'validate') renderValidate();
+    if (state.view === 'compare') split?.enter();
     const saved = storage.get(STORE_KEY);
     const known = saved && state.scenarios.some(item => item.id === saved.scenario);
     if (known && saved.allocation && state.allocationModes.some(mode => mode.id === saved.allocation)) state.allocMode = saved.allocation;
@@ -328,6 +330,7 @@ function openScenarioDialog() {
 const VALIDATE_VIEWS = new Set(['validate', 'evidence', 'method', 'judge']);
 let entrance = null;
 let experience = null;
+let split = null;
 
 function setView(view, { updateHash = true } = {}) {
   if (!routeNames.has(view)) view = 'entrance';
@@ -345,7 +348,10 @@ function setView(view, { updateHash = true } = {}) {
   });
   document.querySelectorAll('.validate-nav .nav-button').forEach(button => button.classList.toggle('is-active', button.dataset.view === view));
   document.querySelector('.validate-nav').hidden = !VALIDATE_VIEWS.has(view);
-  for (const key of ['investigate', 'evidence', 'method', 'judge', 'discover', 'challenge', 'validate']) $(`view-${key}`).hidden = key !== view;
+  for (const key of ['investigate', 'evidence', 'method', 'judge', 'discover', 'challenge', 'validate', 'compare']) $(`view-${key}`).hidden = key !== view;
+  // With vs Without runs its own two sessions; pause them when leaving, and pause the Operate case while comparing.
+  if (previous === 'compare' && view !== 'compare') split?.leave();
+  if (view === 'compare') { if (state.playing) clearPlayback(); if (!splitStoryRequested) split?.enter(); splitStoryRequested = false; }
   // Real history entries so the browser Back button walks back through the experience.
   if (updateHash && location.hash.slice(1) !== hashFor(view)) history.pushState(null, '', `#${hashFor(view)}`);
   if (view === 'evidence') loadEvidence();
@@ -373,8 +379,16 @@ function applyMode() {
   document.querySelectorAll('[data-mode-set]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.modeSet === state.detailMode)));
 }
 
+let splitStoryRequested = false;
+function playStory() {
+  splitStoryRequested = true;
+  setView('compare');
+  split?.enter({ story: true });
+}
+
 function enterExperience(intent) {
   if (intent === 'entrance') { setView('entrance'); return; }
+  if (intent === 'story') { playStory(); return; }
   if (intent === 'operate') { setView('investigate'); return; }
   setView(intent);
 }
@@ -788,6 +802,12 @@ experience = createExperience($('experienceMode'), {
   setView: view => setView(view),
   setMode: mode => setMode(mode),
   setSpeed: value => setSpeed(value),
+  playStory: () => playStory(),
+});
+split = createSplit($('compareContent'), {
+  engine: () => (state.initialized ? state.engine : null),
+  scenarios: () => state.scenarios,
+  allocation: () => (state.allocationModes.length ? state.allocMode : null),
 });
 try {
   entrance = createEntrance({

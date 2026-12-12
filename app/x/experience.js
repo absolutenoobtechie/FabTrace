@@ -26,6 +26,7 @@ export function createExperience(root, api) {
       <label class="xp-speed"><span class="sr-only">Speed</span><select data-xp="speed" title="Simulated minutes per second"><option value="1">1 min/s</option><option value="3" selected>3 min/s</option><option value="8">8 min/s</option><option value="20">20 min/s</option></select></label>
       <button type="button" data-xp="restart" class="xp-quiet">Restart</button>
     </div>
+    <button type="button" data-xp="story" class="xp-story-btn" title="Runs the same case with and without FABTRACE side by side, with captions"><span class="xp-story-icon" aria-hidden="true"></span>Play the story: with vs without</button>
   </div>
   <div class="xp-main">
     <section class="xp-visual" aria-label="Factory view">
@@ -51,6 +52,7 @@ export function createExperience(root, api) {
     if (control?.dataset.xp === 'play') api.togglePlay();
     if (control?.dataset.xp === 'restart') api.reset();
     if (control?.dataset.xp === 'case') api.setView('challenge');
+    if (control?.dataset.xp === 'story') api.playStory?.();
     const tab = event.target.closest('[data-xp-tab]');
     if (tab && !tab.disabled) { ui.tab = tab.dataset.xpTab; ui.tabAuto = false; render(); }
     const act = event.target.closest('[data-act]');

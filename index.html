@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="app/v3-style.css">
   <link rel="stylesheet" href="app/v4-style.css">
   <link rel="stylesheet" href="app/x/fabtrace.css">
+  <link rel="stylesheet" href="app/x/split.css">
 </head>
 <body data-mode="experience">
   <a class="skip-link" href="#operate">Skip to the live factory</a>
@@ -19,6 +20,7 @@
     <header class="ent-top">
       <a class="ent-brand" href="#entrance" aria-label="FABTRACE"><span class="drop-mark" aria-hidden="true"></span>FABTRACE</a>
       <span id="entranceStatus" class="ent-status"><i></i>Starting the simulation…</span>
+      <button class="ent-story" type="button" data-intent="story"><span class="ent-story-icon" aria-hidden="true"></span><span><b>Play the 2-minute story</b><small>With vs Without FABTRACE, side by side</small></span></button>
       <button class="ent-skip" type="button" data-intent="operate">Skip to the factory <span aria-hidden="true">→</span></button>
     </header>
     <div class="ent-layout">
@@ -51,6 +53,7 @@
     <nav class="route-nav" aria-label="Experiences">
       <button class="nav-button" type="button" data-view="discover">Discover</button>
       <button class="nav-button" type="button" data-view="investigate">Operate</button>
+      <button class="nav-button" type="button" data-view="compare">With vs Without</button>
       <button class="nav-button" type="button" data-view="challenge">Challenge</button>
       <button class="nav-button" type="button" data-view="validate">Validate</button>
     </nav>
@@ -88,7 +91,7 @@
       </section>
     </section>
     <nav class="validate-nav" aria-label="Validation sections"><button class="nav-button sub" type="button" data-view="validate">Overview</button><button class="nav-button sub" type="button" data-view="method">Method</button><button class="nav-button sub" type="button" data-view="evidence">Benchmark evidence</button><button class="nav-button sub" type="button" data-view="judge">Judge verification</button></nav>
-    <section id="view-evidence" class="view secondary-view" hidden><div id="evidenceContent"></div></section><section id="view-method" class="view secondary-view" hidden><div id="methodContent"></div></section><section id="view-judge" class="view secondary-view" hidden><div id="judgeContent"></div></section><section id="view-discover" class="view intent-view" hidden><div id="discoverContent"></div></section><section id="view-challenge" class="view intent-view" hidden><div id="challengeContent"></div></section><section id="view-validate" class="view intent-view" hidden><div id="validateContent"></div></section>
+    <section id="view-evidence" class="view secondary-view" hidden><div id="evidenceContent"></div></section><section id="view-method" class="view secondary-view" hidden><div id="methodContent"></div></section><section id="view-judge" class="view secondary-view" hidden><div id="judgeContent"></div></section><section id="view-discover" class="view intent-view" hidden><div id="discoverContent"></div></section><section id="view-challenge" class="view intent-view" hidden><div id="challengeContent"></div></section><section id="view-validate" class="view intent-view" hidden><div id="validateContent"></div></section><section id="view-compare" class="view compare-view" hidden aria-label="With vs Without FABTRACE"><div id="compareContent"></div></section>
   </main>
 
   <dialog id="scenarioDialog" aria-labelledby="scenarioTitle"><form method="dialog" id="scenarioForm"><div class="dialog-kicker">SESSION SETUP</div><h2 id="scenarioTitle">Choose a scenario.</h2><p class="dialog-copy">The controller sees sensor and production observations only. The fault stays sealed until you explicitly open Judge view.</p><label class="field-label" for="scenarioSelect">Scenario catalogue</label><select id="scenarioSelect"></select><p id="scenarioDescription" class="scenario-description"></p><div id="scenarioCards" class="scenario-cards"></div><div id="scenarioError" class="form-error" role="alert"></div><div class="dialog-actions"><button value="cancel">Keep current case</button><button id="scenarioConfirm" value="ok" class="button-orange">Start this scenario</button></div></form></dialog>
