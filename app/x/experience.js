@@ -3,6 +3,7 @@
 // action goes through the shared controller functions passed in as `api`.
 
 import { createPlantArt } from './plant-art.js';
+import { createFactory3D } from '../v3-3d.js';
 import { instrumentData, renderInstrument } from './instrument.js';
 import { experienceStage, ambiguousPair, proposalSeparation, STAGES } from './stages.js';
 import { causeName, causeShort, equipmentName, esc, finite, num, plainText, toolName, whole } from './plain.js';
@@ -33,8 +34,12 @@ export function createExperience(root, api) {
       <div class="xp-tabs" role="tablist" aria-label="Visual">
         <button type="button" role="tab" data-xp-tab="plant" aria-selected="true">The factory</button>
         <button type="button" role="tab" data-xp-tab="instrument" aria-selected="false" disabled>Schedule as a sensor</button>
+        <div class="view-dim-switch xp-dim-switch" role="group" aria-label="Factory view dimension">
+          <button type="button" data-dim-set="3d" aria-pressed="true">3D Twin</button>
+          <button type="button" data-dim-set="2d" aria-pressed="false">2D Flat</button>
+        </div>
       </div>
-      <div class="xp-panel" data-xp-panel="plant"><div class="xp-plant"></div><p class="xp-area-note" data-xp-text="area">Tap any part of the factory to learn what it does.</p></div>
+      <div class="xp-panel" data-xp-panel="plant"><div class="xp-plant-stage"><div class="xp-plant"></div><div class="xp-plant-3d" hidden></div></div><p class="xp-area-note" data-xp-text="area">Tap any part of the factory to learn what it does.</p></div>
       <div class="xp-panel" data-xp-panel="instrument" hidden><div class="xp-instrument"></div></div>
     </section>
     <aside class="xp-story" aria-live="polite" aria-atomic="false">
@@ -45,7 +50,13 @@ export function createExperience(root, api) {
 
   const $ = sel => root.querySelector(sel);
   const ui = { explored: new Set(), tab: 'plant', tabAuto: true, lastStageKey: '', lastIncidentTab: null, area: null };
-  const art = createPlantArt($('.xp-plant'), { onSelectArea: area => { ui.area = area; const note = AREA_NOTES[area]; $('[data-xp-text="area"]').innerHTML = note ? `<b>${esc(note[0])}.</b> ${esc(note[1])}` : ''; } });
+  const onSelectArea = area => { ui.area = area; const note = AREA_NOTES[area]; $('[data-xp-text="area"]').innerHTML = note ? `<b>${esc(note[0])}.</b> ${esc(note[1])}` : ''; };
+  const art = createPlantArt($('.xp-plant'), { onSelectArea });
+  const factory3d = createFactory3D({
+    host: $('.xp-plant-3d'),
+    onSelectArea,
+    onFallback: () => api.on3dFallback?.(),
+  });
 
   root.addEventListener('click', event => {
     const control = event.target.closest('[data-xp]');
@@ -109,7 +120,13 @@ export function createExperience(root, api) {
     root.querySelectorAll('[data-xp-panel]').forEach(panel => { panel.hidden = panel.dataset.xpPanel !== ui.tab; });
     root.querySelectorAll('.xp-rail li').forEach(li => { const n = Number(li.dataset.stage); li.className = n < stage.n ? 'is-done' : n === stage.n ? 'is-now' : ''; li.toggleAttribute('aria-current', n === stage.n); });
 
-    art.update(snap, { marks: marksFor(snap, stage), meterAlert: stage.n >= 2 && stage.n <= 4, focus: stage.n === 1 ? '' : 'investigation' });
+    const viewOpts = { marks: marksFor(snap, stage), meterAlert: stage.n >= 2 && stage.n <= 4, focus: stage.n === 1 ? '' : 'investigation' };
+    const use3d = s.dim === '3d' && !s.dim3dUnavailable;
+    $('.xp-plant').hidden = use3d;
+    $('.xp-plant-3d').hidden = !use3d;
+    if (use3d) factory3d.resume(); else factory3d.pause();
+    art.update(snap, viewOpts);
+    factory3d.update(snap, viewOpts);
     if (ui.tab === 'instrument') $('.xp-instrument').innerHTML = renderInstrument(instrumentData(snap, s.topology));
 
     const story = storyFor(stage, snap, s);
@@ -133,7 +150,7 @@ export function createExperience(root, api) {
     if (open) inner.querySelector('.xp-more').open = true;
   }
 
-  return { render, art };
+  return { render, art, factory3d };
 }
 
 function playAction(s, label = 'Keep watching') {

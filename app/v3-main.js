@@ -1,5 +1,6 @@
 import { EngineClient } from '../engine/client.js';
 import { drawProbabilityChart, drawSignalChart, previewSvg, renderFactory as renderFactoryViz } from './v3-viz.js';
+import { createEntrance3D, createFactory3D } from './v3-3d.js';
 import { createExperience } from './x/experience.js';
 import { createEntrance } from './x/entrance.js';
 import { createSplit } from './x/split.js';
@@ -26,7 +27,7 @@ const state = {
   events: [], eventSeqs: new Set(), lastEventSeq: 0, epoch: 0, busy: false, playing: false, playBusy: false, playTimer: null,
   speed: 3, pauseOnDecision: true, view: routeFromHash(), selectedNode: 'HEADER', truth: null, results: null, comparison: null,
   version: null, allocationModes: [], allocMode: 'v3-rule', allocationComparison: null, evidenceV4: null, evidenceV4Error: null,
-  comparePolicy: 'passive', evidenceV2: null, evidenceV3: null, evidenceError: null, lastAction: '', initialized: false, detailMode: storage.get('fabtrace.mode') === 'engineering' ? 'engineering' : 'experience', commands: [], restoring: false,
+  comparePolicy: 'passive', evidenceV2: null, evidenceV3: null, evidenceError: null, lastAction: '', initialized: false, detailMode: storage.get('fabtrace.mode') === 'engineering' ? 'engineering' : 'experience', dim: storage.get('fabtrace.dim') === '2d' ? '2d' : '3d', dim3dUnavailable: false, commands: [], restoring: false,
 };
 
 function setRuntime(message, error = false) {
@@ -329,8 +330,62 @@ function openScenarioDialog() {
 
 const VALIDATE_VIEWS = new Set(['validate', 'evidence', 'method', 'judge']);
 let entrance = null;
+let entrance3d = null;
+let factory3d = null;
 let experience = null;
 let split = null;
+
+function setDim(dim) {
+  if (dim !== '3d' && dim !== '2d') return;
+  if (dim === '3d' && state.dim3dUnavailable) dim = '2d';
+  state.dim = dim;
+  storage.set('fabtrace.dim', dim);
+  applyDim();
+  render();
+}
+
+function handle3dFallback() {
+  if (state.dim3dUnavailable) return;
+  state.dim3dUnavailable = true;
+  state.dim = '2d';
+  applyDim();
+  render();
+}
+
+function applyDim() {
+  const use3d = state.dim === '3d' && !state.dim3dUnavailable;
+  document.body.dataset.dim = use3d ? '3d' : '2d';
+  document.querySelectorAll('[data-dim-set]').forEach(button => {
+    const is3dBtn = button.dataset.dimSet === '3d';
+    button.setAttribute('aria-pressed', String(button.dataset.dimSet === (use3d ? '3d' : '2d')));
+    if (is3dBtn) {
+      button.disabled = state.dim3dUnavailable;
+      button.title = state.dim3dUnavailable ? '3D view unavailable (WebGL or offline); using 2D flat view' : 'Switch to interactive 3D Twin';
+    }
+  });
+  const entCanvas = document.querySelector('.ent-canvas');
+  const ent3dHost = $('entrance3dHost');
+  if (entCanvas && ent3dHost) {
+    entCanvas.hidden = use3d;
+    ent3dHost.hidden = !use3d;
+  }
+  const isEntrance = state.view === 'entrance';
+  if (isEntrance) {
+    if (use3d) { entrance?.pause(); entrance3d?.resume(); }
+    else { entrance3d?.pause(); entrance?.resume(); }
+  } else {
+    entrance?.pause();
+    entrance3d?.pause();
+  }
+  const svg = $('factorySvg');
+  const host3d = $('factory3dHost');
+  if (svg && host3d) {
+    const eng3d = use3d && state.view === 'investigate' && state.detailMode === 'engineering';
+    svg.hidden = use3d;
+    host3d.hidden = !use3d;
+    if (eng3d) factory3d?.resume(); else factory3d?.pause();
+  }
+}
 
 function setView(view, { updateHash = true } = {}) {
   if (!routeNames.has(view)) view = 'entrance';
@@ -340,7 +395,7 @@ function setView(view, { updateHash = true } = {}) {
   $('entranceView').hidden = !isEntrance;
   $('appShell').hidden = isEntrance;
   document.body.dataset.view = view;
-  if (isEntrance) entrance?.resume(); else entrance?.pause();
+  if (isEntrance) applyDim(); else { entrance?.pause(); entrance3d?.pause(); }
   document.querySelectorAll('.route-nav .nav-button').forEach(button => {
     const on = button.dataset.view === view || (button.dataset.view === 'validate' && VALIDATE_VIEWS.has(view));
     button.classList.toggle('is-active', on);
@@ -359,6 +414,7 @@ function setView(view, { updateHash = true } = {}) {
   if (view === 'discover') renderDiscover();
   if (view === 'challenge') renderChallenge();
   applyMode();
+  applyDim();
   if (previous !== view && !isEntrance) { window.scrollTo(0, 0); $('appShell').querySelector('main')?.focus?.({ preventScroll: true }); }
   render();
 }
@@ -527,6 +583,12 @@ function renderStory(snapshot) {
 
 function renderFactory(snapshot) {
   renderFactoryViz($('factorySvg'), { topology: state.topology, snapshot, selectedNode: state.selectedNode, onSelect: id => { state.selectedNode = id; render(); } });
+  const inv = snapshot?.investigation || {};
+  const marks = {};
+  for (const id of inv.credibleSet || []) marks[id] = 'suspect';
+  if (inv.diagnosis) marks[inv.diagnosis.location?.id || inv.diagnosis.hypothesis] = 'identified';
+  const pipe = headerPipe(snapshot);
+  factory3d?.update(snapshot, { marks, meterAlert: finite(pipe.unexplainedLpm) && pipe.unexplainedLpm > 0.5 });
 }
 
 function friendlyHeadline(snapshot) {
@@ -766,6 +828,10 @@ document.querySelectorAll('.nav-button').forEach(button => button.addEventListen
 document.querySelectorAll('[data-view-link]').forEach(button => button.addEventListener('click', () => setView(button.dataset.viewLink)));
 document.querySelectorAll('[data-intent]').forEach(button => button.addEventListener('click', () => enterExperience(button.dataset.intent)));
 document.querySelectorAll('[data-mode-set]').forEach(button => button.addEventListener('click', () => { setMode(button.dataset.modeSet); if (state.view !== 'investigate') setView('investigate'); }));
+document.addEventListener('click', event => {
+  const dimBtn = event.target.closest('[data-dim-set]');
+  if (dimBtn && !dimBtn.disabled) setDim(dimBtn.dataset.dimSet);
+});
 // The header seal is a status + shortcut to the Judge view. Revealing always needs the explicit button there.
 $('truthButton').onclick = () => setView('judge');
 $('scenarioButton').onclick = openScenarioDialog; $('resetButton').onclick = resetSession; $('stepButton').onclick = doStep; $('nextButton').onclick = nextDecision; $('playButton').onclick = togglePlay;
@@ -803,25 +869,39 @@ experience = createExperience($('experienceMode'), {
   setMode: mode => setMode(mode),
   setSpeed: value => setSpeed(value),
   playStory: () => playStory(),
+  on3dFallback: () => handle3dFallback(),
 });
 split = createSplit($('compareContent'), {
   engine: () => (state.initialized ? state.engine : null),
   scenarios: () => state.scenarios,
   allocation: () => (state.allocationModes.length ? state.allocMode : null),
 });
+factory3d = createFactory3D({
+  host: $('factory3dHost'),
+  onSelect: id => { state.selectedNode = id; render(); },
+  onFallback: () => handle3dFallback(),
+});
 try {
+  const onEntranceHover = id => document.querySelectorAll('.ent-menu [data-hover]').forEach(button => button.classList.toggle('is-hover', button.dataset.hover === id));
   entrance = createEntrance({
     canvas: document.querySelector('.ent-canvas'), stage: document.querySelector('.ent-stage'), pins: document.querySelector('.ent-pins'),
     onChoose: intent => enterExperience(intent),
-    onHover: id => document.querySelectorAll('.ent-menu [data-hover]').forEach(button => button.classList.toggle('is-hover', button.dataset.hover === id)),
+    onHover: onEntranceHover,
+  });
+  entrance3d = createEntrance3D({
+    host: $('entrance3dHost'), stage: document.querySelector('.ent-stage'), pins: document.querySelector('.ent-pins'),
+    onChoose: intent => enterExperience(intent),
+    onHover: onEntranceHover,
+    onFallback: () => handle3dFallback(),
   });
   document.querySelectorAll('.ent-menu [data-hover]').forEach(button => {
-    button.addEventListener('pointerenter', () => entrance.highlight(button.dataset.hover));
-    button.addEventListener('focus', () => entrance.highlight(button.dataset.hover));
-    button.addEventListener('pointerleave', () => entrance.highlight(null));
-    button.addEventListener('blur', () => entrance.highlight(null));
+    button.addEventListener('pointerenter', () => { entrance?.highlight(button.dataset.hover); entrance3d?.highlight(button.dataset.hover); });
+    button.addEventListener('focus', () => { entrance?.highlight(button.dataset.hover); entrance3d?.highlight(button.dataset.hover); });
+    button.addEventListener('pointerleave', () => { entrance?.highlight(null); entrance3d?.highlight(null); });
+    button.addEventListener('blur', () => { entrance?.highlight(null); entrance3d?.highlight(null); });
   });
 } catch (error) { console.error('Entrance world unavailable; the menu still works.', error); }
 
+applyDim();
 setView(state.view, { updateHash: false });
 init();

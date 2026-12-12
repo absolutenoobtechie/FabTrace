@@ -106,12 +106,31 @@ body:not([data-view='investigate']) .mode-switch { display: none; }
 .xp-quiet { border: 0; background: none; font: 700 13px var(--sans); color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
 .xp-main { display: grid; grid-template-columns: minmax(0, 1fr) clamp(340px, 33vw, 470px); min-height: 0; }
 .xp-visual { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0; min-height: 0; padding: 12px clamp(12px, 2vw, 28px) 8px; }
-.xp-tabs { display: inline-flex; gap: 2px; justify-self: start; border-bottom: 1px solid var(--line); }
-.xp-tabs button { border: 0; background: none; padding: 6px 2px; margin-right: 18px; font: 700 13px var(--sans); color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; }
-.xp-tabs button[aria-selected='true'] { color: var(--ink); border-color: var(--orange); }
-.xp-tabs button:disabled { opacity: .35; }
+.xp-tabs { display: flex; align-items: center; gap: 2px; width: 100%; border-bottom: 1px solid var(--line); }
+.xp-tabs button[role='tab'] { border: 0; background: none; padding: 6px 2px; margin-right: 18px; font: 700 13px var(--sans); color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.xp-tabs button[role='tab'][aria-selected='true'] { color: var(--ink); border-color: var(--orange); }
+.xp-tabs button[role='tab']:disabled { opacity: .35; }
+.xp-dim-switch { margin-left: auto; margin-bottom: 4px; }
+.view-dim-switch { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 2px; background: rgba(255, 255, 255, .45); }
+.view-dim-switch button { border: 0; background: none; padding: 4px 11px; border-radius: 999px; font: 700 11px var(--sans); color: var(--muted); cursor: pointer; transition: background .2s, color .2s; }
+.view-dim-switch button[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
+.view-dim-switch button:disabled { opacity: .4; cursor: not-allowed; }
+.ent-dim-switch { margin-left: auto; }
+.ent-top .ent-skip { margin-left: 12px; }
+.ent-3d-host { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+.ent-3d-canvas { width: 100%; height: 100%; display: block; outline: none; }
 .xp-panel { min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
-.xp-plant { min-height: 0; display: flex; align-items: center; justify-content: center; }
+.xp-plant-stage { position: relative; min-height: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+.xp-plant { min-height: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+.xp-plant-3d { position: relative; width: 100%; height: 100%; min-height: 360px; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); background: var(--paper); }
+.factory-3d-host { position: relative; width: 100%; height: 480px; border-radius: 4px; overflow: hidden; background: var(--paper); }
+.factory-3d-canvas { width: 100%; height: 100%; display: block; outline: none; cursor: grab; }
+.factory-3d-canvas:active { cursor: grabbing; }
+.hud-3d { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; z-index: 2; }
+.hud-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: rgba(251, 248, 242, .92); border: 1px solid var(--line); font: 700 11px/1 var(--sans); color: var(--ink); box-shadow: 0 3px 10px rgba(27, 26, 23, .08); backdrop-filter: blur(4px); }
+.hud-chip.is-alert { border-color: var(--orange); color: var(--orange-ink); background: rgba(248, 220, 205, .94); }
+.hud-chip.is-dry { border-color: #c97d1c; color: #8c5109; background: rgba(253, 240, 213, .95); }
+.hud-chip.is-sensor { border-color: var(--water); color: #0e5c66; background: rgba(213, 235, 234, .95); }
 .xp-area-note { margin: 4px 0 0; font: 15px/1.3 var(--serif); color: var(--ink-2); min-height: 2.6em; }
 .xp-instrument { min-height: 0; overflow: auto; padding-top: 8px; }
 .xp-story { border-left: 1px solid var(--line); min-height: 0; overflow: auto; background: linear-gradient(180deg, rgba(255, 255, 255, .25), rgba(255, 255, 255, 0)); }
