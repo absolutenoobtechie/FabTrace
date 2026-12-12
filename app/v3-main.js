@@ -2,6 +2,8 @@ import { EngineClient } from '../engine/client.js';
 import { drawProbabilityChart, drawSignalChart, previewSvg, renderFactory as renderFactoryViz } from './v3-viz.js';
 import { createEntrance3D, createFactory3D } from './v3-3d.js';
 import { createExperience } from './x/experience.js';
+import { TERMINAL_PHASES } from './x/stages.js';
+import { revealComparison } from './x/reveal.js';
 import { createEntrance } from './x/entrance.js';
 import { createSplit } from './x/split.js';
 import { allocationComparison, allocationPanel, modeLabel, v4EvidenceSection } from './x/v4.js';
@@ -25,7 +27,7 @@ const storage = { get(key) { try { return JSON.parse(sessionStorage.getItem(key)
 const state = {
   engine: null, worker: null, topology: null, scenarios: [], policies: [], session: null, snap: null,
   events: [], eventSeqs: new Set(), lastEventSeq: 0, epoch: 0, busy: false, playing: false, playBusy: false, playTimer: null,
-  speed: 3, pauseOnDecision: true, view: routeFromHash(), selectedNode: 'HEADER', truth: null, results: null, comparison: null,
+  speed: 8, pauseOnDecision: true, standingApproval: false, truthAt: null, judgeKey: '', view: routeFromHash(), selectedNode: 'HEADER', truth: null, results: null, comparison: null,
   version: null, allocationModes: [], allocMode: 'v3-rule', allocationComparison: null, evidenceV4: null, evidenceV4Error: null,
   comparePolicy: 'passive', evidenceV2: null, evidenceV3: null, evidenceError: null, lastAction: '', initialized: false, detailMode: storage.get('fabtrace.mode') === 'engineering' ? 'engineering' : 'experience', dim: storage.get('fabtrace.dim') === '2d' ? '2d' : '3d', dim3dUnavailable: false, signalTechnical: false, commands: [], restoring: false,
 };
@@ -67,6 +69,8 @@ function setBusy(value) {
 function resetTransientState() {
   state.snap = null; state.truth = null; state.results = null; state.comparison = null; state.allocationComparison = null; state.lastEventSeq = 0;
   state.events = []; state.eventSeqs = new Set(); state.lastAction = '';
+  // Per-session operator state: a standing approval and a revealed truth never carry over to another case or a restart.
+  state.standingApproval = false; state.truthAt = null; state.judgeKey = '';
   $('truthButton').setAttribute('aria-pressed', 'false'); $('truthLabel').textContent = 'Truth sealed'; $('truthButton').title = 'Hidden fault status. Opens the Judge view; revealing needs a second, explicit click.';
 }
 
@@ -179,8 +183,19 @@ async function refresh(token = state.epoch) {
     if (!state.eventSeqs.has(event.seq)) { state.eventSeqs.add(event.seq); state.events.push(event); }
   }
   state.lastEventSeq = snapshot.lastEventSeq ?? state.lastEventSeq;
+  // Once revealed, the judge data follows the live case: the ledger and outcome change as the shift continues.
+  if (state.truth && state.truthAt !== snapshot.clock.t) await loadTruth(token);
+  if (token !== state.epoch) return;
   saveSession();
   render();
+}
+
+async function loadTruth(token = state.epoch) {
+  const session = state.session;
+  if (!session) return;
+  const [truth, results] = await Promise.all([session.revealTruth(), session.results()]);
+  if (token !== state.epoch || session !== state.session) return;
+  state.truth = truth; state.results = results; state.truthAt = state.snap?.clock?.t ?? null;
 }
 
 async function operatorCall(label, action) {
@@ -218,26 +233,41 @@ async function nextDecision() {
   else setRuntime('Ready — the controller sees observations, not hidden fault truth.');
 }
 
+// Restart = a brand-new engine session for the same case. startSession bumps the epoch (so every
+// in-flight step, timer and callback of the old session is ignored), closes the old session and
+// clears all per-session UI state. It also works while another call is still in flight.
 async function resetSession() {
-  clearPlayback();
-  state.epoch += 1;
-  const token = state.epoch;
-  resetTransientState();
-  state.commands = [];
-  const result = await operatorCall('Resetting the case…', session => session.reset());
-  if (result && token === state.epoch) { setView('investigate'); setRuntime('Reset to t = 0 — truth sealed.'); }
+  const id = state.snap?.session?.scenario?.id || storage.get(STORE_KEY)?.scenario || 'twins';
+  await startSession(id);
+  if (state.session) { setView('investigate'); setRuntime('Reset to t = 0 — truth sealed.'); }
 }
 
 async function playLoop(token) {
   if (!state.playing || token !== state.epoch || !state.session || state.playBusy) return;
   state.playBusy = true;
   try {
-    const result = await state.session.step(1, { stopOnDecision: state.pauseOnDecision });
+    // Experience Mode is a guided, automatic investigation: it never pauses on internal engine
+    // decisions (alarm, "no safe test yet", diagnosis…). It stops only when a person must decide
+    // (an approval), when the engine reaches a verdict, or at the end of the shift.
+    const guided = state.detailMode === 'experience';
+    if (guided && state.standingApproval && state.snap?.pendingApproval) {
+      await approveUnderStandingAuthority(token);
+      if (token !== state.epoch) return;
+    }
+    const phaseBefore = state.snap?.status?.phase;
+    const result = await state.session.step(1, { stopOnDecision: guided ? false : state.pauseOnDecision });
     if (token !== state.epoch) return;
     await refresh(token);
-    if (result.advanced === 0 || result.done || result.stoppedBy === 'approval' || (state.pauseOnDecision && result.stoppedBy === 'decision')) {
+    if (token !== state.epoch) return;
+    if (guided && result.stoppedBy === 'approval' && state.standingApproval) {
+      state.playBusy = false;
+      state.playTimer = window.setTimeout(() => playLoop(token), 0);
+      return;
+    }
+    const concluded = guided && TERMINAL_PHASES.has(state.snap?.status?.phase) && !TERMINAL_PHASES.has(phaseBefore);
+    if (result.advanced === 0 || result.done || result.stoppedBy === 'approval' || (!guided && state.pauseOnDecision && result.stoppedBy === 'decision') || concluded) {
       clearPlayback();
-      setRuntime(result.stoppedBy === 'approval' ? 'Paused — a decision is waiting for the operator.' : result.done ? 'End of shift.' : 'Paused on an engine decision.');
+      setRuntime(result.stoppedBy === 'approval' ? 'Paused — a decision is waiting for the operator.' : result.done ? 'End of shift.' : concluded ? 'Investigation concluded.' : 'Paused on an engine decision.');
       return;
     }
     state.playBusy = false;
@@ -255,9 +285,26 @@ function togglePlay() {
   state.playing = true; $('playButton').textContent = 'Pause'; experience?.render(); setRuntime(`Playing at ${state.speed} simulation minute${state.speed === 1 ? '' : 's'} per second…`); playLoop(state.epoch);
 }
 
-async function decideApproval(id, decision) {
+// A standing approval is the operator's own explicit choice on an approval card ("approve this and
+// the rest of this investigation"). Later proposals in the same session are then approved through
+// the normal engine approve() call, logged with that reason. It is cleared on restart and on every
+// scenario switch, and it is never used outside Experience Mode's guided run.
+async function approveUnderStandingAuthority(token) {
+  const proposal = state.snap?.pendingApproval;
+  if (!proposal || !state.standingApproval || !state.session) return;
+  const result = await state.session.approve(proposal.id, { operator: 'Shift lead (standing approval)', note: 'Approved under the operator’s standing approval for this investigation.' });
+  if (token !== state.epoch) return;
+  if (!result?.ok) { state.standingApproval = false; const reasons = result?.reasons?.join(' ') || 'The engine did not accept the decision.'; setRuntime(reasons, true); showToast(reasons, 'error'); return; }
+  state.commands.push({ t: state.snap?.clock?.t ?? 0, cmd: 'approve', id: proposal.id });
+  state.lastAction = `Approved (standing approval): ${proposal.title}`;
+  showToast(`Approved under your standing approval: ${proposal.title}`);
+  await refresh(token);
+}
+
+async function decideApproval(id, decision, { standing = false } = {}) {
   const proposal = state.snap?.pendingApproval;
   if (!proposal || proposal.id !== id) return;
+  const guided = state.detailMode === 'experience';
   const result = await operatorCall(decision === 'approve' ? 'Submitting approval…' : 'Recording rejection…', session => decision === 'approve'
     ? session.approve(id, { operator: 'Shift lead', note: proposal.category === 'experiment' ? 'Approved for evidence gathering.' : 'Approved for corrective action and verification.' })
     : session.reject(id, { operator: 'Shift lead', reason: 'Operator declined this action for the current shift.' }));
@@ -268,22 +315,25 @@ async function decideApproval(id, decision) {
   state.commands.push({ t: state.snap?.clock?.t ?? 0, cmd: decision, id });
   saveSession();
   state.lastAction = decision === 'approve' ? `Approved: ${proposal.title}` : `Declined: ${proposal.title}`;
+  if (decision === 'approve' && standing) state.standingApproval = true;
   setRuntime(decision === 'approve' ? 'Approved — execution is separate from proof.' : 'Declined — the engine recorded the operator decision.');
+  // Guided run: the decision was the only reason to stop, so carry on automatically.
+  if (guided && !state.playing && !state.snap?.clock?.done && !state.snap?.pendingApproval) togglePlay();
 }
 
-async function revealTruth() {
-  if (state.truth) { setView('judge'); return; }
+// Reveal is always an explicit click (Judge button, or "Reveal what was hidden" on the Experience
+// result). It reads the CURRENT session's truth and results; both are re-read whenever the clock has
+// moved since, so a reveal never shows a previous minute or a previous case.
+async function revealTruth({ stay = false } = {}) {
+  if (state.playing) { clearPlayback(); setRuntime('Paused for the reveal.'); }
   const token = state.epoch;
-  const result = await operatorCall('Opening Judge view…', async session => {
-    const truth = await session.revealTruth();
-    if (token !== state.epoch) return null;
-    state.truth = truth;
-    state.results = await session.results();
-    return truth;
-  });
-  if (result && token === state.epoch) {
-    $('truthButton').setAttribute('aria-pressed', 'true'); const revealedFor = state.snap?.session?.scenario?.name || 'this case'; $('truthLabel').textContent = `Revealed: ${revealedFor}`; $('truthButton').title = `Simulator truth is revealed for "${revealedFor}" only. Starting or restarting a case seals it again.`; setView('judge');
+  if (!state.truth || state.truthAt !== state.snap?.clock?.t) {
+    if (state.busy) return;
+    const result = await operatorCall('Revealing the hidden fault…', async (session, callToken) => { await loadTruth(callToken); return state.truth; });
+    if (!result || token !== state.epoch) return;
   }
+  $('truthButton').setAttribute('aria-pressed', 'true'); const revealedFor = state.snap?.session?.scenario?.name || 'this case'; $('truthLabel').textContent = `Revealed: ${revealedFor}`; $('truthButton').title = `Simulator truth is revealed for "${revealedFor}" only. Starting or restarting a case seals it again.`;
+  if (stay) render(); else setView('judge');
 }
 
 async function runAllocationComparison() {
@@ -407,6 +457,10 @@ function setView(view, { updateHash = true } = {}) {
   // With vs Without runs its own two sessions; pause them when leaving, and pause the Operate case while comparing.
   if (previous === 'compare' && view !== 'compare') split?.leave();
   if (view === 'compare') { if (state.playing) clearPlayback(); if (!splitStoryRequested) split?.enter(); splitStoryRequested = false; }
+  // The Judge view describes one fixed moment of the case. Keep the case still while it is open,
+  // otherwise every simulated minute rebuilt the page (and the Reveal button under the pointer).
+  if (VALIDATE_VIEWS.has(view) && state.playing) { clearPlayback(); setRuntime('Paused while the Judge view is open.'); }
+  if (view === 'judge') state.judgeKey = '';
   // Real history entries so the browser Back button walks back through the experience.
   if (updateHash && location.hash.slice(1) !== hashFor(view)) history.pushState(null, '', `#${hashFor(view)}`);
   if (view === 'evidence') loadEvidence();
@@ -760,12 +814,15 @@ function drawLossChart(canvas, comparison, policy) {
 
 function renderJudge() {
   const root = $('judgeContent');
+  const key = [state.epoch, state.truth ? state.truthAt : 'sealed', state.comparison ? 'c' : '', state.allocationComparison ? 'a' : '', state.comparePolicy].join('|');
+  if (key === state.judgeKey && root.childElementCount) return;
+  state.judgeKey = key;
   if (!state.truth) { root.innerHTML = `<section class="gate-panel"><div class="eyebrow">JUDGE VIEW / TRUTH SEALED</div><h1>The hidden fault stays hidden.</h1><p>The operator view shows observations, possible causes, decisions and measured recovery. It never receives simulator truth. Open this view explicitly only when you want to evaluate the run.</p><button type="button" id="judgeRevealButton">Reveal simulator truth</button></section>`; $('judgeRevealButton').onclick = revealTruth; return; }
   const truth = state.truth; const result = state.results || {}; const metrics = result.metrics || {}; const ledger = truth.ledger || {}; const comparison = state.comparison; const other = comparison?.others?.find(item => item.policy === state.comparePolicy) || comparison?.others?.[0];
   const recovery = (metrics.recoveryVerdicts || []).join(', ') || 'none recorded';
   const policyOptions = state.policies.filter(policy => !['active', 'unmonitored'].includes(policy.id)).map(policy => `<option value="${esc(policy.id)}">${esc(policy.label)}</option>`).join('');
   const rows = comparison ? comparisonRows(comparison, state.comparePolicy) : [];
-  root.innerHTML = `<div class="secondary-intro"><div><div class="eyebrow">JUDGE VIEW / TRUTH REVEALED</div><h1>What the simulated plant was doing.</h1><p>The following fields were never given to the controller. Every result is simulated; money uses illustrative placeholder prices. This is evaluation, not real-fab validation.</p></div><div class="meta-note">scenario<br><strong>${esc(state.snap?.session?.scenario?.name)}</strong><br>contract ${esc(state.snap?.contractVersion)}</div></div><div class="truth-grid"><section class="truth-section"><h3>Hidden components</h3><div class="truth-components">${(truth.components || []).map(component => `<div class="truth-component"><b>${esc(component.target)}</b><span>${esc(component.type)} · ${esc(component.profile || 'step')}</span><small>${fmt(component.magnitude, component.unit === 'fraction' ? 3 : 1)} ${esc(component.unit)} · onset t=${esc(component.onset)}</small></div>`).join('') || '<div class="empty-state">No hidden component returned.</div>'}</div><p class="small-copy">This panel is intentionally unavailable until the explicit reveal.</p></section><section class="truth-section"><h3>Truth ledger / simulated</h3><div class="ledger-grid">${[['avoidableLossL', 'avoidable loss'], ['leakL', 'leak'], ['toolExcessL', 'tool excess'], ['diagnosticFlushL', 'diagnostic flush'], ['maintenanceFlushL', 'maintenance flush'], ['utilityShortL', 'utility short']].map(([key, label]) => `<div class="ledger-cell"><strong>${whole(ledger[key], ' L')}</strong><span>${label}</span></div>`).join('')}</div><p class="small-copy">These are simulator truth fields, separate from the operator’s measurement-based estimates.</p></section><section class="truth-section"><h3>FABTRACE run outcome / simulated</h3><table class="judge-table"><tbody>${[['outcome', metrics.outcome], ['identified cause', metrics.identified || '—'], ['avoidable loss', whole(metrics.avoidableLoss, ' L')], ['diagnostic water', whole(metrics.diagnosticWater, ' L')], ['maintenance water', whole(metrics.maintenanceWater, ' L')], ['recovery verdicts', recovery], ['production delay', whole(metrics.delayMinutes, ' min')], ['constraint violations', metrics.violations]].map(([key, value]) => `<tr><th>${esc(key)}</th><td>${esc(value)}</td></tr>`).join('')}</tbody></table></section><section class="truth-section"><h3>Paired policy comparison</h3><div class="compare-controls"><label for="comparePolicy">Compare active FABTRACE with</label><select id="comparePolicy">${policyOptions}</select><button id="compareButton" type="button">Run comparison</button></div><p class="compare-status">Same scenario, same hidden fault and same noise stream. Comparison runs are auto-approved for like-for-like evaluation.</p><div id="compareOutput">${comparison ? `<table class="judge-table"><thead><tr><th>Measure</th><th>FABTRACE active</th><th>${esc(other?.label || 'comparison')}</th></tr></thead><tbody>${rows.map(row => `<tr>${row.map((cell, index) => index === 0 ? `<th>${esc(cell)}</th>` : `<td>${esc(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table><div class="compare-chart"><canvas id="lossChart" aria-label="Cumulative simulated loss comparison"></canvas></div><p class="small-copy">${esc(other?.versusReference?.caveat || 'Simulation estimate; not a verified saving.')}</p></div>` : '<div class="empty-state">No paired replay requested yet.</div>'}</div></section>${state.allocationModes.length ? `<section class="truth-section v4-judge"><h3>Water allocation modes / simulated</h3><p class="compare-status">This session runs <b>${esc(modeLabel(state.allocationModes, state.snap?.session?.allocation))}</b>. The comparison replays this case to the end under the V3 rule and the V4 constrained allocation, auto-approved. Protection gains and operational costs are shown together.</p><div class="compare-controls"><button id="allocCompareButton" type="button">Compare allocation modes</button></div><div id="allocCompareOutput">${state.allocationComparison ? allocationComparison(state.allocationComparison) : '<div class="empty-state">No allocation comparison requested yet. Without a supply restriction both columns are identical.</div>'}</div></section>` : ''}</div>`;
+  root.innerHTML = `<div class="secondary-intro"><div><div class="eyebrow">JUDGE VIEW / TRUTH REVEALED</div><h1>What the simulated plant was doing.</h1><p>The following fields were never given to the controller. Every result is simulated; money uses illustrative placeholder prices. This is evaluation, not real-fab validation.</p></div><div class="meta-note">scenario<br><strong>${esc(state.snap?.session?.scenario?.name)}</strong><br>contract ${esc(state.snap?.contractVersion)}</div></div>${revealComparison(truth, result, state.snap)}<div class="truth-grid"><section class="truth-section"><h3>Hidden components</h3><div class="truth-components">${(truth.components || []).map(component => `<div class="truth-component"><b>${esc(component.target)}</b><span>${esc(component.type)} · ${esc(component.profile || 'step')}</span><small>${fmt(component.magnitude, component.unit === 'fraction' ? 3 : 1)} ${esc(component.unit)} · onset t=${esc(component.onset)}</small></div>`).join('') || '<div class="empty-state">No hidden component returned.</div>'}</div><p class="small-copy">This panel is intentionally unavailable until the explicit reveal.</p></section><section class="truth-section"><h3>Truth ledger / simulated</h3><div class="ledger-grid">${[['avoidableLossL', 'avoidable loss'], ['leakL', 'leak'], ['toolExcessL', 'tool excess'], ['diagnosticFlushL', 'diagnostic flush'], ['maintenanceFlushL', 'maintenance flush'], ['utilityShortL', 'utility short']].map(([key, label]) => `<div class="ledger-cell"><strong>${whole(ledger[key], ' L')}</strong><span>${label}</span></div>`).join('')}</div><p class="small-copy">These are simulator truth fields, separate from the operator’s measurement-based estimates.</p></section><section class="truth-section"><h3>FABTRACE run outcome / simulated</h3><table class="judge-table"><tbody>${[['outcome', metrics.outcome], ['identified cause', metrics.identified || '—'], ['avoidable loss', whole(metrics.avoidableLoss, ' L')], ['diagnostic water', whole(metrics.diagnosticWater, ' L')], ['maintenance water', whole(metrics.maintenanceWater, ' L')], ['recovery verdicts', recovery], ['production delay', whole(metrics.delayMinutes, ' min')], ['constraint violations', metrics.violations]].map(([key, value]) => `<tr><th>${esc(key)}</th><td>${esc(value)}</td></tr>`).join('')}</tbody></table></section><section class="truth-section"><h3>Paired policy comparison</h3><div class="compare-controls"><label for="comparePolicy">Compare active FABTRACE with</label><select id="comparePolicy">${policyOptions}</select><button id="compareButton" type="button">Run comparison</button></div><p class="compare-status">Same scenario, same hidden fault and same noise stream. Comparison runs are auto-approved for like-for-like evaluation.</p><div id="compareOutput">${comparison ? `<table class="judge-table"><thead><tr><th>Measure</th><th>FABTRACE active</th><th>${esc(other?.label || 'comparison')}</th></tr></thead><tbody>${rows.map(row => `<tr>${row.map((cell, index) => index === 0 ? `<th>${esc(cell)}</th>` : `<td>${esc(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table><div class="compare-chart"><canvas id="lossChart" aria-label="Cumulative simulated loss comparison"></canvas></div><p class="small-copy">${esc(other?.versusReference?.caveat || 'Simulation estimate; not a verified saving.')}</p></div>` : '<div class="empty-state">No paired replay requested yet.</div>'}</div></section>${state.allocationModes.length ? `<section class="truth-section v4-judge"><h3>Water allocation modes / simulated</h3><p class="compare-status">This session runs <b>${esc(modeLabel(state.allocationModes, state.snap?.session?.allocation))}</b>. The comparison replays this case to the end under the V3 rule and the V4 constrained allocation, auto-approved. Protection gains and operational costs are shown together.</p><div class="compare-controls"><button id="allocCompareButton" type="button">Compare allocation modes</button></div><div id="allocCompareOutput">${state.allocationComparison ? allocationComparison(state.allocationComparison) : '<div class="empty-state">No allocation comparison requested yet. Without a supply restriction both columns are identical.</div>'}</div></section>` : ''}</div>`;
   if ($('allocCompareButton')) $('allocCompareButton').onclick = runAllocationComparison;
   $('comparePolicy').value = state.comparePolicy; $('comparePolicy').onchange = event => { state.comparePolicy = event.target.value; renderJudge(); }; $('compareButton').onclick = runComparison;
   if (comparison) window.requestAnimationFrame(() => drawLossChart($('lossChart'), comparison, state.comparePolicy));
@@ -870,7 +927,9 @@ experience = createExperience($('experienceMode'), {
   state: () => state,
   togglePlay: () => togglePlay(),
   nextDecision: () => nextDecision(),
-  decide: (id, decision) => decideApproval(id, decision),
+  decide: (id, decision, opts) => decideApproval(id, decision, opts),
+  reveal: () => revealTruth({ stay: true }),
+  revealPanel: () => (state.truth ? revealComparison(state.truth, state.results, state.snap) : ''),
   reset: () => resetSession(),
   setView: view => setView(view),
   setMode: mode => setMode(mode),
