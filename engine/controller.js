@@ -16,7 +16,7 @@
 // plus an operator-approval workflow (approval: 'interactive') in which every
 // consequential intervention is a proposal that a person approves or rejects.
 
-import { NT, NZ, HYPOTHESES, TOOLS, ZONES, UPW, FRESH } from './plant.js';
+import { NT, NZ, HYPOTHESES, TOOLS, ZONES, UPW, FRESH, UTILITY } from './plant.js';
 import { posterior, baselinePrior, separation, signature, nonzeros } from './infer.js';
 import { meterRow, tankRow, leakFactors, predictRows } from './model.js';
 import { designExperiments, chooseExperiment, describe, candidateKey, DESIGN } from './design.js';
@@ -24,6 +24,7 @@ import { planRecovery } from './recover.js';
 import { assessIntervention, DECISION } from './decision.js';
 import { intermittentAnalysis, switchingIdentifiable, INTERMITTENT } from './intermittent.js';
 import { computeAllocation, admission } from './allocate.js';
+import { allocateFlows, planStarts } from './scheduler.js';
 import { checkShift, checkReassign, checkPressure, checkIsolationTest } from './constraints.js';
 import { cholesky, cholSolve, dot } from './linalg.js';
 
@@ -38,7 +39,18 @@ export const POLICIES = {
   // V3: the frozen V2 behaviour, kept as a fallback and as the "before" arm of the
   // V2-versus-V3 comparison. tests/v3.test.mjs checks it reproduces the V2 tag.
   v2: { label: 'FABTRACE V2 engine settings', experiments: 'eig', pressure: true, localize: true, respond: true, options: 'v2' },
+  // V4: conventional baseline. A fixed district-metering-style step-test cycle
+  // (isolate Z1, isolate Z3, trim Z2) with the same inference and safety checks,
+  // no information-based ranking, no net-gain threshold and no schedule shifts.
+  stepTest: { label: 'Conventional step test (fixed cycle)', experiments: 'rule', pressure: true, shifts: false, localize: true, respond: true },
 };
+/** V4: comparison arms that are not FABTRACE itself (for grouping in a frontend). */
+export const BASELINE_POLICIES = ['passive', 'random', 'scheduleOnly', 'conventional', 'unmonitored', 'stepTest'];
+/** V4 allocation modes. 'v3-rule' is the default and reproduces V3 exactly. 'oracle' is evaluation-only. */
+export const ALLOCATION_MODES = ['v3-rule', 'optimized'];
+// Evaluation-only ablations: lot-start plan only, flow priority fill only, and no
+// admission control at all (lots start as scheduled; physics scraps starved lots).
+export const ALLOCATION_ABLATIONS = ['plan-only', 'flows-only', 'no-admission'];
 
 export const CTRL = {
   cusumK: 0.5, cusumH: 9, tankWindow: 20,
@@ -111,6 +123,12 @@ export class Controller {
     this.diagnosis = null; this.recovery = null; this.verify = null; this.recoveries = [];
     this.pressureCmds = []; this.meterGain = 1;
     this.held = new Map(); this.alloc = null;
+    // V4 allocation mode (see ALLOCATION_MODES; the ablation modes are evaluation-only).
+    this.allocMode = [...ALLOCATION_MODES, ...ALLOCATION_ABLATIONS].includes(cfg.allocation) ? cfg.allocation : 'v3-rule';
+    this.plan = null; this.planStats = { calls: 0, optimal: 0, exhausted: 0, maxGap: 0, maxMs: 0, totalMs: 0 };
+    this.lastPlanEvent = -999; this.stageAlert = { hard: false, cooling: false };
+    this.stepIdx = 0;
+    this.maxExp = this.opt.maxExperiments ?? CTRL.maxExperiments;
     this.log = []; this.decisions = [];
     this.feed = []; this.seq = 0;
     this.proposals = []; this.pending = null; this.propSeq = 0; this.declined = new Set(); this.reproposeAt = null;
@@ -246,11 +264,22 @@ export class Controller {
     const recent = this.rows.filter(r => r.kind === 'm' && r.t > t - 10);
     const unexplained = Math.max(0, recent.reduce((s, r) => s + r.r, 0) / Math.max(1, recent.length));
     this.unexplainedNow = recent.length ? recent.reduce((s, r) => s + r.r - dot(r.A, this.base.mu), 0) / recent.length : 0;
-    const adm = admission(obs, schedule, t, unexplained);
+    const adm3 = admission(obs, schedule, t, unexplained);
+    const restrictedNow = obs.supplyCap < FRESH.nominalCap - 1e-9;
+    // V4 dormancy: the optimized mode acts only while a shortage is active (supply
+    // restricted, or the V3 rule itself would hold a lot). Otherwise the V3 result is used as is.
+    let adm = adm3;
+    const usePlan = this.allocMode === 'optimized' || this.allocMode === 'plan-only';
+    const useFlows = this.allocMode === 'optimized' || this.allocMode === 'flows-only';
+    if (usePlan && (restrictedNow || adm3.held.length > 0)) adm = this.planAdmission(obs, schedule, t, unexplained);
+    else if (this.allocMode === 'no-admission') adm = { admitted: schedule.filter(b => b.status === 'pending' && b.start <= t + 1).map(b => b.id), held: [] };
     const heldNow = new Map(adm.held.map(h => [h.id, h]));
     for (const [id, h] of heldNow) if (!this.held.has(id)) {
       actions.push({ type: 'hold', id, hold: true });
-      this.note(t, 'allocation', `Hold ${h.lot}`, `Starting ${h.lot} now would take the UPW tank to ${Math.max(0, h.projectedMin).toFixed(0)} L, below the ${UPW.reserve} L reserve, with production capped at ${h.prodCap.toFixed(0)} L/min. The lot waits; it is never run short of water.`, { lot: h.lot, batch: id }, 'allocation.hold');
+      if (h.planned) this.note(t, 'allocation', `Hold ${h.lot}`, h.deferred
+        ? `No start for ${h.lot} inside the next ${h.horizon} min keeps the UPW tank above its ${UPW.reserve} L reserve with production at ${h.prodCap.toFixed(0)} L/min. The lot waits and is never run short of water; its lateness is counted.`
+        : `The allocation plan starts ${h.lot} at minute ${h.plannedStart} instead of ${h.scheduledStart}${h.ahead.length ? `, so that ${h.ahead.join(', ')} can start first` : ''}. Every lot in the plan keeps the UPW tank above its ${UPW.reserve} L reserve.`, { lot: h.lot, batch: id, plannedStart: h.plannedStart, deferred: h.deferred }, 'allocation.hold');
+      else this.note(t, 'allocation', `Hold ${h.lot}`, `Starting ${h.lot} now would take the UPW tank to ${Math.max(0, h.projectedMin).toFixed(0)} L, below the ${UPW.reserve} L reserve, with production capped at ${h.prodCap.toFixed(0)} L/min. The lot waits; it is never run short of water.`, { lot: h.lot, batch: id }, 'allocation.hold');
     }
     for (const [id] of this.held) if (!heldNow.has(id)) {
       const b = schedule.find(x => x.id === id);
@@ -266,13 +295,62 @@ export class Controller {
     this.held = heldNow;
     const nominalNext = predictRows(schedule, t + 1, t + 1, null, this.pressureAt, isolatedAt, 1, null, this.flushAt)[0];
     const nextDraw = (nominalNext ? nominalNext.y0 : 0) + unexplained;
-    this.alloc = computeAllocation(obs, nextDraw);
+    this.alloc = useFlows && restrictedNow ? allocateFlows(obs, nextDraw) : computeAllocation(obs, nextDraw);
+    if (this.alloc.stages) this.stageEvents(t, this.alloc);
+    else if (this.stageAlert.hard || this.stageAlert.cooling) this.stageAlert = { hard: false, cooling: false };
 
     this.decisions.push(actions.map(a => JSON.stringify(a)).join('|') + `#${this.mode}`);
     return { actions, alloc: this.alloc };
   }
 
   // ------------------------------------------------------------------ data validation
+  // ------------------------------------------------------------------ V4 allocation
+  /** Lots due now are admitted or held according to the rolling-horizon plan (engine/scheduler.js). */
+  planAdmission(obs, schedule, t, unexplained) {
+    const due = schedule.filter(b => b.status === 'pending' && b.start <= t + 1);
+    if (!due.length) return { admitted: [], held: [] };
+    // UPW production available to the plan: fresh supply left after the scrubber
+    // minimum that reclaim cannot cover (persistence forecast of the current cap).
+    const scrubFresh = Math.max(0, UTILITY.scrubberMin - Math.max(0, obs.reclaimLevel));
+    const prodCap = Math.min(UPW.productCap, Math.max(0, obs.supplyCap - scrubFresh) * UPW.recovery);
+    const t0 = (typeof performance !== 'undefined' ? performance : Date).now();
+    const plan = planStarts({ obs, schedule, t, extraDraw: unexplained, prodCap });
+    const ms = (typeof performance !== 'undefined' ? performance : Date).now() - t0;
+    const st = this.planStats;
+    st.calls++; st.totalMs += ms; st.maxMs = Math.max(st.maxMs, ms);
+    if (plan.optimalWithinModel) st.optimal++;
+    if (plan.decoderSearchExhausted) st.exhausted++;
+    if (plan.gap != null) st.maxGap = Math.max(st.maxGap, plan.gap);
+    this.plan = plan;
+    const byId = new Map(plan.lots.map(l => [l.id, l]));
+    const held = [], admitted = [];
+    for (const b of due) {
+      const l = byId.get(b.id);
+      if (l && !l.deferred && l.plannedStart <= t + 1) { admitted.push(b.id); continue; }
+      const ahead = plan.lots.filter(x => x.id !== b.id && !x.deferred && x.plannedStart <= (l?.plannedStart ?? Infinity) && x.plannedStart >= t + 1).map(x => x.lot);
+      held.push({ id: b.id, lot: b.lot, planned: true, deferred: !l || l.deferred, plannedStart: l?.plannedStart ?? null, scheduledStart: b.start,
+        horizon: plan.horizonMin, prodCap, ahead, projectedMin: null });
+    }
+    if (held.length && t - this.lastPlanEvent >= 15) {
+      this.lastPlanEvent = t;
+      const late = plan.lots.filter(l => !l.deferred && l.tardinessMin > 0).length, deferred = plan.lots.filter(l => l.deferred).length;
+      const cert = !plan.baseFeasible ? 'No feasible plan exists in the planning model: the running work alone already takes the UPW tank below its reserve, so lots wait and no optimality claim is made.'
+        : plan.optimalWithinModel ? 'This plan meets a lower bound that holds for every feasible plan of the planning model, so it is optimal within that model.'
+        : plan.lowerBound <= 1e-9 ? 'Best plan found. With this many lots competing, the lower bound is not informative, so no optimality claim is made.'
+        : `Best plan found; it is at most ${plan.gap.toFixed(1)} weighted minutes worse than the best possible plan of the planning model.`;
+      this.emit(t, 'allocation.plan', 'Shortage plan for lot starts', `UPW production is limited to ${prodCap.toFixed(0)} L/min. Over the next ${plan.horizonMin} min, ${plan.lots.length} lot(s) compete for water: ${late} start late and ${deferred} wait beyond the window. Hot lots count ten times. ${cert} The forecast assumes the current supply cap persists.`,
+        { objective: plan.objective, lowerBound: plan.lowerBound, gap: plan.gap, optimalWithinModel: plan.optimalWithinModel, baseFeasible: plan.baseFeasible, edfObjective: plan.edfObjective, lots: plan.lots });
+    }
+    return { admitted, held };
+  }
+
+  stageEvents(t, a) {
+    const hard = a.stages.find(x => x.hard && !x.met), cool = a.stages.find(x => x.id === 'cooling' && !x.met);
+    if (hard && !this.stageAlert.hard) this.note(t, 'allocation', 'Scrubber minimum cannot be met', `Fresh supply (${(a.utilFromFresh + a.product / UPW.recovery).toFixed(1)} L/min usable) plus reliably available reclaim cannot guarantee the ${UTILITY.scrubberMin} L/min scrubber minimum (guaranteed ${(hard.guaranteedLpm ?? hard.allocatedLpm).toFixed(1)} L/min). All of it goes to the scrubbers first. This is a supply shortfall that no allocation can remove; it is reported, not hidden.`, { stage: hard.id, allocatedLpm: hard.allocatedLpm, guaranteedLpm: hard.guaranteedLpm, minLpm: hard.minLpm, unavoidable: true }, 'allocation.stage-infeasible');
+    if (cool && !this.stageAlert.cooling) this.emit(t, 'allocation.stage-short', 'Cooling make-up reduced', `Cooling-tower make-up gets ${cool.allocatedLpm.toFixed(1)} of ${cool.minLpm} L/min: scrubbers and UPW for production come first while supply is restricted.`, { stage: 'cooling', allocatedLpm: cool.allocatedLpm, minLpm: cool.minLpm, unavoidable: false });
+    this.stageAlert = { hard: !!hard, cooling: !!cool };
+  }
+
   /** Hampel-style check of the previous minute: an isolated spike is excluded from evidence. */
   checkOutlier(t) {
     const r2 = this.minuteRows.get(t - 2), r1 = this.minuteRows.get(t - 1), r0 = this.minuteRows.get(t);
@@ -661,16 +739,17 @@ export class Controller {
     // ---- active experimentation ----
     if (switching) post = switching.post;
     if (this.P.experiments === 'none' || this.activeExp || this.pending) return;
-    if (this.experiments.filter(e => e.incident === this.incident).length >= CTRL.maxExperiments) return;
+    if (this.experiments.filter(e => e.incident === this.incident).length >= this.maxExp) return;
     if (t - this.lastDesignT < CTRL.designEvery) return;
     this.lastDesignT = t;
     const design = designExperiments({
       t, schedule: this.schedule, outages: this.outages, post, pressureAt: this.pressureAt, isolatedAt: this.isolatedAt, flushAt: this.flushAt,
-      sigmaMeter: this.sigmaMeter(), horizon: this.horizon, allowPressure: this.P.pressure, flush: this.flush, horizons: this.opt.horizons, exclude: this.declined,
+      sigmaMeter: this.sigmaMeter(), horizon: this.horizon, allowPressure: this.P.pressure, allowShift: this.P.shifts !== false, flush: this.flush, horizons: this.opt.horizons, exclude: this.declined,
       tank: { nextStart: this.tankNext, W: CTRL.tankWindow, sigma: Math.sqrt(2 * this.sensors.level ** 2 + CTRL.tankWindow * this.sensors.makeup ** 2) },
     });
     design.candidates = design.candidates.filter(c => c.kind !== 'shift' || this.delayUsed + Math.max(0, c.delta) <= CTRL.maxDelay);
-    const pick = chooseExperiment(design, this.P.experiments === 'random' ? 'random' : 'eig', this.policySeed, t);
+    const pick = chooseExperiment(design, ['random', 'rule'].includes(this.P.experiments) ? this.P.experiments : 'eig', this.policySeed, t, this.stepIdx);
+    if (pick.chosen && pick.rotIdx != null) this.stepIdx = pick.rotIdx + 1;
     this.lastDesign = { t, ...design, pick };
     if (!pick.chosen) {
       if (!this.lastNoExp || t - this.lastNoExp.t >= 30) {

@@ -37,6 +37,8 @@ export class Plant {
       toolNominal: 0, toolExcess: 0, leak: 0, reclaimIn: 0, reclaimUsed: 0,
       reclaimOverflow: 0, discharge: 0, utilityUse: 0, utilityShort: 0, starved: 0,
       flushDiagnostic: 0, flushMaintenance: 0,
+      // V4 (additive): utility stage shortfalls, scrubbers served first from delivered utility water.
+      scrubberShort: 0, scrubberShortUnavoidable: 0, coolingShort: 0, scrubberShortMinutes: 0, minUPW: scn.upwInitial, belowReserveMinutes: 0,
     };
     this.balanceErrors = [];
     this.trace = [];                  // per-minute truth (for evaluation & judge view)
@@ -254,6 +256,19 @@ export class Plant {
     L.toolNominal += toolNom; L.toolExcess += toolEx; L.leak += leakTot; L.reclaimIn += recIn;
     L.reclaimUsed += utilRec; L.reclaimOverflow += overflow; L.discharge += discharge;
     L.utilityUse += utilRec + utilFresh; L.utilityShort += Math.max(0, utilShort);
+    const scrubShort = Math.max(0, UTILITY.scrubberMin - utilRec - utilFresh);
+    // Unavoidable at this minute: even all reclaim in the tank plus the whole fresh
+    // allowance could not have covered the scrubber minimum. The rest of any
+    // shortfall was an allocation choice (preventable).
+    // The controller acts on last minute's reading, so supply that appeared only this
+    // minute (a restriction lifting) could not have been used: min of both minutes.
+    const capSeen = Math.min(cap, t > 0 ? this.supplyCap(t - 1) : cap);
+    const scrubUnavoid = Math.min(scrubShort, Math.max(0, UTILITY.scrubberMin - capSeen - (R + utilRec)));
+    L.scrubberShortUnavoidable += scrubUnavoid;
+    L.scrubberShort += scrubShort; L.coolingShort += Math.max(0, utilShort - scrubShort);
+    if (scrubShort > 1e-9) L.scrubberShortMinutes++;
+    L.minUPW = Math.min(L.minUPW, this.V);
+    if (this.V < UPW.reserve - 1e-9) L.belowReserveMinutes++;
     L.flushDiagnostic += flushDiag * scale; L.flushMaintenance += flushMaint * scale;
 
     // Advance batches.

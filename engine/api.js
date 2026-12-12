@@ -22,14 +22,14 @@ import {
   recipeProfile, truthHypothesis, faultComponents, validateScenario as validateScn, DEFAULTS, FLUSH,
 } from './plant.js';
 import { Episode } from './episode.js';
-import { POLICIES, CTRL } from './controller.js';
+import { POLICIES, CTRL, BASELINE_POLICIES, ALLOCATION_MODES } from './controller.js';
 import { PRESETS, presetById, stressScenario } from './scenarios.js';
 import { narrative, phaseOf, confidenceLabel } from './explain.js';
 import { describe } from './design.js';
 import { COST_ASSUMPTIONS, runImpact, compareImpact, waterLossCost } from './impact.js';
 import { dot } from './linalg.js';
 
-export const CONTRACT_VERSION = '2.1.0'; // 2.1.0 (V3): additive fields only, see ENGINE_CONTRACT.md §V3
+export const CONTRACT_VERSION = '2.2.0'; // 2.1.0 (V3), 2.2.0 (V4): additive fields only, see ENGINE_CONTRACT.md §V3 and docs/v4/API_CONTRACT_2.2.0.md
 
 const r2 = v => (v == null || !Number.isFinite(v) ? null : Math.round(v * 100) / 100);
 const r4 = v => (v == null || !Number.isFinite(v) ? null : Math.round(v * 10000) / 10000);
@@ -44,10 +44,11 @@ const DECISION_EVENTS = new Set([
   'recovery.verifying', 'recovery.verified', 'recovery.partial', 'recovery.failed', 'recovery.unverified',
   'approval.requested', 'approval.expired', 'approval.invalidated', 'approval.withdrawn',
   'supply.restricted', 'supply.restored', 'allocation.infeasible',
+  'allocation.plan', 'allocation.stage-infeasible', // V4
 ]);
 const SEVERITY = {
   'anomaly.detected': 'warning', 'diagnosis.identified': 'warning', 'diagnosis.abstained': 'warning', 'recovery.failed': 'critical',
-  'recovery.partial': 'warning', 'allocation.infeasible': 'critical', 'approval.requested': 'action', 'supply.restricted': 'warning',
+  'recovery.partial': 'warning', 'allocation.infeasible': 'critical', 'allocation.stage-infeasible': 'critical', 'allocation.stage-short': 'warning', 'approval.requested': 'action', 'supply.restricted': 'warning',
   'recovery.verified': 'success', 'anomaly.dismissed': 'success', 'sensor.dropout': 'info', 'sensor.outlier': 'info',
 };
 
@@ -103,6 +104,7 @@ export function getTopology() {
     upwPlant: { productCapLpm: UPW.productCap, recovery: UPW.recovery },
     reclaim: { rinseFraction: RECLAIM.fraction, servesOnly: 'UTILITY' },
     utilityDemandLpm: UTILITY.demand,
+    utilityStages: [{ id: 'scrubber', label: 'Exhaust scrubbers', minLpm: UTILITY.scrubberMin, hard: true }, { id: 'cooling', label: 'Cooling-tower make-up', minLpm: UTILITY.demand - UTILITY.scrubberMin, hard: false }], // V4 (synthetic split)
     freshAllowanceLpm: FRESH.nominalCap,
     pressure: { nominalBar: P0_BAR, minFraction: P_MIN_FRAC },
     flushProcedure: { ...FLUSH },
@@ -130,7 +132,17 @@ export function listScenarios({ judge = false } = {}) {
 }
 
 export function listPolicies() {
-  return Object.entries(POLICIES).map(([id, p]) => ({ id, label: p.label, experiments: p.experiments !== 'none', localizes: p.localize }));
+  return Object.entries(POLICIES).map(([id, p]) => ({ id, label: p.label, experiments: p.experiments !== 'none', localizes: p.localize, baseline: BASELINE_POLICIES.includes(id) }));
+}
+
+/** V4: water-allocation modes a session can run with. 'v3-rule' is the default. */
+export function listAllocationModes() {
+  return [
+    { id: 'v3-rule', label: 'Priority rule with admission control (V3)', default: true,
+      description: 'UPW make-up first, utility from reclaim then fresh; a due lot is held if starting it would take the UPW tank below its reserve.' },
+    { id: 'optimized', label: 'Constrained allocation (V4)', default: false,
+      description: 'Only while supply is restricted: a stage-priority split that protects the scrubber minimum, and a 90-minute lot-start plan that minimises weighted lateness (hot lots x10) under the reserve, with a lower-bound certificate.' },
+  ];
 }
 
 /** Validate a custom scenario specification without starting it. */
@@ -160,18 +172,20 @@ export class FabtraceSession {
    *   scenario: { preset: id } | { random: seed } | { stress: seed } | { spec: scenarioSpec, name? },
    *   policy: 'active' (default) | other key of listPolicies(),
    *   approval: 'interactive' (default) | 'auto',
+   *   allocation: 'v3-rule' (default) | 'optimized'   (V4, see listAllocationModes())
    * }
    */
   constructor(config = {}) {
-    this.config = JSON.parse(JSON.stringify({ scenario: config.scenario || { preset: 'twins' }, policy: config.policy || 'active', approval: config.approval || 'interactive' }));
+    this.config = JSON.parse(JSON.stringify({ scenario: config.scenario || { preset: 'twins' }, policy: config.policy || 'active', approval: config.approval || 'interactive', allocation: config.allocation || 'v3-rule' }));
     if (!POLICIES[this.config.policy]) throw new Error(`unknown policy ${this.config.policy}`);
+    if (!ALLOCATION_MODES.includes(this.config.allocation)) throw new Error(`unknown allocation mode ${this.config.allocation}`);
     this.reset();
   }
 
   reset() {
     const { scn, meta } = buildScenario(this.config.scenario);
     this.scn = scn; this.meta = meta;
-    this.ep = new Episode(scn, this.config.policy, { approval: this.config.approval });
+    this.ep = new Episode(scn, this.config.policy, { approval: this.config.approval, allocation: this.config.allocation });
     this.history = [];
     this.commands = [];
     this.truthRevealed = false;
@@ -263,7 +277,7 @@ export class FabtraceSession {
     const nar = narrative(c, t);
     const snap = {
       contractVersion: CONTRACT_VERSION,
-      session: { scenario: this.meta, seed: this.scn.seed, policy: this.config.policy, policyLabel: POLICIES[this.config.policy].label, approval: this.config.approval, truthRevealed: this.truthRevealed },
+      session: { scenario: this.meta, seed: this.scn.seed, policy: this.config.policy, policyLabel: POLICIES[this.config.policy].label, approval: this.config.approval, allocation: this.config.allocation, truthRevealed: this.truthRevealed },
       clock: { t, horizon: this.scn.horizon, done: this.done, lastObservedMinute: o ? o.t : null },
       status: {
         mode: c.mode, phase: phaseOf(c), headline: nar.headline, detail: nar.detail, confidence: confidenceLabel(c),
@@ -281,6 +295,7 @@ export class FabtraceSession {
       pendingApproval: this.pendingApproval(),
       corrections: c.recoveries.map(recoveryView),
       production: this.productionView(sched),
+      kpis: kpiView(this.ep), // V4
       water: this.waterView(),
       lastEventSeq: c.seq,
     };
@@ -319,7 +334,7 @@ export class FabtraceSession {
       ],
       sensors: { M1: r2(typeof o.meter === 'number' ? o.meter : null), FT_MAKEUP: r2(o.makeup), LT_UPW: r2(o.level), LT_RECLAIM: r2(o.reclaimLevel), ...Object.fromEntries(ZONES.map((z, k) => [`PT_${z.name}`, r4(o.pressure[k])])) },
       supply: { freshAllowanceLpm: r2(o.supplyCap), nominalLpm: FRESH.nominalCap, restricted: o.supplyCap < FRESH.nominalCap - 1e-9 },
-      allocation: c.alloc ? { upwProductionLpm: r2(c.alloc.product), utilityFromReclaimLpm: r2(c.alloc.utilFromReclaim), utilityFromFreshLpm: r2(c.alloc.utilFromFresh), utilityShortLpm: r2(c.alloc.short), productionCapLpm: r2(c.alloc.prodCap), upwLimited: !!c.alloc.upwLimited } : null,
+      allocation: c.alloc ? { upwProductionLpm: r2(c.alloc.product), utilityFromReclaimLpm: r2(c.alloc.stages ? Math.min(c.alloc.utilFromReclaim, Math.max(0, o.reclaimLevel)) : c.alloc.utilFromReclaim), utilityFromFreshLpm: r2(c.alloc.utilFromFresh), utilityShortLpm: r2(c.alloc.short), productionCapLpm: r2(c.alloc.prodCap), upwLimited: !!c.alloc.upwLimited, ...allocationV4(c, o) } : null,
     };
   }
 
@@ -461,14 +476,30 @@ export class FabtraceSession {
    */
   compare(policies = ['unmonitored', 'passive'], { assumptions } = {}) {
     const a = { ...COST_ASSUMPTIONS, ...(assumptions || {}) };
-    const own = new Episode(this.scn, this.config.policy, { approval: 'auto' }); const mine = own.run(); delete mine.runtimeMs;
+    const own = new Episode(this.scn, this.config.policy, { approval: 'auto', allocation: this.config.allocation }); const mine = own.run(); delete mine.runtimeMs;
     const out = { simulationOnly: true, scenario: this.meta, reference: { policy: this.config.policy, metrics: mine, impact: runImpact(mine, a), lossSeries: cumulativeLoss(own) }, others: [] };
     for (const pol of policies) {
-      const ep = new Episode(this.scn, pol, { approval: 'auto' }); const m = ep.run(); delete m.runtimeMs;
+      const ep = new Episode(this.scn, pol, { approval: 'auto', allocation: this.config.allocation }); const m = ep.run(); delete m.runtimeMs;
       out.others.push({ policy: pol, label: POLICIES[pol].label, metrics: m, impact: runImpact(m, a), lossSeries: cumulativeLoss(ep), versusReference: compareImpact(mine, m, a) });
     }
     out.note = 'The reference run is auto-approved so the comparison is like-for-like; interactive approvals in this session are not replayed.';
     return out;
+  }
+
+  /**
+   * V4: run this scenario and policy to the end under both allocation modes,
+   * auto-approved, and compare production, safety minimums and water. Truth-based
+   * (judge view). Fault diagnosis is unaffected by the mode unless a shortage occurs.
+   */
+  compareAllocation() {
+    const run = mode => { const ep = new Episode(this.scn, this.config.policy, { approval: 'auto', allocation: mode }); const m = ep.run(); delete m.runtimeMs; return m; };
+    const keys = ['lotsCompleted', 'lateStarts', 'hotLateStarts', 'unstartedLots', 'weightedTardiness', 'starvedLots', 'starvedPreventable',
+      'scrubberShortL', 'scrubberShortUnavoidableL', 'scrubberShortPreventableL', 'coolingShortL', 'minUPW', 'freshIn', 'netFresh', 'netFreshPerCompletedLot',
+      'recyclingRate', 'reclaimOverflow', 'plans', 'plansOptimalWithinModel', 'maxPlanGap', 'outcome', 'identified', 'avoidableLoss'];
+    const pick = m => Object.fromEntries(keys.map(k => [k, typeof m[k] === 'number' ? r2(m[k]) : m[k]]));
+    const v3 = run('v3-rule'), opt = run('optimized');
+    return { simulationOnly: true, scenario: this.meta, policy: this.config.policy, modes: { 'v3-rule': pick(v3), optimized: pick(opt) },
+      note: 'Same scenario, workload, fault and noise. Optimized allocation acts only while supply is restricted; without a shortage both columns are identical. Tardiness counts lots never started (charged to shift end plus a deferral penalty); water is net of tank inventory change.' };
   }
 
   /** Commands issued in this session (approvals/rejections), enough to replay it exactly. */
@@ -590,3 +621,41 @@ function lotView(b) {
 }
 
 export { PRESETS, COST_ASSUMPTIONS, DEFAULTS };
+
+// ------------------------------------------------------------------ V4 helpers
+function allocationV4(c, o) {
+  const a = c.alloc;
+  const util = a.utilFromReclaim + a.utilFromFresh;
+  const scrub = Math.min(UTILITY.scrubberMin, util);
+  const stages = a.stages ? a.stages.map(x => ({ id: x.id, minLpm: x.minLpm, allocatedLpm: r2(x.allocatedLpm), ...(x.guaranteedLpm != null ? { guaranteedLpm: r2(x.guaranteedLpm) } : {}), hard: x.hard, met: x.met }))
+    : [{ id: 'scrubber', minLpm: UTILITY.scrubberMin, allocatedLpm: r2(scrub), hard: true, met: scrub >= UTILITY.scrubberMin - 1e-9 },
+       { id: 'upw', minLpm: null, allocatedLpm: r2(a.product), hard: false, met: !a.upwLimited },
+       { id: 'cooling', minLpm: UTILITY.demand - UTILITY.scrubberMin, allocatedLpm: r2(util - scrub), hard: false, met: util - scrub >= UTILITY.demand - UTILITY.scrubberMin - 1e-9 }];
+  const p = c.plan;
+  return {
+    mode: c.allocMode,
+    active: !!a.stages || (!!p && p.t >= (o.t ?? 0) - 1),
+    stages,
+    hardInfeasible: !!a.hardInfeasible,
+    plan: p ? {
+      madeAt: p.t, horizonMin: p.horizonMin, productionForecastLpm: r2(p.prodCapLpm),
+      lots: p.lots.map(l => ({ lot: l.lot, tool: TOOLS[l.tool].name, hot: l.hot, scheduledStart: l.scheduledStart, latestStart: l.latest, plannedStart: l.plannedStart, deferred: l.deferred, tardinessMin: l.tardinessMin })),
+      objective: r2(p.objective), ruleObjective: r2(p.edfObjective), lowerBound: r2(p.lowerBound), gap: r2(p.gap),
+      optimalWithinModel: p.optimalWithinModel, searchExhausted: p.decoderSearchExhausted, baseFeasible: p.baseFeasible !== false, status: p.status,
+      claim: p.baseFeasible === false ? 'no feasible plan: running work alone already falls below the UPW reserve in the planning model; lots are deferred and no optimality claim is made' : p.optimalWithinModel ? 'optimal within the planning model (meets a lower bound valid for every feasible plan)' : p.lowerBound <= 1e-9 ? 'best plan found; lower bound not informative, no optimality claim' : `best plan found; at most ${r2(p.gap)} weighted minutes above the lower bound`,
+    } : null,
+  };
+}
+
+function kpiView(ep) {
+  const L = ep.plant.ledger, b = ep.plant.batches;
+  const done = b.filter(x => x.status === 'done').length;
+  return {
+    basis: 'simulated plant totals since the start of the shift (no fault information)',
+    freshIntakeL: r2(L.freshIn), reclaimUsedL: r2(L.reclaimUsed), reclaimOverflowL: r2(L.reclaimOverflow),
+    recyclingRate: L.reclaimUsed + L.freshIn > 0 ? r4(L.reclaimUsed / (L.reclaimUsed + L.freshIn)) : null,
+    recyclingRateDefinition: 'recycled water used / (recycled water used + fresh water drawn), as in the PUB recycling requirement',
+    lotsCompleted: done, freshPerCompletedLotL: done ? r2(L.freshIn / done) : null,
+    diagnosticWaterL: r2(L.flushDiagnostic), scrubberShortL: r2(L.scrubberShort), coolingShortL: r2(L.coolingShort),
+  };
+}

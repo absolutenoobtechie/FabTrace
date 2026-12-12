@@ -46,7 +46,7 @@ test('V3 benchmark view maps fresh V3 stress results and paired savings without 
 
 test('V3 optional assessments, lot variability and verification quality reach the frontend contract', () => {
   const session = createSession({ scenario: { preset: 'twins' }, policy: 'active', approval: 'interactive' });
-  assert.equal(session.snapshot().contractVersion, '2.1.0');
+  assert.match(session.snapshot().contractVersion, /^2\.([1-9]|\d{2,})\.\d+$/); // V4: 2.2.0 is additive over 2.1.0
   assert.equal(session.snapshot().sensorHealth.lotVariability.lotsMeasured, 0);
   let correctionProposal = null;
   for (let i = 0; i < 12 && !session.done; i += 1) {
