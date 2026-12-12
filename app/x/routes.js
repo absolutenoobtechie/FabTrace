@@ -1,12 +1,7 @@
 // Discover, Challenge and Validate routes.
 import { esc, finite, num, whole } from './plain.js';
-<<<<<<< HEAD
-import { modeSwitch, v4EvidenceSection } from './v4.js';
-import { benchmarkTable, keyNumbers, simpleMethodBody } from './validate-simple.js';
-=======
 import { modeSwitch } from './v4.js';
-import { keyNumbers } from './validate-simple.js';
->>>>>>> ed39313 (Simplify FABTRACE validation and investigation results)
+import { benchmarkTable, keyNumbers } from './validate-simple.js';
 
 const ICON = {
   wafer: '<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="44" class="i-fill"/><path d="M60 16 V104 M16 60 H104 M29 29 L91 91 M91 29 L29 91" class="i-grid"/><path d="M34 88 h52" class="i-ink"/><g class="i-drops"><path d="M40 8 q4 7 0 10 q-4 -3 0 -10Z"/><path d="M60 2 q4 7 0 10 q-4 -3 0 -10Z"/><path d="M80 8 q4 7 0 10 q-4 -3 0 -10Z"/></g></svg>',
@@ -225,22 +220,11 @@ export function renderValidate(root, api) {
       </article>
     </div>` : `<p class="vr-loading">${s.evidenceV4Error ? `Stored evidence could not be loaded: ${esc(s.evidenceV4Error)}` : 'Loading stored results…'}</p>`;
   root.innerHTML = `
-<<<<<<< HEAD
-  <header class="vr-hero"><p class="kicker">Validate · simulated results</p><h1>Does it work?</h1></header>
-  ${numbers}
-  ${benchmarkTable(s.evidenceV4)}
-  <div class="vr-foot">
-    <p class="vr-how"><b>How we tested.</b> ${st ? `${whole(st.fab.faulty)} hard simulated faults (noisy meter, on-and-off and double faults)` : 'Hard simulated faults'}${sh ? ` and ${whole(sh.runs)} water-shortage shifts` : ''}, each run with and without FABTRACE on the same plant, fault and noise. Simulated plant, not a real factory.</p>
-    ${st ? `<p class="vr-how"><b>Limits.</b> ${whole(st.fab.unresolved)} of ${whole(st.fab.faulty)} hard faults stay unresolved (FABTRACE says “not sure”), ${whole(st.fab.wrongFirst)} were first blamed on the wrong cause, and prices are placeholders.</p>` : ''}
-    <div class="vr-actions"><button type="button" class="btn-primary" data-intent="judge">${s.truth ? 'See the revealed truth' : 'Reveal the hidden fault'}</button><button type="button" class="btn-ghost" data-intent="operate">Watch it live</button></div>
-  </div>
-  <details class="technical-details vr-more"><summary>How it works and full technical evidence</summary>${simpleMethodBody()}${s.evidenceV4 ? `<div class="secondary-grid">${v4EvidenceSection(s.evidenceV4.shortage, s.evidenceV4.steptest)}</div>` : ''}</details>`;
-=======
-  <header class="vr-hero"><p class="kicker">Validate · current engine results</p><h1>Does FABTRACE actually work?</h1><p class="vr-lede">Three plain answers from stored factory simulations: can it find a hidden problem, how much water does testing use, and what happens when supply runs short?</p></header>
+  <header class="vr-hero"><p class="kicker">Validate · simulated results</p><h1>Does FABTRACE actually work?</h1><p class="vr-lede">Three plain answers from stored factory simulations: can it find a hidden problem, how much water does testing use, and what happens when supply runs short?</p></header>
   ${outcomes}
+  ${benchmarkTable(s.evidenceV4)}
   <p class="vr-note">These results come from simulated factory scenarios, not an industrial deployment. <a class="vr-doc-link" href="https://github.com/absolutenoobtechie/FabTrace/blob/main/docs/v4/VALIDATION_REPORT_V4.md" target="_blank" rel="noreferrer">Read the technical evidence</a>.</p>
   <div class="vr-actions"><button type="button" class="btn-primary" data-intent="operate">Watch it live</button></div>`;
->>>>>>> ed39313 (Simplify FABTRACE validation and investigation results)
   bindIntents(root, api);
 }
 

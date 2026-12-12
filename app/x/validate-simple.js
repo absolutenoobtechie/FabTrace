@@ -6,6 +6,7 @@
 import { esc, finite, num, whole } from './plain.js';
 
 const signed = (v, d = 0, unit = '') => finite(v) ? `${v > 0 ? '+' : v < 0 ? '−' : '±'}${num(Math.abs(v), d)}${unit}` : '—';
+const ciText = (c, d = 0, unit = '') => Array.isArray(c) && finite(c[0]) && finite(c[1]) ? `95% CI ${signed(c[0], d)} to ${signed(c[1], d)}${unit}` : '';
 const share = (a, b) => finite(a) && finite(b) && b > 0 ? `${Math.round(a / b * 100)}%` : '—';
 
 /** Key current-engine numbers, or null when the stored files are missing. */
@@ -62,7 +63,6 @@ export function simpleEvidence(v4) {
   const diag = s ? `<section class="vs-card"><div class="eyebrow">01 / FINDING THE PROBLEM</div><h2>Hidden problems found</h2>
     <p class="vs-lede">FABTRACE named the cause in ${whole(s.fab.correct)} of ${whole(s.fab.faulty)} hard cases.</p>
     ${bars([{ label: 'Only watching the meter', value: s.meter.correct, total: s.meter.faulty }, { label: 'Conventional step test', value: s.step.correct, total: s.step.faulty }, { label: 'FABTRACE', value: s.fab.correct, total: s.fab.faulty, key: true }])}
-<<<<<<< HEAD
     <div class="vs-facts"><div><b>${num(s.fab.meanDiagnosticWater, 0)} L</b><span>test water per run with FABTRACE</span></div><div><b>${num(s.step.meanDiagnosticWater, 0)} L</b><span>test water per run with a step test (same 4-test budget)</span></div>${c ? `<div><b>${whole(c.fab.correct)} / ${whole(c.fab.faulty)}</b><span>easier clean cases solved (step test ${whole(c.step.correct)}, meter only ${whole(c.meter.correct)})</span></div>` : ''}</div></section>` : '';
   const alloc = sh ? `<section class="vs-card"><div class="eyebrow">WHEN WATER RUNS SHORT</div><h2>Safety stage protected, at an honest cost.</h2>
     <p class="vs-lede">${whole(sh.runs)} simulated water-shortage shifts. The exhaust scrubbers have a hard safety minimum. Default priority rule versus the optional constrained allocation:</p>
@@ -74,15 +74,6 @@ export function simpleEvidence(v4) {
     <li>${whole(s.fab.wrongFirst)} hard cases were first blamed on the wrong cause; ${whole(s.fab.falseIdentification)} of ${whole(s.fab.normal)} healthy runs raised a false identification.</li>
     <li>Synthetic six-tool plant, placeholder prices, no real-factory validation yet.</li></ul></section>` : '';
   return `${intro}${benchmarkTable(v4)}<div class="vs-grid">${diag}${alloc}</div>${limits}`;
-=======
-    <div class="vs-facts"><div><b>${num(s.fab.meanDiagnosticWater, 0)} L</b><span>test water per run with FABTRACE</span></div><div><b>${num(s.step.meanDiagnosticWater, 0)} L</b><span>test water per run with a step test</span></div></div></section>` : '';
-  const alloc = sh ? `<section class="vs-card"><div class="eyebrow">03 / WHEN WATER RUNS SHORT</div><h2>Protect the safety stage</h2>
-    <p class="vs-lede">The constrained allocation reduced preventable safety violations from ${whole(sh.rule.preventableHardViolations)} to ${whole(sh.opt.preventableHardViolations)}.</p>
-    <div class="vs-big"><b>${whole(sh.rule.preventableHardViolations)} → ${whole(sh.opt.preventableHardViolations)}</b><span>default priority rule → constrained allocation</span></div>
-    <div class="vs-facts is-cost"><div><b>${signed(sh.lateness.meanDiff, 0, ' min')}</b><span>more weighted lateness per shift</span></div><div><b>${whole(sh.rule.lotsCompleted - sh.opt.lotsCompleted)} fewer lots</b><span>completed in the stored comparison</span></div></div></section>` : '';
-  const limits = s ? `<section class="vs-card vs-limits"><div class="eyebrow">THE HONEST LIMIT</div><p class="vs-lede">${whole(s.fab.unresolved)} of ${whole(s.fab.faulty)} hard cases stayed unresolved. FABTRACE says “not sure” instead of guessing.</p></section>` : '';
-  return `${intro}<div class="vs-grid">${diag}${alloc}</div>${limits}<p class="simulation-note">Simulation only — no real-factory deployment is claimed.</p>`;
->>>>>>> ed39313 (Simplify FABTRACE validation and investigation results)
 }
 
 /** Simplified Method page body (the heading is set by the caller). */

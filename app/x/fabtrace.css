@@ -742,7 +742,6 @@ body:not([data-view='investigate']) .mode-switch { display: none; }
 .vj-details { margin-top: 22px; }
 @media (max-width: 900px) { .vr-nums { grid-template-columns: 1fr; } }
 
-<<<<<<< HEAD
 /* Benchmark at a glance (Results page and Benchmark tab) */
 .bt { margin-top: 30px; border-top: 2px solid var(--ink); padding-top: 14px; }
 .bt-head h2 { font: 900 clamp(22px, 2.4vw, 30px)/1.05 var(--display); letter-spacing: -.04em; margin: 6px 0 6px; }
@@ -762,7 +761,6 @@ body:not([data-view='investigate']) .mode-switch { display: none; }
 td.is-key .bt-track i { background: var(--orange); }
 .bt-note { font: 13px/1.4 var(--sans); color: var(--muted); margin: 8px 0 0; }
 @media (max-width: 700px) { .bt-table td b { font-size: 17px; min-width: 0; } .bt-track { display: none; } .bt-table th, .bt-table td { padding: 7px 6px; } }
-=======
 /* ---- Compact Judge results and Validate evidence ---- */
 .ir-results { width: 100%; max-width: 1200px; min-width: 0; margin: 0 auto; padding-bottom: 42px; }
 .ir-results * { box-sizing: border-box; min-width: 0; overflow-wrap: anywhere; }
@@ -836,4 +834,3 @@ td.is-key .bt-track i { background: var(--orange); }
 #guidedLens .ir-sequence b { font-size: 13px; }
 #guidedLens .ir-sequence small { font-size: 12px; }
 #guidedLens .ir-metrics b { font-size: 24px; }
->>>>>>> ed39313 (Simplify FABTRACE validation and investigation results)
