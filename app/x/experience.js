@@ -6,6 +6,7 @@ import { createPlantArt } from './plant-art.js';
 import { instrumentData, renderInstrument } from './instrument.js';
 import { experienceStage, ambiguousPair, proposalSeparation, STAGES } from './stages.js';
 import { causeName, causeShort, equipmentName, esc, finite, num, plainText, toolName, whole } from './plain.js';
+import { experienceAllocationNote } from './v4.js';
 
 const AREA_NOTES = {
   fresh: ['Fresh water', 'Water arrives from the municipal supply. In the Dry Spell scenario the allowance is cut, so every litre has to be allocated carefully.'],
@@ -18,11 +19,11 @@ const AREA_NOTES = {
 export function createExperience(root, api) {
   root.innerHTML = `
   <div class="xp-bar">
-    <button class="xp-case" type="button" data-xp="case"><span>Scenario</span><strong data-xp-text="scenario">—</strong><em>change</em></button>
-    <div class="xp-clock" aria-live="off"><span>Shift minute</span><strong data-xp-text="clock">—</strong><small data-xp-text="horizon"></small></div>
+    <button class="xp-case" type="button" data-xp="case"><span>Scenario</span><strong data-xp-text="scenario">Connecting…</strong><em>change</em></button>
+    <div class="xp-clock" aria-live="off"><span>Shift minute</span><strong data-xp-text="clock">…</strong><small data-xp-text="horizon"></small></div>
     <div class="xp-transport">
       <button type="button" data-xp="play" class="xp-play"><span class="xp-play-icon" aria-hidden="true"></span><span data-xp-text="play">Play</span></button>
-      <label class="xp-speed"><span class="sr-only">Speed</span><select data-xp="speed" title="Simulated minutes per second"><option value="1">1 min/s</option><option value="3">3 min/s</option><option value="8">8 min/s</option><option value="20">20 min/s</option></select></label>
+      <label class="xp-speed"><span class="sr-only">Speed</span><select data-xp="speed" title="Simulated minutes per second"><option value="1">1 min/s</option><option value="3" selected>3 min/s</option><option value="8">8 min/s</option><option value="20">20 min/s</option></select></label>
       <button type="button" data-xp="restart" class="xp-quiet">Restart</button>
     </div>
   </div>
@@ -36,7 +37,7 @@ export function createExperience(root, api) {
       <div class="xp-panel" data-xp-panel="instrument" hidden><div class="xp-instrument"></div></div>
     </section>
     <aside class="xp-story" aria-live="polite" aria-atomic="false">
-      <div class="xp-story-inner"></div>
+      <div class="xp-story-inner"><div class="xp-connecting" role="status"><p class="xp-step-kicker">CONNECTING</p><h2>Connecting to the simulation…</h2><p>The engine runs in your browser. If you refreshed, your case is being restored to the same minute, with the hidden fault sealed. This takes a second or two.</p></div></div>
     </aside>
   </div>
   <ol class="xp-rail" aria-label="Investigation progress">${STAGES.map(stage => `<li data-stage="${stage.n}"><span>${stage.n}</span>${esc(stage.label)}</li>`).join('')}</ol>`;
@@ -152,12 +153,13 @@ function opsNotes(snap, s) {
   const all = s.events.filter(event => /^(allocation|supply)\./.test(event.type));
   const ops = all.slice(-3).reverse();
   const supply = snap.plant?.supply;
-  if (!ops.length && !supply?.restricted) return '';
+  const v4 = experienceAllocationNote(snap, { modes: s.allocationModes, current: snap.session?.allocation || s.allocMode });
+  if (!ops.length && !supply?.restricted) return v4;
   const held = new Set(all.filter(event => event.type === 'allocation.hold').map(event => event.refs?.lot)).size;
   const late = new Set(all.filter(event => event.type === 'allocation.infeasible').map(event => event.refs?.lot)).size;
   const prod = snap.production || {};
   const tally = held ? `<p class="xp-ops-tally"><span><b>${held}</b> batches held to protect the reserve</span><span><b>${late}</b> past their latest start (reported)</span><span><b>${whole(prod.missedDeadlines)}</b> missed deadlines</span></p>` : '';
-  return `<div class="xp-ops"><b>${supply?.restricted ? `Water is rationed: fresh supply limited to ${num(supply.freshAllowanceLpm, 0)} L/min.` : 'Water allocation'}</b>${tally}<ul>${ops.map(event => `<li><span>min ${event.t}</span>${esc(plainText(event.text))}</li>`).join('')}</ul><small>Ultrapure water stays reserved for the chip process. Batches wait rather than run short.</small></div>`;
+  return `<div class="xp-ops"><b>${supply?.restricted ? `Water is rationed: fresh supply limited to ${num(supply.freshAllowanceLpm, 0)} L/min.` : 'Water allocation'}</b>${tally}<ul>${ops.map(event => `<li><span>min ${event.t}</span>${esc(plainText(event.text))}</li>`).join('')}</ul><small>Ultrapure water stays reserved for the chip process. Batches wait rather than run short.</small></div>${v4}`;
 }
 
 function priorIncident(snap) {

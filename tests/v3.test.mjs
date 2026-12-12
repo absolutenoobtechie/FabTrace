@@ -16,7 +16,8 @@ import { assessIntervention } from '../engine/decision.js';
 const stress = (seed, policy = 'active', options) => { const ep = new Episode(stressScenario(seed), policy, options ? { options } : {}); const m = ep.run(); return { ep, m }; };
 
 test('V3-1: contract is a minor (additive) version bump and the V2 policy stays available', () => {
-  assert.equal(CONTRACT_VERSION, '2.1.0');
+  // V4: contract 2.2.0 is a further additive bump; major version 2 and the V3 fields are unchanged.
+  assert.match(CONTRACT_VERSION, /^2\.([1-9]|\d{2,})\.\d+$/);
   const ids = listPolicies().map(p => p.id);
   for (const k of ['active', 'passive', 'scheduleOnly', 'v2']) assert.ok(ids.includes(k), `policy ${k} listed`);
   assert.equal(POLICIES.v2.options, 'v2');

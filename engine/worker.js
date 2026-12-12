@@ -6,7 +6,7 @@
 //   const w = new Worker(new URL('./engine/worker.js', import.meta.url), { type: 'module' });
 //   // or use engine/client.js, which wraps this protocol in promises.
 
-import { createSession, getTopology, listScenarios, listPolicies, validateScenario, CONTRACT_VERSION } from './api.js';
+import { createSession, getTopology, listScenarios, listPolicies, listAllocationModes, validateScenario, CONTRACT_VERSION } from './api.js';
 import { runBenchmark } from './bench.js';
 
 const sessions = new Map();
@@ -17,6 +17,7 @@ const handlers = {
   getTopology: () => getTopology(),
   listScenarios: opts => listScenarios(opts),
   listPolicies: () => listPolicies(),
+  listAllocationModes: () => listAllocationModes(), // V4 (2.2.0)
   validateScenario: spec => validateScenario(spec),
   createSession: config => { const sid = `S${nextId++}`; sessions.set(sid, createSession(config)); return { sessionId: sid }; },
   closeSession: sid => sessions.delete(sid),
@@ -25,7 +26,7 @@ const handlers = {
     return { config: res.config, summary: res.summary, wallMs: res.wallMs };
   },
 };
-const SESSION_METHODS = ['reset', 'step', 'runToNextDecision', 'runToEnd', 'snapshot', 'eventsSince', 'pendingApproval', 'approve', 'reject', 'revealTruth', 'results', 'compare', 'exportReplay'];
+const SESSION_METHODS = ['reset', 'step', 'runToNextDecision', 'runToEnd', 'snapshot', 'eventsSince', 'pendingApproval', 'approve', 'reject', 'revealTruth', 'results', 'compare', 'compareAllocation', 'exportReplay'];
 
 self.onmessage = e => {
   const { id, method, args = [] } = e.data || {};

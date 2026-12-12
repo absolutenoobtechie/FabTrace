@@ -26,6 +26,7 @@ export class EngineClient {
   getTopology() { return this.call('getTopology'); }
   listScenarios(opts) { return this.call('listScenarios', [opts]); }
   listPolicies() { return this.call('listPolicies'); }
+  listAllocationModes() { return this.call('listAllocationModes'); } // V4 (2.2.0)
   validateScenario(spec) { return this.call('validateScenario', [spec]); }
   benchmark(opts, onProgress) { return this.call('benchmark', [opts], onProgress); }
   async createSession(config) {
@@ -45,6 +46,7 @@ export class EngineClient {
       revealTruth: () => call('revealTruth'),
       results: opts => call('results', opts),
       compare: (policies, opts) => call('compare', policies, opts),
+      compareAllocation: () => call('compareAllocation'), // V4 (2.2.0), truth-based: Judge view only
       exportReplay: () => call('exportReplay'),
       close: () => this.call('closeSession', [sessionId]),
     };
