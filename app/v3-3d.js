@@ -685,11 +685,10 @@ export function createFactory3D({ host, onSelect, onSelectArea, onFallback }) {
       chips.push(`<span class="hud-chip ${supply?.restricted ? 'is-dry' : ''}">UPW Tank ${pct}% (${(upw.levelL / 1000).toFixed(1)} m³)</span>`);
     }
     if (supply?.restricted) {
-      chips.push(`<span class="hud-chip is-dry">Dry Spell · ${Math.round(supply.freshAllowanceLpm)} L/min cap · UPW Protected</span>`);
-    }
-    if (exp.active) {
+      chips.push(`<span class="hud-chip is-dry">Dry Spell · ${Math.round(supply.freshAllowanceLpm)} L/min cap</span>`);
+    } else if (exp.active) {
       const label = exp.pending ? 'Proposed shift' : exp.running ? 'Schedule-as-a-Sensor Active' : 'Signal Separated';
-      const detail = exp.lot && exp.tool ? ` · ${esc(exp.lot)} on ${esc(exp.tool)}` : '';
+      const detail = exp.lot && exp.tool ? ` · ${esc(exp.lot)} (${esc(exp.tool)})` : '';
       chips.push(`<span class="hud-chip is-sensor">${label}${detail}</span>`);
     }
     if (!chips.length) chips.push(`<span class="hud-chip">3D Digital Twin · Ready</span>`);
