@@ -129,7 +129,8 @@ async function startSession(scenarioId, restore = null) {
     if (restore?.t > 0) await replaySession(session, restore, token);
     await refresh(token);
     setRuntime(restore?.t > 0 ? `Restored at minute ${state.snap?.clock?.t ?? 0} after reload. Hidden fault re-sealed.` : 'Ready — the controller sees observations, not hidden fault truth.');
-    if (!['entrance', 'discover', 'challenge', 'validate'].includes(state.view)) setView('investigate');
+    // Stay on the page the visitor is on (a reload on #compare, #judge or #evidence used to jump to Operate).
+    if (state.view === 'investigate') setView('investigate', { updateHash: false });
   } catch (error) {
     if (token === state.epoch) { setRuntime(`Could not open this case: ${error.message}`, true); showToast(error.message, 'error'); }
   } finally {

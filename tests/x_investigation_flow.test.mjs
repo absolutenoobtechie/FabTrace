@@ -120,3 +120,19 @@ test('Mid-shift reveal is labelled a snapshot, never scored right or wrong befor
   assert.match(html, /not started yet/);
   assert.doesNotMatch(html, /got it right|got this one wrong|Too small for FABTRACE/);
 });
+
+test('With vs Without: one playback control, one serialized loop, captions never freeze the simulation', () => {
+  const split = code('app/x/split.js');
+  assert.doesNotMatch(split, /data-sp="play"/, 'no second, conflicting Play button');
+  assert.doesNotMatch(split, /beat\.hold|st\.holding/, 'story captions do not pause playback');
+  assert.match(split, /const enqueue = job => \(st\.chain = st\.chain\.then\(job, job\)/, 'all engine calls serialized');
+  assert.match(split, /if \(!st\.playing \|\| loop !== st\.loop \|\| token !== st\.epoch \|\| !st\.ready\) return;/, 'stale ticks stop');
+  assert.match(split, /if \(st\.playing\) schedule\(0\)/, 'speed change applies immediately');
+  assert.match(split, /leave\(\) \{ if \(st\.playing\) pause\(\); \}/);
+});
+
+test('Reloading on a secondary page stays there instead of jumping to Operate', () => {
+  const main = read('app/v3-main.js');
+  assert.match(main, /if \(state\.view === 'investigate'\) setView\('investigate', \{ updateHash: false \}\);/);
+  assert.doesNotMatch(main, /if \(!\['entrance', 'discover', 'challenge', 'validate'\]\.includes\(state\.view\)\) setView\('investigate'\)/);
+});
