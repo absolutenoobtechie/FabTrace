@@ -1,12 +1,12 @@
 {
   "name": "fabtrace",
   "version": "1.0.0",
-  "description": "FABTRACE \u2014 active water forensics for a simulated semiconductor production section",
+  "description": "FABTRACE — active water forensics for a simulated semiconductor production section",
   "type": "module",
   "private": true,
   "scripts": {
     "start": "node tools/serve.mjs",
-    "test": "node --test \"tests/*.test.mjs\"",
+    "test": "node --test",
     "bench": "node tools/bench.mjs",
     "build:static": "node tools/build-static.mjs"
   },
