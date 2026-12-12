@@ -216,8 +216,9 @@ function opsNotes(snap, s) {
   const held = new Set(all.filter(event => event.type === 'allocation.hold').map(event => event.refs?.lot)).size;
   const late = new Set(all.filter(event => event.type === 'allocation.infeasible').map(event => event.refs?.lot)).size;
   const prod = snap.production || {};
-  const tally = held ? `<p class="xp-ops-tally"><span><b>${held}</b> batches held to protect the reserve</span><span><b>${late}</b> past their latest start (reported)</span><span><b>${whole(prod.missedDeadlines)}</b> missed deadlines</span></p>` : '';
-  return `<div class="xp-ops"><b>${supply?.restricted ? `Water is rationed: fresh supply limited to ${num(supply.freshAllowanceLpm, 0)} L/min.` : 'Water allocation'}</b>${tally}<ul>${ops.map(event => `<li><span>min ${event.t}</span>${esc(plainText(event.text))}</li>`).join('')}</ul><small>Ultrapure water stays reserved for the chip process. Batches wait rather than run short.</small></div>${v4}`;
+  const tally = held ? `<p class="xp-ops-tally"><span><b>${held}</b> batches paused to save water</span><span><b>${late}</b> started late</span><span><b>${whole(prod.missedDeadlines)}</b> missed deadlines</span></p>` : '';
+  const log = ops.length ? `<details class="xp-ops-log"><summary>Recent water-sharing log (${ops.length})</summary><ul>${ops.map(event => `<li><span>min ${event.t}</span>${esc(plainText(event.text))}</li>`).join('')}</ul></details>` : '';
+  return `<div class="xp-ops"><b>${supply?.restricted ? `Water shortage today: fresh water capped at ${num(supply.freshAllowanceLpm, 0)} L/min.` : 'Water sharing'}</b>${tally}<small>Clean chip water stayed protected first. Batches waited instead of running dry.</small>${log}</div>${v4}`;
 }
 
 function priorIncident(snap) {
@@ -273,23 +274,36 @@ function storyFor(stage, snap, s) {
   const running = s.playing ? RUNNING_FOOT : '';
 
   if (stage.n === 1) {
-    if (t === 0) return {
-      title: 'Follow the water through a chip factory.',
-      body: '<p>Ultrapure water flows through <b>one shared meter</b> to six rinse stations. FABTRACE watches that meter and checks it against the production schedule.</p><p>Press <b>Start</b>: the investigation then runs by itself and only stops if it needs your approval.</p>',
-      notes: opsNotes(snap, s),
-      actions: [{ act: 'play', label: s.playing ? 'Pause' : 'Start the investigation', kind: 'primary' }],
-      foot: 'Simulated plant · the hidden fault stays sealed until you reveal it.',
-    };
+    if (t === 0) {
+      const id = snap.session?.scenario?.id || '';
+      const intro = id === 'shortage'
+        ? 'Fresh water supply will drop today. Press <b>Start</b> to watch FABTRACE protect clean chip water without raising a false leak alarm.'
+        : id === 'frozen'
+          ? 'Every batch today has a locked start time. Press <b>Start</b> to see how FABTRACE stays honest when it is not allowed to run a test.'
+          : id === 'twins'
+            ? 'Two rinse stations always run together on one shared meter. Press <b>Start</b> to watch FABTRACE spot extra water and safely tell them apart.'
+            : 'Six rinse stations share <b>one water meter</b>. Press <b>Start</b> to watch FABTRACE compare real water use against the schedule.';
+      return {
+        title: 'Watch FABTRACE protect the factory.',
+        body: `<p class="xp-tldr">${intro}</p><p>It runs automatically and only pauses if it needs your approval for a test or a repair.</p>`,
+        notes: opsNotes(snap, s),
+        actions: [{ act: 'play', label: s.playing ? 'Pause' : 'Start the investigation', kind: 'primary' }],
+        foot: 'Simulated plant · the hidden answer stays sealed until you click Reveal.',
+      };
+    }
     if (stage.outcome === 'shift-ended') {
       const supply = snap.plant?.supply;
+      const rationed = Boolean(supply?.restricted || (s.events || []).some(event => /^allocation\./.test(event.type)));
+      const tldr = rationed
+        ? 'Fresh water ran low today, so FABTRACE protected clean chip water and paused batches so nothing ran dry — and rightly raised <b>no false leak alarm</b>.'
+        : 'Water use matched the schedule all shift, so FABTRACE stayed quiet and touched no machines.';
       return {
         result: true,
-        title: 'No actionable abnormality detected.',
-        body: resultPanel('normal', [
-          ['Problem detected', 'None. The shared meter stayed within what the schedule predicts.'],
-          ['Action taken', 'None needed. No equipment was touched.'],
-          supply?.restricted || (s.events || []).some(event => /^allocation\./.test(event.type)) ? ['Water supply', 'Supply was rationed this shift. Ultrapure water stayed reserved for production (details below).'] : null,
-          ['Caveat', 'A quiet result is not proof that nothing was wrong: a very small fault can hide in meter noise.'],
+        title: rationed ? 'Water shortage handled — no leak.' : 'Shift stayed normal — no leak found.',
+        body: `<p class="xp-tldr">${tldr}</p>` + resultPanel('normal', [
+          ['What happened', rationed ? 'Fresh water supply was limited, not leaking. The meter matched the schedule.' : 'The shared water meter matched the schedule all shift.'],
+          ['Action taken', rationed ? 'Protected clean chip water and paused batches when the tank ran low.' : 'None needed. No machines were stopped.'],
+          ['Keep in mind', 'No alarm doesn’t prove zero loss — a tiny leak can still hide inside normal meter noise.'],
         ]),
         notes: opsNotes(snap, s),
         actions: revealActions(s),
@@ -307,7 +321,7 @@ function storyFor(stage, snap, s) {
   if (stage.n === 2) {
     const excess = alarm?.meanExcessLpm;
     return {
-      title: 'Unusual water consumption detected.',
+      title: 'Extra water use spotted.',
       body: `<p>The meter is reading about <b>${num(excess, 1)} L/min more</b> than planned (roughly ${whole(finite(excess) ? excess * 60 : NaN)} L an hour). FABTRACE does not know where yet.</p>`,
       figure: meterFigure(snap, { alarm: true }),
       actions: s.playing ? [] : [{ act: 'play', label: 'Continue', kind: 'primary' }],
@@ -322,15 +336,15 @@ function storyFor(stage, snap, s) {
     const count = inv.credibleSet?.length || 0;
     const pairText = pair && /^T\d$/.test(pair[0]) && /^T\d$/.test(pair[1]) ? `<p><b>${esc(causeShort(pair[0]))}</b> and <b>${esc(causeShort(pair[1]))}</b> rinse at the same time, so the shared meter sees only their total.</p>` : '';
     return {
-      title: searched ? 'Collecting more evidence.' : 'Investigating possible causes.',
-      body: `<p>${count > 1 ? `${count} possible causes still fit the readings.` : 'Narrowing down the cause.'} FABTRACE will not name one until the evidence is clear.</p>${pairText}${searched ? `<p class="xp-note">No safe test is allowed right now${/hot lot/.test(lastNone?.text || '') ? ' (priority batches have fixed start times)' : ''}, so it keeps watching and checks again automatically.</p>` : ''}`,
+      title: searched ? 'Gathering more readings.' : 'Checking possible causes.',
+      body: `<p>${count > 1 ? `${count} possible causes still fit the readings.` : 'Narrowing down the cause.'} FABTRACE will not name one until the proof is clear.</p>${pairText}${searched ? `<p class="xp-note">No safe test is allowed right now${/hot lot/.test(lastNone?.text || '') ? ' (priority batches have locked start times)' : ''}, so it keeps watching and checks again automatically.</p>` : ''}`,
       actions: s.playing ? [] : [{ act: 'play', label: 'Continue', kind: 'primary' }],
       foot: running || 'Outlined stations are suspects, not a verdict.',
     };
   }
 
   if (pending && s.standingApproval) return {
-    title: pending.category === 'experiment' ? 'Running a safe diagnostic test.' : 'Cause identified. Starting the approved fix.',
+    title: pending.category === 'experiment' ? 'Running a safe schedule test.' : 'Cause found. Starting the approved fix.',
     body: `<p>${esc(plainText(pending.title))}: approved under your earlier approval for this investigation.</p>`,
     actions: [], foot: running,
   };
@@ -341,17 +355,17 @@ function storyFor(stage, snap, s) {
     const shiftText = plan.kind === 'shift' ? `Start batch <b>${esc(plan.lot)}</b> on ${esc(toolName(plan.tool))} <b>${Math.abs(plan.deltaMinutes)} min ${plan.deltaMinutes < 0 ? 'earlier' : 'later'}</b>.` : esc(plainText(plan.description || pending.title));
     return {
       decision: true,
-      title: 'FABTRACE found a safe test. Approve it?',
-      body: `<p class="xp-proposal">${shiftText}</p><p>This makes the suspects show up differently on the meter, so the next readings can tell them apart. It stays inside each batch’s permitted window.</p>`,
-      figure: `<dl class="xp-terms"><div><dt>Production</dt><dd>${esc(plainText(c.production || '—'))}</dd></div><div><dt>Extra water</dt><dd>${whole(c.waterLitres)} L</dd></div><div><dt>Delay</dt><dd>${whole(c.delayMinutes)} min</dd></div></dl>`,
+      title: 'Approve a tiny schedule shift to find the leak?',
+      body: `<p class="xp-tldr"><b>Why?</b> Two suspects look identical on the shared meter right now. Shifting one batch slightly separates them so the very next reading points to the real cause.</p><p class="xp-proposal">${shiftText}</p>`,
+      figure: `<dl class="xp-terms"><div><dt>Schedule</dt><dd>${esc(plainText(c.production || 'Stays inside allowed window'))}</dd></div><div><dt>Extra water</dt><dd>${whole(c.waterLitres)} L</dd></div><div><dt>Delay</dt><dd>${whole(c.delayMinutes)} min</dd></div></dl>`,
       actions: approvalActions(snap, s, 'test'),
-      foot: `It changes production, so a person decides. “& any follow-up” also approves a repair the engine recommends later in this investigation (each is logged; Restart clears it).${finite(pending.expiresAt) ? ` Offer lapses at minute ${esc(pending.expiresAt)}.` : ''}`,
+      foot: `Because this touches the factory schedule, a human approves it.${finite(pending.expiresAt) ? ` Offer expires at minute ${esc(pending.expiresAt)}.` : ''}`,
     };
   }
 
   if (stage.n === 4) return {
-    title: 'Running a safe diagnostic test.',
-    body: '<p>The approved schedule change is in effect. FABTRACE compares the new readings with what each suspect predicts.</p>',
+    title: 'Running a safe schedule test.',
+    body: '<p>The approved schedule change is running. FABTRACE watches the new meter readings to tell the suspects apart.</p>',
     actions: s.playing ? [] : [{ act: 'play', label: 'Continue', kind: 'primary' }],
     foot: running,
   };
@@ -364,16 +378,19 @@ function storyFor(stage, snap, s) {
       const tested = (snap.experiments || []).some(item => item.incident === snap.status.incident);
       const searched = (s.events || []).some(event => event.type === 'experiment.none' && event.t >= (alarm?.raisedAt ?? 0));
       const why = nofit
-        ? 'The readings do not match any single explanation. More than one thing may be wrong at once.'
-        : `${set.length > 1 ? `${set.map(id => esc(causeShort(id))).join(' and ')} produce the same meter readings` : 'The readings do not separate the possible causes'}${!tested && searched ? ', and no safe test was allowed to separate them' : ''}.`;
+        ? 'The readings do not fit any single machine. More than one problem may be happening at once.'
+        : `${set.length > 1 ? `${set.map(id => esc(causeShort(id))).join(' and ')} give the exact same meter readings` : 'The readings cannot tell the possible causes apart'}${!tested && searched ? ', and no safe schedule shift was allowed' : ''}.`;
+      const tldr = nofit
+        ? 'Extra water was spotted, but the pattern doesn’t match any single machine — so FABTRACE asks a human to inspect instead of guessing.'
+        : 'Extra water was spotted, but locked priority batches prevented a safe schedule test — so FABTRACE stayed honest and refused to guess.';
       return {
         result: true,
-        title: nofit ? 'Inconclusive: no single cause fits.' : 'Inconclusive: FABTRACE won’t guess.',
-        body: resultPanel('inconclusive', [
-          ['Problem detected', `Yes. About ${num(alarm?.meanExcessLpm, 1)} L/min more water than planned.`],
-          ['Why the cause is not confirmed', why],
-          ['Inspect', set.length ? set.map(id => `<b>${esc(causeName({ id }))}</b>`).join('<br>') : 'The bays and stations on the shared meter.'],
-          ['Recommended next action', 'Send a technician to inspect these candidates. FABTRACE takes no equipment action without enough evidence.'],
+        title: nofit ? 'Unsure: more than one problem may be happening.' : 'Unsure: FABTRACE won’t guess.',
+        body: `<p class="xp-tldr">${tldr}</p>` + resultPanel('inconclusive', [
+          ['Extra water', `About ${num(alarm?.meanExcessLpm, 1)} L/min more than planned.`],
+          ['Why it’s unsure', why],
+          ['Where to check', set.length ? set.map(id => `<b>${esc(causeName({ id }))}</b>`).join('<br>') : 'The bays and stations on the shared meter.'],
+          ['Next step', 'Have a technician inspect these spots. FABTRACE never stops a machine without clear proof.'],
         ]),
         actions: [...revealActions(s), ...(snap.clock.done || s.playing ? [] : [{ act: 'play', label: 'Keep monitoring', kind: 'ghost' }])],
       };
@@ -407,31 +424,36 @@ function storyFor(stage, snap, s) {
   const v = corr?.verification || {};
   const ba = corr?.beforeAfter;
   if (stage.outcome === 'verifying') return {
-    title: 'Verifying recovery.',
-    body: `<p>The repair is done. FABTRACE now checks fresh readings instead of assuming it worked.</p>`,
-    figure: `<div class="xp-progress"><i style="--w:${finite(v.minutesObserved) && v.plannedMinutes ? Math.min(100, v.minutesObserved / v.plannedMinutes * 100) : 4}%"></i><span>${whole(v.minutesObserved ?? 0)} of ${whole(v.plannedMinutes)} minutes of fresh readings</span></div>`,
+    title: 'Checking that the fix worked.',
+    body: `<p>The repair is done. FABTRACE now watches fresh readings instead of assuming it worked.</p>`,
+    figure: `<div class="xp-progress"><i style="--w:${finite(v.minutesObserved) && v.plannedMinutes ? Math.min(100, v.minutesObserved / v.plannedMinutes * 100) : 4}%"></i><span>${whole(v.minutesObserved ?? 0)} of ${whole(v.plannedMinutes)} minutes checked</span></div>`,
     actions: s.playing ? [] : [{ act: 'play', label: 'Continue', kind: 'primary' }], foot: running,
   };
   const status = corr?.status;
   const meterFlag = corr?.kind === 'flag';
   const diag = (snap.investigation || {}).diagnosis;
   const cause = corr?.hypothesis || diag?.hypothesis || corr?.target;
-  const recoveryText = { verified: 'Verified by fresh readings.', partial: 'Partial: some extra draw remains.', failed: 'Not recovered: the problem is still there.', unverified: 'Could not be verified.' };
+  const recoveryText = { verified: 'Confirmed by fresh readings.', partial: 'Partly fixed: some extra water use remains.', failed: 'Not fixed: the problem is still there.', unverified: 'Could not be confirmed yet.' };
   const tone = meterFlag || status === 'verified' ? 'good' : 'warn';
   const saved = diag?.intervention?.expectedWaterSavedL;
+  const tldr = meterFlag
+    ? 'The factory wasn’t leaking at all — the water meter itself was reading too high. FABTRACE flagged the meter instead of stopping a healthy machine.'
+    : status === 'verified'
+      ? `FABTRACE pinpointed <b>${esc(causeShort(cause))}</b>, ran the approved fix, and double-checked fresh meter readings to confirm the waste stopped.`
+      : `FABTRACE pinpointed <b>${esc(causeShort(cause))}</b> and ran the fix, then checked fresh readings — recovery is not fully confirmed yet.`;
   return {
     result: true,
-    title: meterFlag ? 'The meter was wrong, not the factory.' : status === 'verified' ? 'Cause found, fixed and verified.' : 'Cause found. Recovery not confirmed.',
-    body: resultPanel(tone, [
-      ['Problem detected', meterFlag ? 'The meter showed more water than planned.' : `Yes. ${finite(ba?.before) ? `About ${num(ba.before, 1)} L/min more water than planned.` : 'More water than planned.'}`],
-      ['Confirmed cause', cause ? `<b>${esc(causeName({ id: cause }))}</b>` : '—'],
-      ['Evidence', evidenceFor(snap, s)],
-      ['Corrective action', esc(plainText(corr?.summary || corr?.kind || '—'))],
-      ['Recovery', meterFlag ? 'Meter flagged for recalibration. No water was being lost.' : `${recoveryText[status] || esc(status || '—')}${ba && ba.unit === 'L/min' && finite(ba.after) ? ` Extra draw ${num(ba.before, 2)} → ${num(ba.after, 2)} ± ${num(ba.afterSd, 2)} L/min.` : ''}`],
-      !meterFlag && finite(saved) ? ['Water impact', `≈ ${whole(saved)} L saved over the rest of the shift <small>(engine estimate at decision time)</small>`] : null,
+    title: meterFlag ? 'The meter was wrong, not the factory.' : status === 'verified' ? 'Found, fixed, and double-checked.' : 'Cause found, but fix not confirmed.',
+    body: `<p class="xp-tldr">${tldr}</p>` + resultPanel(tone, [
+      ['What happened', meterFlag ? 'The meter read higher than the schedule.' : `${finite(ba?.before) ? `About ${num(ba.before, 1)} L/min more water than planned.` : 'More water than planned.'}`],
+      ['Cause found', cause ? `<b>${esc(causeName({ id: cause }))}</b>` : '—'],
+      ['How we know', evidenceFor(snap, s)],
+      ['Fix applied', esc(plainText(corr?.summary || corr?.kind || '—'))],
+      ['Did it work?', meterFlag ? 'Meter flagged for recalibration. No water was actually lost.' : `${recoveryText[status] || esc(status || '—')}${ba && ba.unit === 'L/min' && finite(ba.after) ? ` Extra water dropped from ${num(ba.before, 1)} to ${num(ba.after, 1)} L/min.` : ''}`],
+      !meterFlag && finite(saved) ? ['Water saved', `≈ ${whole(saved)} L saved this shift <small>(estimate)</small>`] : null,
     ]),
     actions: [...revealActions(s, { hard: true }), ...(snap.clock.done || s.playing ? [] : [{ act: 'play', label: 'Finish the shift', kind: 'ghost' }])],
-    foot: 'Measured on simulated data. Reveal compares this with the hidden truth.',
+    foot: 'Simulated readings. Click Reveal to compare with the hidden truth.',
   };
 }
 

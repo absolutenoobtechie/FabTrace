@@ -37,7 +37,10 @@ export function plainText(text) {
   return String(text || '')
     .replace(/“?\b(T[1-6]) over-consuming”?/g, (_, id) => `${toolName(id)} over-drawing`)
     .replace(/\blot (L\d{3}) on (T[1-6])\b/g, (_, lot, id) => `batch ${lot} on ${toolName(id)}`)
-    .replace(/\bMaintain (T[1-6])\b/g, (_, id) => `Service ${toolName(id)}`);
+    .replace(/\bMaintain (T[1-6])\b/g, (_, id) => `Service ${toolName(id)}`)
+    .replace(/Inventory now covers (L\d{3}); it may start\.?/g, (_, lot) => `Tank water is back up — batch ${lot} can start.`)
+    .replace(/Holding (L\d{3})[^.]*\.?/g, (_, lot) => `Paused batch ${lot} to save tank water.`)
+    .replace(/Held (L\d{3})[^.]*\.?/g, (_, lot) => `Paused batch ${lot} to save tank water.`);
 }
 
 export function minutes(t) { return finite(t) ? `minute ${Math.round(t)}` : '—'; }
