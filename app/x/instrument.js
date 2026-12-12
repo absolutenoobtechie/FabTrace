@@ -152,12 +152,12 @@ function renderSimpleView(data) {
   const x = v => L + (v - t0) / Math.max(1, t1 - t0) * (W - L - R);
   const clampX = v => x(Math.max(t0, Math.min(t1, v)));
 
-  const laneH = 32;
-  const lanesTop = 28;
+  const laneH = 30;
+  const lanesTop = 26;
   const lanesBottom = lanesTop + topLanes.length * laneH;
-  const chartTop = lanesBottom + 56;
-  const chartH = 210;
-  const H = chartTop + chartH + 46;
+  const chartTop = lanesBottom + 44;
+  const chartH = 172;
+  const H = chartTop + chartH + 40;
 
   // 1) Slim schedule strip (only 2 suspect stations)
   const bars = [];
@@ -226,14 +226,17 @@ function renderSimpleView(data) {
     hGrid.push(`<line class="ins2-grid" x1="${L}" y1="${gy.toFixed(1)}" x2="${W - R}" y2="${gy.toFixed(1)}"/><text class="ins2-axis" x="${L - 12}" y="${(gy + 4).toFixed(1)}" text-anchor="end">${Math.round(val)}</text>`);
   }
 
-  // Merged ambiguous band vs split shaded gap
+  // Merged ambiguous band vs split shaded gap (pill label placed cleanly above curve, never colliding)
   const ambRows = series.filter(row => finite(row.a) && finite(row.b) && Math.abs(row.a - row.b) <= 0.5);
   const splitRows = series.filter(row => finite(row.a) && finite(row.b) && Math.abs(row.a - row.b) > 0.5);
 
   let ambBand = '';
   if (ambRows.length >= 2) {
-    const midPath = ambRows.map((r, i) => `${i ? 'L' : 'M'}${x(r.t).toFixed(1)} ${y((r.a + r.b) / 2).toFixed(1)}`).join(' ');
-    ambBand = `<path class="ins2-amb-band" d="${midPath}"/><text class="ins2-amb-label" x="${x(ambRows[Math.floor(ambRows.length / 2)].t).toFixed(1)}" y="${(y((ambRows[0].a + ambRows[0].b) / 2) - 12).toFixed(1)}" text-anchor="middle">same prediction: ambiguous</text>`;
+    const midPath = ambRows.map((r, i) => `${i ? `H${x(r.t).toFixed(1)} V` : `M${x(r.t).toFixed(1)} `}${y((r.a + r.b) / 2).toFixed(1)}`).join(' ');
+    const minAmbY = Math.min(...ambRows.map(r => y((r.a + r.b) / 2)));
+    const pillX = Math.min(W - R - 110, Math.max(L + 110, x(ambRows[Math.floor(ambRows.length / 2)].t)));
+    const pillY = Math.max(chartTop + 14, minAmbY - 18);
+    ambBand = `<path class="ins2-amb-band" d="${midPath}"/><g transform="translate(${pillX.toFixed(1)} ${pillY.toFixed(1)})"><rect class="ins2-pill-bg" x="-96" y="-12" width="192" height="22" rx="11"/><text class="ins2-amb-label" x="0" y="3" text-anchor="middle">same prediction: ambiguous</text></g>`;
   }
 
   let splitGap = '';
@@ -241,10 +244,12 @@ function renderSimpleView(data) {
     const topPts = splitRows.map((r, i) => `${i ? 'L' : 'M'}${x(r.t).toFixed(1)} ${y(Math.max(r.a, r.b)).toFixed(1)}`).join(' ');
     const botPts = [...splitRows].reverse().map(r => `L${x(r.t).toFixed(1)} ${y(Math.min(r.a, r.b)).toFixed(1)}`).join(' ');
     const midRow = splitRows[Math.floor(splitRows.length / 2)];
-    splitGap = `<path class="ins2-split-gap" d="${topPts} ${botPts} Z"/><text class="ins2-split-label" x="${x(midRow.t).toFixed(1)}" y="${(chartTop + 18).toFixed(1)}" text-anchor="middle">now different, so the next reading decides (tell them apart)</text>`;
+    const sx = Math.min(W - R - 165, Math.max(L + 165, x(midRow.t)));
+    splitGap = `<path class="ins2-split-gap" d="${topPts} ${botPts} Z"/><g transform="translate(${sx.toFixed(1)} ${(chartTop + 14).toFixed(1)})"><rect class="ins2-pill-bg is-split" x="-156" y="-12" width="312" height="22" rx="11"/><text class="ins2-split-label" x="0" y="3" text-anchor="middle">now different — next reading tells them apart</text></g>`;
   } else if (splitRows.length === 1) {
     const r = splitRows[0];
-    splitGap = `<line class="ins2-split-gap" x1="${x(r.t)}" y1="${y(r.a)}" x2="${x(r.t)}" y2="${y(r.b)}"/><text class="ins2-split-label" x="${x(r.t)}" y="${chartTop + 18}" text-anchor="middle">now different, so the next reading decides (tell them apart)</text>`;
+    const sx = Math.min(W - R - 165, Math.max(L + 165, x(r.t)));
+    splitGap = `<line class="ins2-split-gap" x1="${x(r.t)}" y1="${y(r.a)}" x2="${x(r.t)}" y2="${y(r.b)}"/><g transform="translate(${sx.toFixed(1)} ${(chartTop + 14).toFixed(1)})"><rect class="ins2-pill-bg is-split" x="-156" y="-12" width="312" height="22" rx="11"/><text class="ins2-split-label" x="0" y="3" text-anchor="middle">now different — next reading tells them apart</text></g>`;
   }
 
   const predLine = (key, cls) => {
@@ -252,20 +257,20 @@ function renderSimpleView(data) {
     return pts.length ? `<path class="${cls}" d="${pts.map((row, i) => `${i ? `H${x(row.t).toFixed(1)} V` : `M${x(row.t).toFixed(1)} `}${y(row[key]).toFixed(1)}`).join(' ')}"/>` : '';
   };
 
-  // Direct labels at right end of the 2 prediction lines (no legend box)
+  // Direct labels at right end of the 2 prediction lines with color dots (no legend box)
   let directLabels = '';
   const lastPred = [...series].reverse().find(r => finite(r.a) && finite(r.b));
   if (lastPred) {
     const ya = y(lastPred.a);
     const yb = y(lastPred.b);
-    const close = Math.abs(ya - yb) < 18;
-    const laY = close ? Math.min(ya, yb) - 6 : ya + 4;
+    const close = Math.abs(ya - yb) < 20;
+    const laY = close ? Math.min(ya, yb) - 8 : ya + 4;
     const lbY = close ? Math.max(ya, yb) + 14 : yb + 4;
-    const lx = x(lastPred.t) + 8;
-    directLabels = `<text class="ins2-line-label is-a" x="${lx.toFixed(1)}" y="${laY.toFixed(1)}">${esc(names[0])}</text><text class="ins2-line-label is-b" x="${lx.toFixed(1)}" y="${lbY.toFixed(1)}">${esc(names[1])}</text>`;
+    const lx = x(lastPred.t) + 10;
+    directLabels = `<circle cx="${lx.toFixed(1)}" cy="${(laY - 4).toFixed(1)}" r="4" fill="#ee5a24"/><text class="ins2-line-label is-a" x="${(lx + 9).toFixed(1)}" y="${laY.toFixed(1)}">${esc(names[0])}</text><circle cx="${lx.toFixed(1)}" cy="${(lbY - 4).toFixed(1)}" r="4" fill="#1f8a96"/><text class="ins2-line-label is-b" x="${(lx + 9).toFixed(1)}" y="${lbY.toFixed(1)}">${esc(names[1])}</text>`;
   }
 
-  // Solid ink line for actual readings, leaving gaps where no reading exists
+  // Solid ink line + subtle gradient area under actual readings, leaving gaps where no reading exists
   const segs = [];
   let cur = [];
   let firstGap = null;
@@ -279,10 +284,21 @@ function renderSimpleView(data) {
   }
   if (cur.length) segs.push(cur);
 
+  const baseY = (chartTop + chartH).toFixed(1);
+  const readingAreas = segs.filter(seg => seg.length >= 2).map(seg => {
+    const lineD = seg.map((r, i) => `${i ? 'L' : 'M'}${x(r.t).toFixed(1)} ${y(r.meter).toFixed(1)}`).join(' ');
+    return `<path class="ins2-reading-area" d="${lineD} L${x(seg.at(-1).t).toFixed(1)} ${baseY} L${x(seg[0].t).toFixed(1)} ${baseY} Z"/>`;
+  }).join('');
+
   const readingPaths = segs.map(seg => seg.length === 1
     ? `<circle class="ins2-reading-dot" cx="${x(seg[0].t).toFixed(1)}" cy="${y(seg[0].meter).toFixed(1)}" r="3.5"/>`
     : `<path class="ins2-reading-line" d="${seg.map((r, i) => `${i ? 'L' : 'M'}${x(r.t).toFixed(1)} ${y(r.meter).toFixed(1)}`).join(' ')}"/>`
   ).join('');
+
+  const lastRead = readings.at(-1);
+  const liveTip = lastRead && !splitRows.some(r => r.t === lastRead.t)
+    ? `<circle class="ins2-live-ring" cx="${x(lastRead.t).toFixed(1)}" cy="${y(lastRead.v).toFixed(1)}" r="7"/><circle class="ins2-reading-dot" cx="${x(lastRead.t).toFixed(1)}" cy="${y(lastRead.v).toFixed(1)}" r="4"/>`
+    : '';
 
   const gapLabel = firstGap != null
     ? `<text class="ins2-gap-label" x="${x(firstGap).toFixed(1)}" y="${(chartTop + chartH - 10).toFixed(1)}" text-anchor="middle">no reading yet</text>`
@@ -328,17 +344,24 @@ function renderSimpleView(data) {
     </div>
     ${data.noSafeTest ? '<p class="ins2-calm">No safe schedule change available, so FABTRACE waits rather than guesses.</p>' : ''}
     <svg class="ins2-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Schedule and shared meter readings for ${esc(names[0])} and ${esc(names[1])}">
+      <defs>
+        <linearGradient id="ins2AreaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1b1a17" stop-opacity="0.14"/><stop offset="100%" stop-color="#1b1a17" stop-opacity="0.01"/></linearGradient>
+      </defs>
       ${hGrid.join('')}
       ${overlapMarkup}${bars.join('')}${shiftCallout}
       ${ambBand}${splitGap}
+      ${readingAreas}
       ${predLine('a', 'ins2-pred-a')}${predLine('b', 'ins2-pred-b')}
-      ${readingPaths}${gapLabel}${pulseMarkup}${directLabels}${nowLine}
+      ${readingPaths}${liveTip}${gapLabel}${pulseMarkup}${directLabels}${nowLine}
       <line class="ins2-axis-line" x1="${L}" y1="${chartTop + chartH}" x2="${W - R}" y2="${chartTop + chartH}"/>
       ${ticks.join('')}
-      <text class="ins2-axis-title" x="${L - 12}" y="${chartTop - 14}" text-anchor="end">litres/min</text>
+      <text class="ins2-axis-title" x="${L - 12}" y="${chartTop - 12}" text-anchor="end">litres/min</text>
       <text class="ins2-axis-title" x="${(L + (W - R)) / 2}" y="${H - 4}" text-anchor="middle">minutes into the shift</text>
     </svg>
-    <p class="ins2-caption">${esc(caption)}</p>
+    <div class="ins2-bottom-bar">
+      <p class="ins2-caption"><i class="ins2-cap-dot"></i>${esc(caption)}</p>
+      <button type="button" class="ins2-tech-btn" data-ins-tech aria-pressed="${String(showFullTechnical)}">${showFullTechnical ? 'Back to story view' : 'Show full technical view'}</button>
+    </div>
   </div>`;
 }
 
@@ -438,8 +461,8 @@ export function renderInstrument(data) {
   return `<div class="ins-wrap">
     ${renderSimpleView(data)}
     ${renderFullTechnicalView(data)}
-    <div class="ins2-footer">
-      <button type="button" class="ins2-tech-btn" data-ins-tech aria-pressed="${String(showFullTechnical)}">${showFullTechnical ? 'Back to story view' : 'Show full technical view'}</button>
+    <div class="ins2-footer" ${showFullTechnical ? '' : 'hidden'}>
+      <button type="button" class="ins2-tech-btn" data-ins-tech aria-pressed="${String(showFullTechnical)}">Back to story view</button>
     </div>
   </div>`;
 }
