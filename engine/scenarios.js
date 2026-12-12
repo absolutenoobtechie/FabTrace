@@ -48,6 +48,14 @@ export const PRESETS = [
   { id: 'leakyValve', name: 'Passing valve', category: 'v2', publicBlurb: 'The isolation valve itself is not perfectly tight.',
     judgeNote: '3 L/min leak in Z3; 10% of it still passes a closed isolation valve.',
     opts: { seed: 88, fault: { type: 'leak', target: 2, magnitude: 3, onset: 35 }, realism: { leakBy: 0.1 } } },
+  // V4 allocation presets (shortage development seeds 7011 and 7040; chosen on the
+  // development range only). Run them with allocation 'v3-rule' and 'optimized'.
+  { id: 'severeDrySpell', name: 'Severe dry spell', category: 'allocation', publicBlurb: 'Fresh supply drops to 20 L/min for almost four hours. Which lots should wait?',
+    judgeNote: 'No fault. Supply cap 19.8 L/min from minute 62 to 286, low UPW tank. Lots compete for water; hot lots count ten times.',
+    opts: { seed: 7011, fault: { type: 'none' }, noise: { meter: 0.6485 }, slack: 10, lockedFrac: 0.15, supply: { start: 62, end: 286, cap: 19.77 }, upwInitial: 1557 } },
+  { id: 'scrubberSqueeze', name: 'Scrubber squeeze', category: 'allocation', publicBlurb: 'Supply falls to 15 L/min: exhaust scrubbers, production and cooling all need water.',
+    judgeNote: 'No fault. Supply cap 15.2 L/min from minute 127 to 355. The scrubbers have a hard 15 L/min minimum.',
+    opts: { seed: 7040, fault: { type: 'none' }, noise: { meter: 0.3658 }, slack: 16, lockedFrac: 0.15, supply: { start: 127, end: 355, cap: 15.24 }, upwInitial: 1419 } },
 ];
 
 export function presetById(id) { return PRESETS.find(p => p.id === id) || null; }
@@ -103,3 +111,35 @@ export function stressScenario(seed, overrides = {}) {
     ...overrides,
   });
 }
+
+/**
+ * V4 shortage-scenario generator (own random stream). Every scenario has a
+ * fresh-water restriction long and deep enough that lots can be starved unless
+ * they are held. About 15 % are severe (cap below what the scrubber minimum and
+ * running production need), so physically infeasible shortages are exercised.
+ * Half the scenarios also carry a single fault, to check that allocation does not
+ * harm diagnosis.
+ */
+export function shortageScenario(seed, overrides = {}) {
+  const r = seqRng(seed, S.SHORTAGE);
+  const U = (a, b) => a + (b - a) * r();
+  const severe = r() < 0.15;
+  const cap = severe ? U(6, 20) : U(SHORTAGE_RANGES.capLo, SHORTAGE_RANGES.capHi);
+  const start = Math.floor(U(20, 150));
+  const end = Math.min(358, start + Math.floor(U(SHORTAGE_RANGES.durLo, SHORTAGE_RANGES.durHi)));
+  const onset = 30 + Math.floor(r() * 90);
+  const u = r();
+  let fault = { type: 'none' };
+  if (u < 0.25) fault = { type: 'tool', target: Math.floor(r() * NT), magnitude: U(1.5, 6), onset };
+  else if (u < 0.4) fault = { type: 'leak', target: Math.floor(r() * NZ), magnitude: U(1.5, 6), onset };
+  else if (u < 0.5) fault = { type: 'bias', magnitude: (r() < 0.5 ? -1 : 1) * U(0.03, 0.1), onset };
+  return makeScenario({
+    seed, fault, noise: { meter: U(0.25, 0.7) },
+    slack: Math.floor(U(8, 20)), lockedFrac: 0.15,
+    supply: { start, end, cap },
+    upwInitial: Math.floor(U(SHORTAGE_RANGES.upwLo, SHORTAGE_RANGES.upwHi)),
+    ...overrides,
+  });
+}
+/** Generator ranges (fixed by calibration on development seeds 7000–7099 only; see docs/v4/PREREGISTRATION.md). */
+export const SHORTAGE_RANGES = { capLo: 15, capHi: 45, durLo: 120, durHi: 300, upwLo: 800, upwHi: 2500 };

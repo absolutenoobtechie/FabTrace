@@ -12,7 +12,8 @@ export class Episode {
   /**
    * @param scn scenario from makeScenario()
    * @param policy key of POLICIES
-   * @param opts { approval: 'auto'|'interactive', options: controller ablation flags }
+   * @param opts { approval: 'auto'|'interactive', options: controller ablation flags,
+   *              allocation: 'v3-rule' (default) | 'optimized' | evaluation ablations }
    */
   constructor(scn, policy = 'active', opts = {}) {
     this.scn = scn;
@@ -20,6 +21,7 @@ export class Episode {
     this.plant = new Plant(scn);
     this.ctrl = new Controller({
       policy, horizon: scn.horizon, policySeed: scn.seed, approval: opts.approval, options: opts.options,
+      allocation: opts.allocation,
       // Datasheet noise (the plant's true noise may differ, see scn.realism.noiseScale)
       // and the public flush procedure are legitimate prior knowledge.
       sensors: { meter: scn.noise.meter, level: scn.noise.level, makeup: scn.noise.makeup },

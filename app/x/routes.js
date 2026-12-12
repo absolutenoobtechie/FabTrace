@@ -1,5 +1,6 @@
 // Discover, Challenge and Validate routes.
 import { esc, finite, num, whole } from './plain.js';
+import { modeSwitch } from './v4.js';
 
 const ICON = {
   wafer: '<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="44" class="i-fill"/><path d="M60 16 V104 M16 60 H104 M29 29 L91 91 M91 29 L29 91" class="i-grid"/><path d="M34 88 h52" class="i-ink"/><g class="i-drops"><path d="M40 8 q4 7 0 10 q-4 -3 0 -10Z"/><path d="M60 2 q4 7 0 10 q-4 -3 0 -10Z"/><path d="M80 8 q4 7 0 10 q-4 -3 0 -10Z"/></g></svg>',
@@ -179,7 +180,8 @@ export function renderChallenge(root, api) {
   ${scenarios.length ? '' : '<p class="empty-note">Connecting to the engine catalogue…</p>'}
   ${flagship ? flagshipMarkup(flagship) : ''}
   ${rows.length ? `<section class="cf-list" aria-label="Additional case files">${rows.map(rowMarkup).join('')}</section>` : ''}
-  ${frozen ? toughMarkup(frozen) : ''}`;
+  ${frozen ? toughMarkup(frozen) : ''}
+  ${api.state().allocationModes?.length ? `<section class="ch-group ch-alloc"><h2>Allocation mode</h2><p class="ch-sub">Default is V3 priority; V4 constrained allocation is opt-in under supply restriction.</p>${modeSwitch(api.state().allocationModes, api.state().snap?.session?.allocation || api.state().allocMode)}</section>` : ''}`;
 
   root.querySelectorAll('[data-launch]').forEach(button => {
     button.addEventListener('click', () => {
@@ -205,7 +207,7 @@ export function renderValidate(root, api, { v3Rows, percentValue }) {
     <section class="va-block va-bench"><h2><span>B</span>Stored benchmark <small>simulated</small></h2>
       ${active ? `<div class="va-stats"><div><b>${percentValue(active.correctRate)}</b><span>correct on fresh stress set${esc(ci)}</span></div><div><b>${whole(active.falseIdentification)}</b><span>false identifications</span></div><div><b>${whole(active.unnecessaryInterventions)}</b><span>unnecessary maintenance</span></div>${v2 ? `<div><b>${percentValue(v2.correctRate)}</b><span>frozen V2 baseline</span></div>` : ''}</div>` : `<p>${s.evidenceError ? `Stored evidence could not be loaded: ${esc(s.evidenceError)}` : 'Loading stored evidence…'}</p>`}
       <div class="va-actions"><button type="button" class="btn-ghost" data-intent="evidence">Full benchmark evidence</button></div></section>
-    <section class="va-block"><h2><span>C</span>Method &amp; boundaries</h2><ul><li>CUSUM detection + Bayesian comparison across 11 hypotheses, with constrained schedule-shift experiments and operator approval.</li><li>Synthetic 6-station, 3-bay model; station flows are estimates and water quality is grade-level only (UPW vs. utility reclaim).</li><li>Shortage handling uses a strict-priority allocator; multi-fault scenarios can end in honest abstention.</li></ul><div class="va-actions"><button type="button" class="btn-ghost" data-intent="method">How it works</button></div></section>
+    <section class="va-block"><h2><span>C</span>Method &amp; boundaries</h2><ul><li>CUSUM detection + Bayesian comparison across 11 hypotheses, with constrained schedule-shift experiments and operator approval.</li><li>Synthetic 6-station, 3-bay model; station flows are estimates and water quality is grade separation (ultrapure vs utility), not a chemical model.</li><li>Shortage allocation: V3 priority rule is default; opt-in V4 constrained allocation removes preventable scrubber violations at a cost of lateness and fewer completed lots.</li></ul><div class="va-actions"><button type="button" class="btn-ghost" data-intent="method">How it works</button></div></section>
     <section class="va-block va-judge"><h2><span>D</span>Judge verification</h2><p>The controller never sees the hidden fault. Open Judge view to reveal simulator truth for the current run and compare policies.</p><div class="va-actions"><button type="button" class="btn-primary" data-intent="judge">${s.truth ? 'Open Judge view' : 'Go to sealed Judge view'}</button></div></section>
   </div>`;
   bindIntents(root, api);

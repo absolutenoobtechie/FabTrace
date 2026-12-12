@@ -3,6 +3,8 @@ import { drawProbabilityChart, drawSignalChart, previewSvg, renderFactory as ren
 import { createEntrance3D, createFactory3D } from './v3-3d.js';
 import { createExperience } from './x/experience.js';
 import { createEntrance } from './x/entrance.js';
+import { createSplit } from './x/split.js';
+import { allocationComparison, allocationPanel, modeLabel, v4EvidenceSection } from './x/v4.js';
 import { renderDiscover as renderDiscoverRoute, renderChallenge as renderChallengeRoute, renderValidate as renderValidateRoute } from './x/routes.js';
 import { benchmarkRows, comparisonRows, displayValue, frontierMatrix, headerPipe, labelText, percentValue, phaseLabel, phaseTone, recoverySummary, storyProgress, storyPrompt, v3BenchmarkRows, v3PairedLoss, wholeValue } from './v3-model.js';
 
@@ -11,18 +13,20 @@ const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&a
 const finite = value => Number.isFinite(value);
 const fmt = (value, digits = 1, suffix = '') => finite(value) ? `${value.toLocaleString(undefined, { maximumFractionDigits: digits, minimumFractionDigits: digits })}${suffix}` : '—';
 const whole = (value, suffix = '') => finite(value) ? `${Math.round(value).toLocaleString()}${suffix}` : '—';
-const routeNames = new Set(['entrance', 'investigate', 'evidence', 'method', 'judge', 'discover', 'challenge', 'validate']);
+const routeNames = new Set(['entrance', 'investigate', 'evidence', 'method', 'judge', 'discover', 'challenge', 'validate', 'compare']);
 const ROUTE_ALIASES = { operate: 'investigate' };
 const hashFor = view => view === 'investigate' ? 'operate' : view;
 const routeFromHash = () => { const key = ROUTE_ALIASES[location.hash.slice(1)] || location.hash.slice(1); return routeNames.has(key) ? key : 'entrance'; };
 const SIMULATION_NOTE = 'All benchmark values are simulations. They are not measurements from an operating semiconductor factory and do not guarantee future site savings.';
 const STORE_KEY = 'fabtrace.session.v1';
+const ALLOC_KEY = 'fabtrace.allocation';
 const storage = { get(key) { try { return JSON.parse(sessionStorage.getItem(key)); } catch { return null; } }, set(key, value) { try { sessionStorage.setItem(key, JSON.stringify(value)); } catch { /* private mode: session is simply not restored */ } } };
 
 const state = {
   engine: null, worker: null, topology: null, scenarios: [], policies: [], session: null, snap: null,
   events: [], eventSeqs: new Set(), lastEventSeq: 0, epoch: 0, busy: false, playing: false, playBusy: false, playTimer: null,
   speed: 3, pauseOnDecision: true, view: routeFromHash(), selectedNode: 'HEADER', truth: null, results: null, comparison: null,
+  version: null, allocationModes: [], allocMode: 'v3-rule', allocationComparison: null, evidenceV4: null, evidenceV4Error: null,
   comparePolicy: 'passive', evidenceV2: null, evidenceV3: null, evidenceError: null, lastAction: '', initialized: false, detailMode: storage.get('fabtrace.mode') === 'engineering' ? 'engineering' : 'experience', dim: storage.get('fabtrace.dim') === '2d' ? '2d' : '3d', dim3dUnavailable: false, signalTechnical: false, commands: [], restoring: false,
 };
 
@@ -61,9 +65,9 @@ function setBusy(value) {
 }
 
 function resetTransientState() {
-  state.snap = null; state.truth = null; state.results = null; state.comparison = null; state.lastEventSeq = 0;
+  state.snap = null; state.truth = null; state.results = null; state.comparison = null; state.allocationComparison = null; state.lastEventSeq = 0;
   state.events = []; state.eventSeqs = new Set(); state.lastAction = '';
-  $('truthButton').setAttribute('aria-pressed', 'false'); $('truthLabel').textContent = 'Truth sealed';
+  $('truthButton').setAttribute('aria-pressed', 'false'); $('truthLabel').textContent = 'Truth sealed'; $('truthButton').title = 'Hidden fault status. Opens the Judge view; revealing needs a second, explicit click.';
 }
 
 async function init() {
@@ -74,14 +78,22 @@ async function init() {
     state.engine = new EngineClient(state.worker);
     const version = await state.engine.version();
     if (!String(version).startsWith('2.')) throw new Error(`Unsupported engine contract ${version}`);
+    state.version = String(version);
     [state.topology, state.scenarios, state.policies] = await Promise.all([state.engine.getTopology(), state.engine.listScenarios(), state.engine.listPolicies()]);
+    // V4 (2.2.0) feature detection: older engines have no allocation modes; the V3 rule then runs as before.
+    state.allocationModes = await state.engine.listAllocationModes().catch(() => []);
+    const defaultMode = state.allocationModes.find(mode => mode.default)?.id || 'v3-rule';
+    const savedMode = storage.get(ALLOC_KEY);
+    state.allocMode = state.allocationModes.some(mode => mode.id === savedMode) ? savedMode : defaultMode;
     populateScenarioDialog();
     state.initialized = true;
     $('entranceStatus').innerHTML = '<i></i>Simulation ready';
     if (state.view === 'challenge') renderChallenge();
     if (state.view === 'validate') renderValidate();
+    if (state.view === 'compare') split?.enter();
     const saved = storage.get(STORE_KEY);
     const known = saved && state.scenarios.some(item => item.id === saved.scenario);
+    if (known && saved.allocation && state.allocationModes.some(mode => mode.id === saved.allocation)) state.allocMode = saved.allocation;
     await startSession(known ? saved.scenario : 'twins', known ? saved : null);
   } catch (error) {
     setRuntime(`Could not start the simulation: ${error.message}`, true);
@@ -104,7 +116,9 @@ async function startSession(scenarioId, restore = null) {
   if (oldSession) await oldSession.close().catch(() => {});
   if (token !== state.epoch) return;
   try {
-    const session = await state.engine.createSession({ scenario: { preset: scenarioId }, policy: 'active', approval: 'interactive' });
+    const config = { scenario: { preset: scenarioId }, policy: 'active', approval: 'interactive' };
+    if (state.allocationModes.length) config.allocation = state.allocMode; // V4: explicit mode, V3 rule by default
+    const session = await state.engine.createSession(config);
     if (token !== state.epoch) { await session.close().catch(() => {}); return; }
     state.session = session;
     state.commands = [];
@@ -136,9 +150,24 @@ async function replaySession(session, saved, token) {
   } finally { state.restoring = false; }
 }
 
+async function setAllocationMode(mode) {
+  if (!state.allocationModes.some(item => item.id === mode) || state.busy) return;
+  if (mode === state.allocMode && state.snap?.session?.allocation === mode) return;
+  state.allocMode = mode;
+  storage.set(ALLOC_KEY, mode);
+  const id = state.snap?.session?.scenario?.id || 'twins';
+  await startSession(id);
+  showToast(`${modeLabel(state.allocationModes, mode)}: case restarted at minute 0.`);
+  if (state.view === 'challenge') renderChallenge();
+}
+document.addEventListener('click', event => {
+  const button = event.target.closest('[data-alloc-mode]');
+  if (button) { event.preventDefault(); setAllocationMode(button.dataset.allocMode); }
+});
+
 function saveSession() {
   if (!state.snap || state.restoring) return;
-  storage.set(STORE_KEY, { scenario: state.snap.session?.scenario?.id, t: state.snap.clock.t, commands: state.commands });
+  storage.set(STORE_KEY, { scenario: state.snap.session?.scenario?.id, allocation: state.snap.session?.allocation || null, t: state.snap.clock.t, commands: state.commands });
 }
 
 async function refresh(token = state.epoch) {
@@ -253,8 +282,18 @@ async function revealTruth() {
     return truth;
   });
   if (result && token === state.epoch) {
-    $('truthButton').setAttribute('aria-pressed', 'true'); $('truthLabel').textContent = 'Truth revealed'; setView('judge');
+    $('truthButton').setAttribute('aria-pressed', 'true'); const revealedFor = state.snap?.session?.scenario?.name || 'this case'; $('truthLabel').textContent = `Revealed: ${revealedFor}`; $('truthButton').title = `Simulator truth is revealed for "${revealedFor}" only. Starting or restarting a case seals it again.`; setView('judge');
   }
+}
+
+async function runAllocationComparison() {
+  if (!state.truth || !state.session || state.busy || !state.session.compareAllocation) return;
+  const result = await operatorCall('Running this case under both allocation modes…', async session => {
+    const comparison = await session.compareAllocation();
+    state.allocationComparison = comparison;
+    return comparison;
+  });
+  if (result) setRuntime('Allocation comparison ready — simulated, truth-based evaluation.');
 }
 
 async function runComparison() {
@@ -294,6 +333,7 @@ let entrance = null;
 let entrance3d = null;
 let factory3d = null;
 let experience = null;
+let split = null;
 
 function setDim(dim) {
   if (dim !== '3d' && dim !== '2d') return;
@@ -363,7 +403,10 @@ function setView(view, { updateHash = true } = {}) {
   });
   document.querySelectorAll('.validate-nav .nav-button').forEach(button => button.classList.toggle('is-active', button.dataset.view === view));
   document.querySelector('.validate-nav').hidden = !VALIDATE_VIEWS.has(view);
-  for (const key of ['investigate', 'evidence', 'method', 'judge', 'discover', 'challenge', 'validate']) $(`view-${key}`).hidden = key !== view;
+  for (const key of ['investigate', 'evidence', 'method', 'judge', 'discover', 'challenge', 'validate', 'compare']) $(`view-${key}`).hidden = key !== view;
+  // With vs Without runs its own two sessions; pause them when leaving, and pause the Operate case while comparing.
+  if (previous === 'compare' && view !== 'compare') split?.leave();
+  if (view === 'compare') { if (state.playing) clearPlayback(); if (!splitStoryRequested) split?.enter(); splitStoryRequested = false; }
   // Real history entries so the browser Back button walks back through the experience.
   if (updateHash && location.hash.slice(1) !== hashFor(view)) history.pushState(null, '', `#${hashFor(view)}`);
   if (view === 'evidence') loadEvidence();
@@ -392,8 +435,16 @@ function applyMode() {
   document.querySelectorAll('[data-mode-set]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.modeSet === state.detailMode)));
 }
 
+let splitStoryRequested = false;
+function playStory() {
+  splitStoryRequested = true;
+  setView('compare');
+  split?.enter({ story: true });
+}
+
 function enterExperience(intent) {
   if (intent === 'entrance') { setView('entrance'); return; }
+  if (intent === 'story') { playStory(); return; }
   if (intent === 'operate') { setView('investigate'); return; }
   setView(intent);
 }
@@ -425,7 +476,22 @@ function bindIntentButtons(root) {
   root.querySelectorAll('[data-intent]').forEach(button => button.addEventListener('click', () => enterExperience(button.dataset.intent)));
 }
 
+let v4EvidencePromise = null;
+function loadEvidenceV4() {
+  if (v4EvidencePromise) return v4EvidencePromise;
+  v4EvidencePromise = (async () => {
+    try {
+      const get = async file => { const response = await fetch(file, { cache: 'no-store' }); if (!response.ok) throw new Error(`${file} HTTP ${response.status}`); return response.json(); };
+      const [shortage, steptest] = await Promise.all([get('evidence/evidence-v4-shortage.json'), get('evidence/evidence-v4-steptest.json')]);
+      state.evidenceV4 = { shortage, steptest };
+    } catch (error) { state.evidenceV4Error = error.message; }
+    if (state.view === 'evidence') renderEvidence();
+  })();
+  return v4EvidencePromise;
+}
+
 async function loadEvidence() {
+  loadEvidenceV4();
   if ((state.evidenceV2 && state.evidenceV3) || state.evidenceError) { renderEvidence(); return; }
   try {
     const [v2Response, v3Response] = await Promise.all([
@@ -658,6 +724,7 @@ function renderAllocation(snapshot) {
   const reclaimTank = tanks.find(tank => tank.id === 'RECLAIM_TANK');
   const status = allocation.upwLimited ? 'process-grade supply is limited' : 'process-grade supply is available';
   root.innerHTML = `<div class="allocation-intro"><div><span class="eyebrow">LIVE WATER ALLOCATION</span><strong>${esc(status)}</strong><small>Engine allocation only · reclaim is utility-grade and cannot silently replace ultrapure water.</small></div><span class="allocation-boundary">process-grade boundary protected</span></div><div class="allocation-flow"><span class="allocation-node fresh"><b>${fmt(supply.freshAllowanceLpm, 1, ' L/min')}</b><small>fresh allowance</small></span><i class="allocation-arrow">→</i><span class="allocation-node upw"><b>${whole(upwTank?.levelL, ' L')}</b><small>ultrapure tank</small></span><i class="allocation-arrow">→</i><span class="allocation-node demand"><b>${fmt(allocation.upwProductionLpm, 1, ' L/min')}</b><small>process draw</small></span><i class="allocation-arrow">→</i><span class="allocation-node reclaim"><b>${whole(reclaimTank?.levelL, ' L')}</b><small>reclaim tank</small></span><i class="allocation-arrow">→</i><span class="allocation-node utility"><b>${fmt(allocation.utilityFromReclaimLpm, 1, ' L/min')}</b><small>utility coverage</small></span></div><div class="allocation-foot"><span>${fmt(allocation.utilityFromFreshLpm, 1, ' L/min')} utility from fresh water</span><span>${fmt(allocation.utilityShortLpm, 1, ' L/min')} utility shortfall</span><span>${fmt(allocation.productionCapLpm, 1, ' L/min')} production cap</span></div>`;
+  root.insertAdjacentHTML('beforeend', allocationPanel(snapshot, { modes: state.allocationModes, current: snapshot.session?.allocation || state.allocMode }));
 }
 
 function renderTechnical(snapshot) {
@@ -697,7 +764,8 @@ function renderJudge() {
   const recovery = (metrics.recoveryVerdicts || []).join(', ') || 'none recorded';
   const policyOptions = state.policies.filter(policy => !['active', 'unmonitored'].includes(policy.id)).map(policy => `<option value="${esc(policy.id)}">${esc(policy.label)}</option>`).join('');
   const rows = comparison ? comparisonRows(comparison, state.comparePolicy) : [];
-  root.innerHTML = `<div class="secondary-intro"><div><div class="eyebrow">JUDGE VIEW / TRUTH REVEALED</div><h1>What the simulated plant was doing.</h1><p>The following fields were never given to the controller. Every result is simulated; money uses illustrative placeholder prices. This is evaluation, not real-fab validation.</p></div><div class="meta-note">scenario<br><strong>${esc(state.snap?.session?.scenario?.name)}</strong><br>contract ${esc(state.snap?.contractVersion)}</div></div><div class="truth-grid"><section class="truth-section"><h3>Hidden components</h3><div class="truth-components">${(truth.components || []).map(component => `<div class="truth-component"><b>${esc(component.target)}</b><span>${esc(component.type)} · ${esc(component.profile || 'step')}</span><small>${fmt(component.magnitude, component.unit === 'fraction' ? 3 : 1)} ${esc(component.unit)} · onset t=${esc(component.onset)}</small></div>`).join('') || '<div class="empty-state">No hidden component returned.</div>'}</div><p class="small-copy">This panel is intentionally unavailable until the explicit reveal.</p></section><section class="truth-section"><h3>Truth ledger / simulated</h3><div class="ledger-grid">${[['avoidableLossL', 'avoidable loss'], ['leakL', 'leak'], ['toolExcessL', 'tool excess'], ['diagnosticFlushL', 'diagnostic flush'], ['maintenanceFlushL', 'maintenance flush'], ['utilityShortL', 'utility short']].map(([key, label]) => `<div class="ledger-cell"><strong>${whole(ledger[key], ' L')}</strong><span>${label}</span></div>`).join('')}</div><p class="small-copy">These are simulator truth fields, separate from the operator’s measurement-based estimates.</p></section><section class="truth-section"><h3>FABTRACE run outcome / simulated</h3><table class="judge-table"><tbody>${[['outcome', metrics.outcome], ['identified cause', metrics.identified || '—'], ['avoidable loss', whole(metrics.avoidableLoss, ' L')], ['diagnostic water', whole(metrics.diagnosticWater, ' L')], ['maintenance water', whole(metrics.maintenanceWater, ' L')], ['recovery verdicts', recovery], ['production delay', whole(metrics.delayMinutes, ' min')], ['constraint violations', metrics.violations]].map(([key, value]) => `<tr><th>${esc(key)}</th><td>${esc(value)}</td></tr>`).join('')}</tbody></table></section><section class="truth-section"><h3>Paired policy comparison</h3><div class="compare-controls"><label for="comparePolicy">Compare active FABTRACE with</label><select id="comparePolicy">${policyOptions}</select><button id="compareButton" type="button">Run comparison</button></div><p class="compare-status">Same scenario, same hidden fault and same noise stream. Comparison runs are auto-approved for like-for-like evaluation.</p><div id="compareOutput">${comparison ? `<table class="judge-table"><thead><tr><th>Measure</th><th>FABTRACE active</th><th>${esc(other?.label || 'comparison')}</th></tr></thead><tbody>${rows.map(row => `<tr>${row.map((cell, index) => index === 0 ? `<th>${esc(cell)}</th>` : `<td>${esc(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table><div class="compare-chart"><canvas id="lossChart" aria-label="Cumulative simulated loss comparison"></canvas></div><p class="small-copy">${esc(other?.versusReference?.caveat || 'Simulation estimate; not a verified saving.')}</p></div>` : '<div class="empty-state">No paired replay requested yet.</div>'}</div></section></div>`;
+  root.innerHTML = `<div class="secondary-intro"><div><div class="eyebrow">JUDGE VIEW / TRUTH REVEALED</div><h1>What the simulated plant was doing.</h1><p>The following fields were never given to the controller. Every result is simulated; money uses illustrative placeholder prices. This is evaluation, not real-fab validation.</p></div><div class="meta-note">scenario<br><strong>${esc(state.snap?.session?.scenario?.name)}</strong><br>contract ${esc(state.snap?.contractVersion)}</div></div><div class="truth-grid"><section class="truth-section"><h3>Hidden components</h3><div class="truth-components">${(truth.components || []).map(component => `<div class="truth-component"><b>${esc(component.target)}</b><span>${esc(component.type)} · ${esc(component.profile || 'step')}</span><small>${fmt(component.magnitude, component.unit === 'fraction' ? 3 : 1)} ${esc(component.unit)} · onset t=${esc(component.onset)}</small></div>`).join('') || '<div class="empty-state">No hidden component returned.</div>'}</div><p class="small-copy">This panel is intentionally unavailable until the explicit reveal.</p></section><section class="truth-section"><h3>Truth ledger / simulated</h3><div class="ledger-grid">${[['avoidableLossL', 'avoidable loss'], ['leakL', 'leak'], ['toolExcessL', 'tool excess'], ['diagnosticFlushL', 'diagnostic flush'], ['maintenanceFlushL', 'maintenance flush'], ['utilityShortL', 'utility short']].map(([key, label]) => `<div class="ledger-cell"><strong>${whole(ledger[key], ' L')}</strong><span>${label}</span></div>`).join('')}</div><p class="small-copy">These are simulator truth fields, separate from the operator’s measurement-based estimates.</p></section><section class="truth-section"><h3>FABTRACE run outcome / simulated</h3><table class="judge-table"><tbody>${[['outcome', metrics.outcome], ['identified cause', metrics.identified || '—'], ['avoidable loss', whole(metrics.avoidableLoss, ' L')], ['diagnostic water', whole(metrics.diagnosticWater, ' L')], ['maintenance water', whole(metrics.maintenanceWater, ' L')], ['recovery verdicts', recovery], ['production delay', whole(metrics.delayMinutes, ' min')], ['constraint violations', metrics.violations]].map(([key, value]) => `<tr><th>${esc(key)}</th><td>${esc(value)}</td></tr>`).join('')}</tbody></table></section><section class="truth-section"><h3>Paired policy comparison</h3><div class="compare-controls"><label for="comparePolicy">Compare active FABTRACE with</label><select id="comparePolicy">${policyOptions}</select><button id="compareButton" type="button">Run comparison</button></div><p class="compare-status">Same scenario, same hidden fault and same noise stream. Comparison runs are auto-approved for like-for-like evaluation.</p><div id="compareOutput">${comparison ? `<table class="judge-table"><thead><tr><th>Measure</th><th>FABTRACE active</th><th>${esc(other?.label || 'comparison')}</th></tr></thead><tbody>${rows.map(row => `<tr>${row.map((cell, index) => index === 0 ? `<th>${esc(cell)}</th>` : `<td>${esc(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table><div class="compare-chart"><canvas id="lossChart" aria-label="Cumulative simulated loss comparison"></canvas></div><p class="small-copy">${esc(other?.versusReference?.caveat || 'Simulation estimate; not a verified saving.')}</p></div>` : '<div class="empty-state">No paired replay requested yet.</div>'}</div></section>${state.allocationModes.length ? `<section class="truth-section v4-judge"><h3>Water allocation modes / simulated</h3><p class="compare-status">This session runs <b>${esc(modeLabel(state.allocationModes, state.snap?.session?.allocation))}</b>. The comparison replays this case to the end under the V3 rule and the V4 constrained allocation, auto-approved. Protection gains and operational costs are shown together.</p><div class="compare-controls"><button id="allocCompareButton" type="button">Compare allocation modes</button></div><div id="allocCompareOutput">${state.allocationComparison ? allocationComparison(state.allocationComparison) : '<div class="empty-state">No allocation comparison requested yet. Without a supply restriction both columns are identical.</div>'}</div></section>` : ''}</div>`;
+  if ($('allocCompareButton')) $('allocCompareButton').onclick = runAllocationComparison;
   $('comparePolicy').value = state.comparePolicy; $('comparePolicy').onchange = event => { state.comparePolicy = event.target.value; renderJudge(); }; $('compareButton').onclick = runComparison;
   if (comparison) window.requestAnimationFrame(() => drawLossChart($('lossChart'), comparison, state.comparePolicy));
 }
@@ -742,6 +810,7 @@ function renderEvidence() {
   const stressRows = [v3Active, v3NoFab, v3V2].filter(row => row.id);
   const standardRows = [v3StandardActive, v3Standard.find(row => row.id === 'unmonitored') || {}, v3StandardV2].filter(row => row.id);
   root.innerHTML = `<div class="secondary-intro"><div><div class="eyebrow">EVIDENCE / STORED SIMULATIONS</div><h1>Performance with the caveats attached.</h1><p>Results from 300 paired simulated runs (150 standard, 150 stressed). These are simulation benchmarks, not real-factory measurements.</p></div></div><div class="metric-band"><div class="band-cell"><span>Stress accuracy</span><strong>${intervalText(v3Active.correctRate, v3Active.correctCI)}</strong><small>${esc(totalStress)}-run stress suite</small></div><div class="band-cell"><span>False identifications</span><strong>${whole(v3Active.falseIdentification, ' runs')}</strong><small>healthy-run checks</small></div><div class="band-cell"><span>Water saved vs No FABTRACE</span><strong>${esc(noFabSaved)}</strong><small>${esc(noFabCI)}</small></div><div class="band-cell"><span>Avg. production delay</span><strong>${whole(v3Active.meanDelayMinutes, ' min')}</strong><small>${whole(v3Active.meanDiagnosticWater, ' L')} diagnostic water / run</small></div></div><div class="secondary-grid"><section class="secondary-section"><div class="eyebrow">STANDARD SUITE</div><h2>Clean cases</h2><p class="plain-note">${esc((v3StandardActive.faulty || 0) + (v3StandardActive.normal || 0))} stored simulations.</p><table class="evidence-table"><thead><tr><th>Policy</th><th>Correct</th><th>Unresolved</th><th>Mean loss</th></tr></thead><tbody>${standardRows.map(row => `<tr class="${row.id === 'active' ? 'active-row' : ''}"><td>${esc(v3PolicyLabel(row.id))}</td><td>${intervalText(row.correctRate, row.correctCI)}</td><td>${whole(row.unresolved, ' runs')}</td><td>${whole(row.meanAvoidableLoss, ' L')}</td></tr>`).join('')}</tbody></table></section><section class="secondary-section"><div class="eyebrow">STRESS SUITE</div><h2>Noisy, intermittent &amp; rationed cases</h2><p class="plain-note">${esc(totalStress)} stressed simulations with lot variation, dropouts, and supply limits.</p><table class="evidence-table"><thead><tr><th>Policy</th><th>Correct</th><th>False ID</th><th>Needless maintenance</th><th>Mean loss</th></tr></thead><tbody>${stressRows.map(row => `<tr class="${row.id === 'active' ? 'active-row' : ''}"><td>${esc(v3PolicyLabel(row.id))}</td><td>${intervalText(row.correctRate, row.correctCI)}</td><td>${whole(row.falseIdentification, ' runs')}</td><td>${whole(row.unnecessaryInterventions, ' jobs')}</td><td>${whole(row.meanAvoidableLoss, ' L')}</td></tr>`).join('')}</tbody></table></section><section class="secondary-section full"><div class="callout">FABTRACE still leaves ${esc(v3Active.unresolved ?? '—')} stressed runs unresolved, includes ${esc(v3Active.wrongAll ?? '—')} wrong identifications across all named components, and finds ${esc(v3Active.multiComponentsFound ?? '—')} of ${esc(v3Active.multiComponents ?? '—')} multi-fault components. These are limitations, not hidden successes.</div><details class="technical-details"><summary>Technical appendix: detectability frontier &amp; historical baseline</summary><div style="margin-top:14px"><p class="plain-note">Preserved held-out detectability frontier (each cell is correct / total runs for a fault size and meter-noise pair):</p><table class="frontier-table"><thead><tr><th>Fault size / noise</th>${(v2FrontierData.noises || []).map(noise => `<th>${fmt(noise, 1)} L/min</th>`).join('')}</tr></thead><tbody>${v2Frontier.map((row, rowIndex) => `<tr><th>${fmt(v2FrontierData.magnitudes[rowIndex], 1)} L/min</th>${row.map(cell => { const ratio = finite(cell.n) && cell.n > 0 ? cell.correct / cell.n : 0; const strength = ratio >= .8 ? 'strong' : ratio >= .45 ? 'medium' : ratio > 0 ? 'weak' : 'none'; return `<td data-strength="${strength}" title="${esc(cell.correct)} correct, ${esc(cell.uncertain)} uncertain, ${esc(cell.missed)} missed out of ${esc(cell.n)}">${esc(cell.correct)} / ${esc(cell.n)}</td>`; }).join('')}</tr>`).join('')}</tbody></table><p class="plain-note" style="margin-top:18px">Historical V2 held-out benchmark reference (<code>app/data/evidence.json</code>):</p><table class="evidence-table"><thead><tr><th>Policy</th><th>Correct</th><th>Unresolved</th><th>Mean loss</th></tr></thead><tbody>${v2Standard.map(row => `<tr><td>${esc(row.label || row.id)}</td><td>${percentValue(row.correctRate)}</td><td>${percentValue(row.abstainRate)}</td><td>${whole(row.meanAvoidableLoss, ' L')}</td></tr>`).join('')}</tbody></table></div></details></section></div>`;
+  if (state.evidenceV4) root.insertAdjacentHTML('beforeend', `<div class="secondary-grid">${v4EvidenceSection(state.evidenceV4.shortage, state.evidenceV4.steptest)}</div>`);
   root.insertAdjacentHTML('beforeend', `<p class="simulation-note">${SIMULATION_NOTE}</p>`);
 }
 
@@ -751,7 +820,7 @@ function renderMethod() {
   const plant = state.snap?.plant || {};
   const allocation = plant.allocation || {};
   const supply = plant.supply || {};
-  $('methodContent').insertAdjacentHTML('beforeend', `<div class="method-columns method-columns-extra"><section class="method-section"><h3>Why this water matters</h3><p>The simulated semiconductor process needs ultrapure water at its process-grade boundary. FABTRACE protects that loop while showing when reclaimed water can cover utility demand instead.</p></section><section class="method-section"><h3>Allocation in this live case</h3><p>${fmt(allocation.upwProductionLpm, 1, ' L/min')} is allocated to process demand, with ${fmt(allocation.utilityFromReclaimLpm, 1, ' L/min')} of utility demand covered from reclaim and ${fmt(allocation.utilityShortLpm, 1, ' L/min')} utility shortfall. Fresh allowance is ${fmt(supply.freshAllowanceLpm, 1, ' L/min')}; these values are from the engine snapshot, not a frontend estimate.</p></section><section class="method-section"><h3>Small glossary</h3><dl class="term-list"><dt>UPW</dt><dd>Ultrapure water used at the process-grade boundary.</dd><dt>Lot</dt><dd>A production batch with a permitted schedule window.</dd><dt>Reclaim</dt><dd>Recovered water available for utility use, not a silent substitute for UPW.</dd><dt>σ / nats</dt><dd>Engine measures of separation and information gain, not certainty.</dd><dt>Credible set</dt><dd>Possible causes that remain plausible enough to keep investigating.</dd></dl></section></div>`);
+  $('methodContent').insertAdjacentHTML('beforeend', `<div class="method-columns method-columns-extra"><section class="method-section"><h3>Why this water matters</h3><p>The simulated semiconductor process needs ultrapure water at its process-grade boundary. FABTRACE protects that loop while showing when reclaimed water can cover utility demand instead.</p></section><section class="method-section"><h3>Allocation in this live case</h3><p>${!plant.allocation ? 'Waiting for the first live reading from the engine. These values appear once the simulation has taken its first minute; nothing is estimated by the page.' : ''}${!plant.allocation ? '' : `${fmt(allocation.upwProductionLpm, 1, ' L/min')} is allocated to process demand, with ${fmt(allocation.utilityFromReclaimLpm, 1, ' L/min')} of utility demand covered from reclaim and ${fmt(allocation.utilityShortLpm, 1, ' L/min')} utility shortfall. Fresh allowance is ${fmt(supply.freshAllowanceLpm, 1, ' L/min')}; these values are from the engine snapshot, not a frontend estimate.`}</p></section><section class="method-section"><h3>Small glossary</h3><dl class="term-list"><dt>UPW</dt><dd>Ultrapure water used at the process-grade boundary.</dd><dt>Lot</dt><dd>A production batch with a permitted schedule window.</dd><dt>Reclaim</dt><dd>Recovered water available for utility use, not a silent substitute for UPW.</dd><dt>σ / nats</dt><dd>Engine measures of separation and information gain, not certainty.</dd><dt>Credible set</dt><dd>Possible causes that remain plausible enough to keep investigating.</dd></dl></section></div>`);
 }
 
 document.querySelectorAll('.nav-button').forEach(button => button.addEventListener('click', () => setView(button.dataset.view)));
@@ -806,11 +875,17 @@ experience = createExperience($('experienceMode'), {
   setMode: mode => setMode(mode),
   setSpeed: value => setSpeed(value),
   on3dFallback: () => handle3dFallback(),
+  playStory: () => playStory(),
 });
 factory3d = createFactory3D({
   host: $('factory3dHost'),
   onSelect: id => { state.selectedNode = id; render(); },
   onFallback: () => handle3dFallback(),
+});
+split = createSplit($('compareContent'), {
+  engine: () => (state.initialized ? state.engine : null),
+  scenarios: () => state.scenarios,
+  allocation: () => (state.allocationModes.length ? state.allocMode : null),
 });
 try {
   const onEntranceHover = id => document.querySelectorAll('.ent-menu [data-hover]').forEach(button => button.classList.toggle('is-hover', button.dataset.hover === id));

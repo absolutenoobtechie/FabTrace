@@ -118,6 +118,7 @@ export function designExperiments(ctx) {
 
   // 1) Schedule-induced experiments: move one eligible future lot.
   for (const b of schedule) {
+    if (ctx.allowShift === false) break; // V4 step-test baseline: no schedule experiments
     if (b.status !== 'pending') continue;
     if (b.start < t0 || b.start > t + DESIGN.maxLead) continue;
     const deltas = [];
@@ -188,9 +189,21 @@ export function designExperiments(ctx) {
 }
 
 /** Pick according to the policy. */
-export function chooseExperiment(design, policy, seed, t) {
+/** V4 conventional step-test cycle (district-metering style): isolate Z1, isolate Z3, trim Z2. */
+export const STEP_CYCLE = ['isolate:0', 'isolate:2', 'pressure:1'];
+
+export function chooseExperiment(design, policy, seed, t, rotIdx = 0) {
   const feasible = design.candidates;
   if (!feasible.length) return { chosen: null, why: 'no permitted experiment exists right now' };
+  if (policy === 'rule') {
+    // Next test of the fixed cycle that is feasible now; no ranking, no net-gain threshold.
+    for (let k = 0; k < STEP_CYCLE.length; k++) {
+      const i = (rotIdx + k) % STEP_CYCLE.length;
+      const c = feasible.find(x => candidateKey(x) === STEP_CYCLE[i]);
+      if (c) return { chosen: c, why: 'next feasible test of the fixed step-test cycle', rotIdx: i };
+    }
+    return { chosen: null, why: 'no test of the fixed step-test cycle is feasible right now' };
+  }
   if (policy === 'random') {
     const i = Math.floor(uniform(seed, S.RANDOM_POLICY, t) * feasible.length);
     return { chosen: feasible[i], why: 'random feasible choice' };
