@@ -111,7 +111,7 @@ body:not([data-view='investigate']) .mode-switch { display: none; }
 .xp-tabs button[role='tab']:disabled { opacity: .35; }
 .xp-dim-switch { margin-left: auto; margin-bottom: 4px; }
 .view-dim-switch { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 2px; background: rgba(255, 255, 255, .45); }
-.view-dim-switch button { border: 0; background: none; padding: 4px 11px; border-radius: 999px; font: 700 11px var(--sans); color: var(--muted); cursor: pointer; transition: background .2s, color .2s; }
+.view-dim-switch button { white-space: nowrap; border: 0; background: none; padding: 4px 11px; border-radius: 999px; font: 700 11px var(--sans); color: var(--muted); cursor: pointer; transition: background .2s, color .2s; }
 .view-dim-switch button[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
 .view-dim-switch button:disabled { opacity: .4; cursor: not-allowed; }
 .ent-dim-switch { margin-left: auto; }
