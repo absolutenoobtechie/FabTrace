@@ -5,8 +5,8 @@
 
 import { causeName, causeShort, esc, finite, num, plainText, whole } from './plain.js';
 
-function componentText(component) {
-  const from = finite(component.onset) ? ` from minute ${component.onset}` : '';
+function componentText(component, t) {
+  const from = finite(component.onset) ? (finite(t) && component.onset > t ? ` starting at minute ${component.onset} (not started yet)` : ` from minute ${component.onset}`) : '';
   const pattern = component.profile === 'ramp' ? ', growing slowly' : component.profile === 'intermittent' ? ', switching on and off' : '';
   if (component.type === 'tool') return `${causeName({ id: component.target })}: about ${num(component.magnitude, 1)} L/min extra${from}${pattern}.`;
   if (component.type === 'leak') return `${causeName({ id: component.target })}: about ${num(component.magnitude, 1)} L/min lost${from}${pattern}.`;
@@ -55,23 +55,26 @@ export function revealComparison(truth, results, snap) {
   const truthIds = metrics.truthIds || components.map(item => item.hypothesis).filter(Boolean);
   const scenario = snap?.session?.scenario?.name || 'this case';
   const corrections = snap?.corrections || [];
-  const [tone, verdictText] = verdict(metrics, truthIds, snap);
+  // A reveal before the engine's verdict is a snapshot, not a score: don't call it right or wrong yet.
+  const phase = snap?.status?.phase;
+  const live = !snap?.clock?.done && !['resolved', 'insufficient-evidence', 'no-model-fits'].includes(phase);
+  const [tone, verdictText] = live ? ['honest', 'Too early to score: the investigation is still running.'] : verdict(metrics, truthIds, snap);
   const actual = components.length
-    ? `<ul>${components.map(item => `<li>${componentText(item)}</li>`).join('')}</ul>`
+    ? `<ul>${components.map(item => `<li>${componentText(item, snap?.clock?.t)}</li>`).join('')}</ul>`
     : `<p>Nothing was broken.${snap?.plant?.supply?.restricted || /dry|squeeze|shortage/i.test(snap?.session?.scenario?.id || '') ? ' This case tests sharing scarce water, not finding a fault.' : ''}</p>`;
   const action = corrections.length
     ? corrections.map(item => `${esc(plainText(item.summary || item.kind))} <i>(${esc(item.status)})</i>`).join('<br>')
     : 'None. No equipment was touched.';
   const verdicts = metrics.recoveryVerdicts || [];
   const recovery = verdicts.length ? verdicts.map(item => esc(item)).join(', ') : corrections.length ? 'Not measured yet.' : 'Not applicable.';
-  const whyText = metrics.outcome === 'missed' ? 'The extra draw never rose clearly above the meter’s own noise, so no alarm was justified.'
+  const whyText = live ? '' : metrics.outcome === 'missed' ? 'The extra draw never rose clearly above the meter’s own noise, so no alarm was justified.'
     : metrics.outcome === 'alarm-only' ? 'The alarm came too late in the shift to locate the source.'
     : metrics.outcome === 'uncertain' ? (snap?.status?.phase === 'no-model-fits' ? 'More than one thing was wrong at once; each explanation assumes a single problem.' : 'The suspects produced the same meter readings and no permitted test separated them.') : '';
   const why = whyText ? `<div><dt>Why it could not say</dt><dd>${whyText}</dd></div>` : '';
   const ledger = truth.ledger || {};
   return `<section class="xp-reveal" data-tone="${tone}" aria-label="What was hidden">
     <p class="xp-reveal-kicker">Hidden truth revealed · ${esc(scenario)} · minute ${esc(snap?.clock?.t)}</p>
-    <h3>${tone === 'good' ? 'FABTRACE got it right.' : metrics.outcome === 'missed' ? 'Too small for FABTRACE to see.' : tone === 'bad' ? 'FABTRACE got this one wrong.' : 'FABTRACE stayed honest.'}</h3>
+    <h3>${live ? 'Mid-shift look behind the curtain.' : tone === 'good' ? 'FABTRACE got it right.' : metrics.outcome === 'missed' ? 'Too small for FABTRACE to see.' : tone === 'bad' ? 'FABTRACE got this one wrong.' : 'FABTRACE stayed honest.'}</h3>
     <dl class="xp-result-rows">
       <div><dt>What was actually wrong</dt><dd>${actual}</dd></div>
       <div><dt>What FABTRACE concluded</dt><dd>${concluded(metrics, snap)}</dd></div>

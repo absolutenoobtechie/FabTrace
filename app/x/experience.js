@@ -54,6 +54,7 @@ export function createExperience(root, api) {
   const $ = sel => root.querySelector(sel);
   const freshUi = () => ({ explored: new Set(), tab: 'plant', tabAuto: true, lastStageKey: '', lastIncidentTab: null, area: null, epoch: null });
   let ui = freshUi();
+  let lastHtml = '';
   const onSelectArea = area => { ui.area = area; const note = AREA_NOTES[area]; $('[data-xp-text="area"]').innerHTML = note ? `<b>${esc(note[0])}.</b> ${esc(note[1])}` : ''; };
   const art = createPlantArt($('.xp-plant'), { onSelectArea });
   const factory3d = createFactory3D({
@@ -142,8 +143,22 @@ export function createExperience(root, api) {
     const story = storyFor(stage, snap, s);
     if (snap.clock.done && !story.result && !story.decision) {
       story.result = true;
-      story.title = 'The shift ended before a final verdict.';
-      story.body = `${story.body || ''}<p class="xp-note">FABTRACE did not reach a confirmed diagnosis within this shift. Reveal shows what the simulation actually contained.</p>`;
+      const incident = snap.status?.incident;
+      const diag = snap.investigation?.diagnosis;
+      const corr = (snap.corrections || []).filter(item => item.incident == null || item.incident === incident).at(-1);
+      if (diag && (diag.incident == null || diag.incident === incident)) {
+        story.title = 'Cause identified. Recovery not verified before the shift ended.';
+        story.body = `<dl class="xp-result-rows" data-tone="warn">
+          <div><dt>Problem detected</dt><dd>Yes. More water than planned.</dd></div>
+          <div><dt>Identified cause</dt><dd><b>${esc(causeName({ id: diag.hypothesis }))}</b></dd></div>
+          <div><dt>Corrective action</dt><dd>${corr ? `${esc(plainText(corr.summary || corr.kind))} <i>(${esc(corr.status)})</i>` : 'Not started within the shift.'}</dd></div>
+          <div><dt>Recovery</dt><dd>Not verified: the shift ended first. FABTRACE does not claim a recovery it has not measured.</dd></div>
+        </dl>`;
+      } else {
+        story.title = 'The shift ended before a final verdict.';
+        story.body = `<p>A later, smaller anomaly was still being investigated when the shift ended. FABTRACE did not name a cause for it rather than guess.</p>${priorIncident(snap)}<p class="xp-note">Reveal shows what the simulation actually contained.</p>`;
+        if (!(snap.corrections || []).length) story.body = '<p>FABTRACE was still collecting evidence when the shift ended, so it did not name a cause rather than guess.</p><p class="xp-note">Reveal shows what the simulation actually contained.</p>';
+      }
       story.actions = [{ act: s.truth ? 'judge' : 'reveal', label: s.truth ? 'Open full Judge view' : 'Reveal what was hidden', kind: s.truth ? 'ghost' : 'primary' }, { act: 'challenge', label: 'Try another scenario', kind: 'ghost' }];
       story.foot = '';
     }
@@ -161,6 +176,9 @@ export function createExperience(root, api) {
     const inner = $('.xp-story-inner');
     const keyed = `${s.epoch}:${stageKey}:${story.result ? 'r' : ''}:${s.truth ? 't' : ''}`;
     if (inner.dataset.key !== keyed) { inner.dataset.key = keyed; inner.classList.remove('xp-enter'); void inner.offsetWidth; inner.classList.add('xp-enter'); $('.xp-story').scrollTop = 0; }
+    // Only touch the DOM when the story actually changed, so buttons are never replaced under the pointer.
+    if (lastHtml === html) return;
+    lastHtml = html;
     const open = inner.querySelector('.xp-more')?.open;
     inner.innerHTML = html;
     if (open) inner.querySelector('.xp-more').open = true;
@@ -310,6 +328,12 @@ function storyFor(stage, snap, s) {
       foot: running || 'Outlined stations are suspects, not a verdict.',
     };
   }
+
+  if (pending && s.standingApproval) return {
+    title: pending.category === 'experiment' ? 'Running a safe diagnostic test.' : 'Cause identified. Starting the approved fix.',
+    body: `<p>${esc(plainText(pending.title))}: approved under your earlier approval for this investigation.</p>`,
+    actions: [], foot: running,
+  };
 
   if (stage.n === 4 && pending) {
     const plan = pending.experiment || {};

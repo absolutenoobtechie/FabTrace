@@ -111,3 +111,12 @@ test('Guided mode never auto-pauses on internal decisions and only auto-approves
   assert.match(xp, /api\.decide\(p\.id, 'approve', \{ standing: true \}\)/);
   assert.doesNotMatch(xp, /revealTruth|trueLossSeries|\.ledger\b|hiddenPlant/, 'Experience still never reads truth itself');
 });
+
+test('Mid-shift reveal is labelled a snapshot, never scored right or wrong before the verdict', () => {
+  const s = createSession({ scenario: { preset: 'twins' }, policy: 'active', approval: 'interactive' });
+  s.step(8);
+  const html = revealComparison(s.revealTruth(), s.results(), s.snapshot({ eventsSince: 0 }));
+  assert.match(html, /Too early to score/);
+  assert.match(html, /not started yet/);
+  assert.doesNotMatch(html, /got it right|got this one wrong|Too small for FABTRACE/);
+});

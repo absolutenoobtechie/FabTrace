@@ -27,7 +27,7 @@ const storage = { get(key) { try { return JSON.parse(sessionStorage.getItem(key)
 const state = {
   engine: null, worker: null, topology: null, scenarios: [], policies: [], session: null, snap: null,
   events: [], eventSeqs: new Set(), lastEventSeq: 0, epoch: 0, busy: false, playing: false, playBusy: false, playTimer: null,
-  speed: 8, pauseOnDecision: true, standingApproval: false, truthAt: null, judgeKey: '', view: routeFromHash(), selectedNode: 'HEADER', truth: null, results: null, comparison: null,
+  speed: 8, pauseOnDecision: true, standingApproval: false, truthAt: null, judgeKey: '', concludedKey: '', view: routeFromHash(), selectedNode: 'HEADER', truth: null, results: null, comparison: null,
   version: null, allocationModes: [], allocMode: 'v3-rule', allocationComparison: null, evidenceV4: null, evidenceV4Error: null,
   comparePolicy: 'passive', evidenceV2: null, evidenceV3: null, evidenceError: null, lastAction: '', initialized: false, detailMode: storage.get('fabtrace.mode') === 'engineering' ? 'engineering' : 'experience', dim: storage.get('fabtrace.dim') === '2d' ? '2d' : '3d', dim3dUnavailable: false, signalTechnical: false, commands: [], restoring: false,
 };
@@ -70,7 +70,7 @@ function resetTransientState() {
   state.snap = null; state.truth = null; state.results = null; state.comparison = null; state.allocationComparison = null; state.lastEventSeq = 0;
   state.events = []; state.eventSeqs = new Set(); state.lastAction = '';
   // Per-session operator state: a standing approval and a revealed truth never carry over to another case or a restart.
-  state.standingApproval = false; state.truthAt = null; state.judgeKey = '';
+  state.standingApproval = false; state.truthAt = null; state.judgeKey = ''; state.concludedKey = '';
   $('truthButton').setAttribute('aria-pressed', 'false'); $('truthLabel').textContent = 'Truth sealed'; $('truthButton').title = 'Hidden fault status. Opens the Judge view; revealing needs a second, explicit click.';
 }
 
@@ -254,7 +254,6 @@ async function playLoop(token) {
       await approveUnderStandingAuthority(token);
       if (token !== state.epoch) return;
     }
-    const phaseBefore = state.snap?.status?.phase;
     const result = await state.session.step(1, { stopOnDecision: guided ? false : state.pauseOnDecision });
     if (token !== state.epoch) return;
     await refresh(token);
@@ -264,7 +263,7 @@ async function playLoop(token) {
       state.playTimer = window.setTimeout(() => playLoop(token), 0);
       return;
     }
-    const concluded = guided && TERMINAL_PHASES.has(state.snap?.status?.phase) && !TERMINAL_PHASES.has(phaseBefore);
+    const concluded = guided && markConcluded();
     if (result.advanced === 0 || result.done || result.stoppedBy === 'approval' || (!guided && state.pauseOnDecision && result.stoppedBy === 'decision') || concluded) {
       clearPlayback();
       setRuntime(result.stoppedBy === 'approval' ? 'Paused — a decision is waiting for the operator.' : result.done ? 'End of shift.' : concluded ? 'Investigation concluded.' : 'Paused on an engine decision.');
@@ -277,6 +276,19 @@ async function playLoop(token) {
   } finally {
     if (!state.playing) state.playBusy = false;
   }
+}
+
+// The engine's verdict for an incident (resolved / not enough evidence / no model fits) is shown once
+// as the result; the guided run stops there. Returns true the first time a verdict is seen.
+function concludedKey() {
+  const phase = state.snap?.status?.phase;
+  return TERMINAL_PHASES.has(phase) ? `${state.snap?.status?.incident || 0}:${phase}` : '';
+}
+function markConcluded() {
+  const key = concludedKey();
+  if (!key || key === state.concludedKey) return false;
+  state.concludedKey = key;
+  return true;
 }
 
 function togglePlay() {
@@ -318,7 +330,8 @@ async function decideApproval(id, decision, { standing = false } = {}) {
   if (decision === 'approve' && standing) state.standingApproval = true;
   setRuntime(decision === 'approve' ? 'Approved — execution is separate from proof.' : 'Declined — the engine recorded the operator decision.');
   // Guided run: the decision was the only reason to stop, so carry on automatically.
-  if (guided && !state.playing && !state.snap?.clock?.done && !state.snap?.pendingApproval) togglePlay();
+  // If that decision itself produced the verdict (e.g. a meter flag resolves at once), show the result instead.
+  if (guided && !state.playing && !state.snap?.clock?.done && !state.snap?.pendingApproval && !markConcluded()) togglePlay();
 }
 
 // Reveal is always an explicit click (Judge button, or "Reveal what was hidden" on the Experience
