@@ -11,14 +11,27 @@
   <link rel="stylesheet" href="app/v3-style.css">
   <link rel="stylesheet" href="app/v4-style.css">
   <link rel="stylesheet" href="app/x/fabtrace.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
 </head>
 <body data-mode="experience">
   <a class="skip-link" href="#operate">Skip to the live factory</a>
   <section id="entranceView" class="ent" aria-labelledby="entranceTitle">
     <canvas class="ent-canvas" aria-hidden="true"></canvas>
+    <div id="entrance3dHost" class="ent-3d-host" aria-hidden="true"></div>
     <header class="ent-top">
       <a class="ent-brand" href="#entrance" aria-label="FABTRACE"><span class="drop-mark" aria-hidden="true"></span>FABTRACE</a>
       <span id="entranceStatus" class="ent-status"><i></i>Starting the simulation…</span>
+      <div class="view-dim-switch ent-dim-switch" role="group" aria-label="Entrance view dimension">
+        <button type="button" data-dim-set="3d" aria-pressed="true">3D Twin</button>
+        <button type="button" data-dim-set="2d" aria-pressed="false">2D Flat</button>
+      </div>
       <button class="ent-skip" type="button" data-intent="operate">Skip to the factory <span aria-hidden="true">→</span></button>
     </header>
     <div class="ent-layout">
@@ -78,7 +91,7 @@
       <div id="storyProgress" class="story-progress" aria-label="Investigation progress"></div>
       <section id="guidedLens" class="guided-lens" aria-live="polite"></section>
       <section class="workbench" aria-label="Live factory and operator decision">
-        <section class="factory-section"><div class="section-topline"><div><span class="eyebrow">01 / LIVE FACTORY</span><h2>Where the water moves</h2></div><div class="legend"><span><i class="legend-pipe upw"></i>ultrapure water</span><span><i class="legend-pipe reclaim"></i>reclaim</span><span><i class="legend-pipe suspect"></i>attention</span><span class="measurement-key"><i class="legend-dot measured"></i>M1 measured</span><span class="measurement-key"><i class="legend-dot estimated"></i>tool flow estimated</span></div></div><div class="factory-frame"><svg id="factorySvg" class="factory-svg" viewBox="0 0 1280 610" role="img" aria-label="Live factory schematic"></svg><div class="factory-key"><span>Click a machine or zone for detail</span><span>Flow direction follows the engine network</span></div></div><div class="selected-strip" id="selectedEquipment" aria-live="polite"></div><div id="allocationRibbon" class="allocation-ribbon" aria-label="Live water allocation and grade boundary"></div><div id="signatureStage" class="signature-stage" hidden></div></section>
+        <section class="factory-section"><div class="section-topline"><div><span class="eyebrow">01 / LIVE FACTORY</span><h2>Where the water moves</h2></div><div class="view-dim-switch" role="group" aria-label="Factory view dimension"><button type="button" data-dim-set="3d" aria-pressed="true">3D Twin</button><button type="button" data-dim-set="2d" aria-pressed="false">2D Flat</button></div><div class="legend"><span><i class="legend-pipe upw"></i>ultrapure water</span><span><i class="legend-pipe reclaim"></i>reclaim</span><span><i class="legend-pipe suspect"></i>attention</span><span class="measurement-key"><i class="legend-dot measured"></i>M1 measured</span><span class="measurement-key"><i class="legend-dot estimated"></i>tool flow estimated</span></div></div><div class="factory-frame"><svg id="factorySvg" class="factory-svg" viewBox="0 0 1280 610" role="img" aria-label="Live factory schematic"></svg><div id="factory3dHost" class="factory-3d-host" hidden></div><div class="factory-key"><span>Click a machine or zone for detail</span><span>Flow direction follows the engine network</span></div></div><div class="selected-strip" id="selectedEquipment" aria-live="polite"></div><div id="allocationRibbon" class="allocation-ribbon" aria-label="Live water allocation and grade boundary"></div><div id="signatureStage" class="signature-stage" hidden></div></section>
         <aside class="command-panel" aria-label="Current situation and next action"><section id="situationPanel" class="situation-panel"></section><section id="actionPanel" class="action-panel"></section><section id="possibleCauses" class="causes-panel"></section><div class="panel-links"><button type="button" data-open="details">Open technical detail</button><button type="button" data-view-link="evidence">See stored evidence</button></div></aside>
       </section>
       <section id="waterMetrics" class="water-metrics" aria-label="Current water readings"></section>
