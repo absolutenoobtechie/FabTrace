@@ -1,7 +1,7 @@
 // Discover, Challenge and Validate routes.
 import { esc, finite, num, whole } from './plain.js';
 import { modeSwitch, v4EvidenceSection } from './v4.js';
-import { keyNumbers, simpleMethodBody } from './validate-simple.js';
+import { benchmarkTable, keyNumbers, simpleMethodBody } from './validate-simple.js';
 
 const ICON = {
   wafer: '<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="44" class="i-fill"/><path d="M60 16 V104 M16 60 H104 M29 29 L91 91 M91 29 L29 91" class="i-grid"/><path d="M34 88 h52" class="i-ink"/><g class="i-drops"><path d="M40 8 q4 7 0 10 q-4 -3 0 -10Z"/><path d="M60 2 q4 7 0 10 q-4 -3 0 -10Z"/><path d="M80 8 q4 7 0 10 q-4 -3 0 -10Z"/></g></svg>',
@@ -206,6 +206,7 @@ export function renderValidate(root, api) {
   root.innerHTML = `
   <header class="vr-hero"><p class="kicker">Validate · simulated results</p><h1>Does it work?</h1></header>
   ${numbers}
+  ${benchmarkTable(s.evidenceV4)}
   <div class="vr-foot">
     <p class="vr-how"><b>How we tested.</b> ${st ? `${whole(st.fab.faulty)} hard simulated faults (noisy meter, on-and-off and double faults)` : 'Hard simulated faults'}${sh ? ` and ${whole(sh.runs)} water-shortage shifts` : ''}, each run with and without FABTRACE on the same plant, fault and noise. Simulated plant, not a real factory.</p>
     ${st ? `<p class="vr-how"><b>Limits.</b> ${whole(st.fab.unresolved)} of ${whole(st.fab.faulty)} hard faults stay unresolved (FABTRACE says “not sure”), ${whole(st.fab.wrongFirst)} were first blamed on the wrong cause, and prices are placeholders.</p>` : ''}
