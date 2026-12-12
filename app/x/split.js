@@ -3,17 +3,22 @@
 // The split view owns its own two sessions, so the main Operate case is untouched.
 // It never asks the engine for the hidden truth: the fault stays sealed on both sides.
 
-import { BEATS, COUNTER_BASIS, SIDES, SPLIT_CASES, litresLost, nextBeat, plainProposal, recentRate, sideMarks, sideStatus } from './split-model.js';
-import { causeShort, esc, finite, num, plainText, whole, zoneName } from './plain.js';
+import { BEATS, COUNTER_BASIS, SIDES, SPLIT_CASES, litresLost, nextBeat, recentRate, sideMarks, sideStatus } from './split-model.js';
+import { causeShort, esc, finite, num, whole } from './plain.js';
 
 const STORY_SPEED = 6; // simulated minutes per second between story captions
 const BAYS = [{ id: 'Z1', name: 'Bay A', tools: ['T1', 'T2'] }, { id: 'Z2', name: 'Bay B', tools: ['T3', 'T4'] }, { id: 'Z3', name: 'Bay C', tools: ['T5', 'T6'] }];
 
 export function createSplit(root, api) {
+  // ONE source of truth for playback: st.playing. Every engine call (start, step, approve) goes
+  // through one serialized queue (st.chain), so repeated clicks can never start competing loops or
+  // step the two sessions out of lockstep. st.loop identifies the current play run; a pause or
+  // restart bumps it and any older tick stops at its next check.
   const st = {
     caseId: 'twins', sessions: {}, snaps: {}, events: { with: [], without: [] }, seq: { with: 0, without: 0 }, series: { with: [], without: [] },
-    epoch: 0, playing: false, story: false, busy: false, speed: 6, timer: null, holding: false, shown: new Set(), caption: '', lastAction: '', ready: false, error: '',
+    epoch: 0, loop: 0, playing: false, busy: false, speed: STORY_SPEED, timer: null, chain: Promise.resolve(), shown: new Set(), caption: '', lastAction: '', ready: false, error: '',
   };
+  const cache = { plant: {}, chart: '', cap: null, box: null };
 
   root.innerHTML = `
   <div class="sp">
@@ -22,8 +27,7 @@ export function createSplit(root, api) {
       <label class="sp-case"><span>Case</span><select data-sp="case">${SPLIT_CASES.map(id => `<option value="${id}">${esc(id)}</option>`).join('')}</select></label>
       <div class="sp-clock"><span>Shift minute</span><strong data-sp-text="clock">0</strong><small data-sp-text="horizon"></small></div>
       <div class="sp-transport">
-        <button type="button" class="sp-story" data-sp="story"><span class="sp-story-icon" aria-hidden="true"></span><span data-sp-text="story">Play the story</span></button>
-        <button type="button" class="sp-btn" data-sp="play">Play</button>
+        <button type="button" class="sp-story" data-sp="story" title="Runs both sides in lockstep with captions. FABTRACE’s proposals are approved by the presenter."><span class="sp-story-icon" aria-hidden="true"></span><span data-sp-text="story">Play the story</span></button>
         <label class="sp-speed"><span class="sr-only">Speed</span><select data-sp="speed" title="Simulated minutes per second"><option value="3">3 min/s</option><option value="6" selected>6 min/s</option><option value="12">12 min/s</option><option value="20">20 min/s</option></select></label>
         <button type="button" class="sp-btn sp-quiet" data-sp="restart">Restart</button>
       </div>
@@ -50,15 +54,15 @@ export function createSplit(root, api) {
   const $ = sel => root.querySelector(sel);
 
   root.addEventListener('click', event => {
-    const control = event.target.closest('[data-sp]');
-    const act = control?.dataset.sp;
-    if (act === 'story') toggleStory();
-    else if (act === 'play') togglePlay();
-    else if (act === 'restart') { stop(); start(st.caseId); }
-    else if (act === 'approve' || act === 'reject') decide(act);
+    const act = event.target.closest('[data-sp]')?.dataset.sp;
+    if (act === 'story') toggle();
+    else if (act === 'restart') restart();
   });
-  $('[data-sp="case"]').addEventListener('change', event => { const id = event.target.value; st.caseId = id; stop(); start(id); });
-  $('[data-sp="speed"]').addEventListener('change', event => { st.speed = Number(event.target.value) || 6; });
+  $('[data-sp="case"]').addEventListener('change', event => { st.caseId = event.target.value; restart(); });
+  // Speed takes effect at once: the pending tick is rescheduled with the new interval.
+  $('[data-sp="speed"]').addEventListener('change', event => { st.speed = Number(event.target.value) || STORY_SPEED; if (st.playing) schedule(0); });
+
+  const enqueue = job => (st.chain = st.chain.then(job, job).catch(error => { console.error(error); }));
 
   async function closeAll() {
     const old = Object.values(st.sessions);
@@ -66,104 +70,112 @@ export function createSplit(root, api) {
     await Promise.all(old.map(session => session.close().catch(() => {})));
   }
 
-  async function start(caseId = st.caseId) {
-    const engine = api.engine();
-    if (!engine) { st.error = 'The simulation is still starting.'; render(); return false; }
+  function pause() {
+    st.playing = false; st.loop += 1;
+    window.clearTimeout(st.timer); st.timer = null;
+    render();
+  }
+
+  // Fresh pair of sessions for the case: clears every per-run value, including old captions and series.
+  function start(caseId = st.caseId) {
+    pause();
     const token = ++st.epoch;
     st.caseId = SPLIT_CASES.includes(caseId) ? caseId : 'twins';
-    st.busy = true; st.ready = false; st.error = ''; st.story = false; st.playing = false; window.clearTimeout(st.timer); st.snaps = {}; st.events = { with: [], without: [] }; st.seq = { with: 0, without: 0 }; st.series = { with: [], without: [] };
-    st.shown = new Set(); st.caption = ''; st.lastAction = '';
+    st.busy = true; st.ready = false; st.error = ''; st.snaps = {}; st.events = { with: [], without: [] }; st.seq = { with: 0, without: 0 }; st.series = { with: [], without: [] };
+    st.shown = new Set(); st.caption = ''; st.lastAction = ''; cache.plant = {}; cache.chart = ''; cache.cap = null; cache.box = null;
     render();
-    await closeAll();
-    try {
-      const config = side => ({ scenario: { preset: st.caseId }, policy: SIDES[side].policy, approval: SIDES[side].approval, ...(api.allocation() ? { allocation: api.allocation() } : {}) });
-      const [w, wo] = await Promise.all([engine.createSession(config('with')), engine.createSession(config('without'))]);
-      if (token !== st.epoch) { w.close().catch(() => {}); wo.close().catch(() => {}); return false; }
-      st.sessions = { with: w, without: wo };
-      await refresh(token);
-      st.ready = true;
-      return true;
-    } catch (error) {
-      if (token === st.epoch) st.error = `Could not start the comparison: ${error.message}`;
-      console.error(error);
-      return false;
-    } finally {
-      if (token === st.epoch) { st.busy = false; render(); }
-    }
+    return enqueue(async () => {
+      if (token !== st.epoch) return false;
+      const engine = api.engine();
+      if (!engine) { st.error = 'The simulation is still starting.'; st.busy = false; render(); return false; }
+      await closeAll();
+      try {
+        const config = side => ({ scenario: { preset: st.caseId }, policy: SIDES[side].policy, approval: SIDES[side].approval, ...(api.allocation() ? { allocation: api.allocation() } : {}) });
+        const [w, wo] = await Promise.all([engine.createSession(config('with')), engine.createSession(config('without'))]);
+        if (token !== st.epoch) { w.close().catch(() => {}); wo.close().catch(() => {}); return false; }
+        st.sessions = { with: w, without: wo };
+        await refresh(token);
+        st.ready = true;
+        return true;
+      } catch (error) {
+        if (token === st.epoch) st.error = `Could not start the comparison: ${error.message}`;
+        console.error(error);
+        return false;
+      } finally {
+        if (token === st.epoch) { st.busy = false; render(); }
+      }
+    });
+  }
+
+  async function restart({ play = false } = {}) {
+    const ok = await start(st.caseId);
+    if (ok && play) play_();
   }
 
   async function refresh(token) {
-    for (const side of ['with', 'without']) {
-      const snap = await st.sessions[side].snapshot({ include: ['events'], eventsSince: st.seq[side] });
-      if (token !== st.epoch) return;
+    const sides = ['with', 'without'];
+    const snaps = await Promise.all(sides.map(side => st.sessions[side].snapshot({ include: ['events'], eventsSince: st.seq[side] })));
+    if (token !== st.epoch) return;
+    sides.forEach((side, i) => {
+      const snap = snaps[i];
       st.snaps[side] = snap;
       st.events[side].push(...(snap.events || []));
       st.seq[side] = snap.lastEventSeq ?? st.seq[side];
       const series = st.series[side];
       const point = { t: snap.clock.t, litres: litresLost(snap) };
       if (series.at(-1)?.t === point.t) series[series.length - 1] = point; else series.push(point);
-    }
+    });
   }
 
   function ctx() {
     return { caseName: caseName(st.caseId), withSnap: st.snaps.with, withoutSnap: st.snaps.without, withEvents: st.events.with, withoutEvents: st.events.without };
   }
 
-  function stop() {
-    st.playing = false; st.holding = false;
-    window.clearTimeout(st.timer); st.timer = null;
-    render();
+  // Captions follow the engine: every beat that has become true is recorded and the latest is shown.
+  // The simulation never stops for a caption.
+  function updateCaption() {
+    let beat;
+    while ((beat = nextBeat(st.shown, ctx()))) { st.shown.add(beat.id); st.caption = beat.caption(ctx()); }
+  }
+
+  // Exact speed with a bounded render rate: k minutes per tick, interval = k / speed seconds.
+  function cadence() {
+    const k = Math.max(1, Math.ceil(st.speed / 8));
+    return { k, ms: (1000 * k) / st.speed };
   }
 
   function schedule(ms) {
     window.clearTimeout(st.timer);
-    const token = st.epoch;
-    st.timer = window.setTimeout(() => tick(token), ms);
+    const loop = st.loop, token = st.epoch;
+    st.timer = window.setTimeout(() => enqueue(() => tick(loop, token)), Math.max(0, ms));
   }
 
-  async function tick(token) {
-    if (!st.playing || token !== st.epoch || !st.ready || st.busy) return;
-    const w = st.snaps.with, wo = st.snaps.without;
-    if (st.story) {
-      const beat = nextBeat(st.shown, ctx());
-      if (beat) {
-        st.shown.add(beat.id);
-        st.caption = beat.caption(ctx());
-        st.holding = beat.hold > 0;
-        render();
-        if (beat.id === 'end') { st.playing = false; st.story = false; render(); return; }
-        window.clearTimeout(st.timer);
-        st.timer = window.setTimeout(async () => {
-          if (!st.playing || token !== st.epoch) return;
-          st.holding = false;
-          if (beat.approve && st.snaps.with?.pendingApproval) await approvePending(token, 'Presenter (story mode)');
-          schedule(0);
-        }, beat.hold);
-        return;
-      }
-      if (w?.pendingApproval) { await approvePending(token, 'Presenter (story mode)'); schedule(0); return; }
-    }
-    if (w?.clock?.done && wo?.clock?.done) { stop(); return; }
-    if (w?.pendingApproval) { st.playing = false; render(); return; }
-    st.busy = true;
+  async function tick(loop, token) {
+    if (!st.playing || loop !== st.loop || token !== st.epoch || !st.ready) return;
+    const began = performance.now();
     try {
-      const minutes = 1;
-      if (!w.clock.done) await st.sessions.with.step(minutes, { stopOnDecision: false });
-      const target = (await st.sessions.with.snapshot({ include: [] })).clock.t;
+      // Story mode: FABTRACE's proposals are approved by the presenter (shown under the right side).
+      if (st.snaps.with?.pendingApproval) await approvePending(token, 'Presenter (story mode)');
       if (token !== st.epoch) return;
-      const lag = target - wo.clock.t;
+      const { k, ms } = cadence();
+      const w = st.snaps.with;
+      if (!w.clock.done) await st.sessions.with.step(k, { stopOnDecision: false });
+      if (token !== st.epoch) return;
+      const target = (await st.sessions.with.snapshot({ include: [] })).clock.t;
+      const lag = target - st.snaps.without.clock.t;
       if (lag > 0) await st.sessions.without.step(lag, { stopOnDecision: false, stopOnApproval: false });
-      else if (w.clock.done && !wo.clock.done) await st.sessions.without.step(1, { stopOnDecision: false, stopOnApproval: false });
+      else if (w.clock.done && !st.snaps.without.clock.done) await st.sessions.without.step(k, { stopOnDecision: false, stopOnApproval: false });
       if (token !== st.epoch) return;
       await refresh(token);
+      if (token !== st.epoch) return;
+      updateCaption();
+      if (st.snaps.with.clock.done && st.snaps.without.clock.done) { st.playing = false; st.loop += 1; render(); return; }
+      render();
+      if (st.playing && loop === st.loop) schedule(ms - (performance.now() - began));
     } catch (error) {
-      if (token === st.epoch) { st.error = error.message; st.playing = false; }
+      if (token === st.epoch) { st.error = error.message; pause(); }
       console.error(error);
-    } finally {
-      if (token === st.epoch) st.busy = false;
     }
-    render();
-    if (st.playing && token === st.epoch) schedule(Math.max(30, 1000 / (st.story ? (st.shown.has('verified') && st.shown.has('stuck') ? 3 * STORY_SPEED : STORY_SPEED) : st.speed)));
   }
 
   async function approvePending(token, operator) {
@@ -171,40 +183,23 @@ export function createSplit(root, api) {
     if (!p) return;
     const res = await st.sessions.with.approve(p.id, { operator, note: p.category === 'experiment' ? 'Approved for evidence gathering.' : 'Approved for corrective action and verification.' });
     if (token !== st.epoch) return;
-    st.lastAction = res?.ok ? `Approved: ${p.category === 'experiment' ? 'the test' : 'the repair'}` : (res?.reasons || []).join(' ');
+    st.lastAction = res?.ok ? `Approved by the presenter: ${p.category === 'experiment' ? 'the safe test' : 'the repair'}` : (res?.reasons || []).join(' ');
     await refresh(token);
-    render();
   }
 
-  async function decide(kind) {
-    const p = st.snaps.with?.pendingApproval;
-    if (!p || st.busy) return;
-    const token = st.epoch;
-    st.busy = true; render();
-    try {
-      if (kind === 'approve') await approvePending(token, 'Shift lead');
-      else {
-        await st.sessions.with.reject(p.id, { operator: 'Shift lead', reason: 'Operator declined this action for the current shift.' });
-        st.lastAction = `Declined: ${p.category === 'experiment' ? 'the test' : 'the repair'}`;
-        await refresh(token);
-      }
-    } finally { if (token === st.epoch) st.busy = false; render(); }
+  function play_() {
+    if (!st.ready || st.playing) return;
+    const w = st.snaps.with, wo = st.snaps.without;
+    if (w?.clock?.done && wo?.clock?.done) { restart({ play: true }); return; }
+    st.playing = true; st.loop += 1;
+    if (!st.shown.size) updateCaption();
+    render(); schedule(0);
   }
 
-  function togglePlay() {
-    if (!st.ready) return;
-    if (st.story) { st.story = false; st.caption = ''; }
-    if (st.playing) { stop(); return; }
-    st.playing = true; render(); schedule(0);
-  }
-
-  async function toggleStory() {
-    if (st.story && st.playing) { stop(); return; }
-    if (st.story && !st.playing) { st.playing = true; render(); schedule(0); return; }
-    stop();
-    const ok = await start(st.caseId);
-    if (!ok) return;
-    st.story = true; st.playing = true; render(); schedule(0);
+  function toggle() {
+    if (st.playing) { pause(); return; }
+    if (!st.ready) { if (!st.busy) restart({ play: true }); return; }
+    play_();
   }
 
   // ------------------------------------------------------------------ rendering
@@ -214,32 +209,29 @@ export function createSplit(root, api) {
     const caseSelect = $('[data-sp="case"]');
     for (const option of caseSelect.options) option.textContent = caseName(option.value);
     caseSelect.value = st.caseId;
-    caseSelect.disabled = st.busy || (st.story && st.playing);
+    caseSelect.disabled = st.busy;
     const w = st.snaps.with, wo = st.snaps.without;
     $('[data-sp-text="clock"]').textContent = w ? String(w.clock.t) : '…';
     $('[data-sp-text="horizon"]').textContent = w ? `of ${w.clock.horizon}` : '';
-    const storyBtn = $('[data-sp="story"]');
-    $('[data-sp-text="story"]').textContent = st.story && st.playing ? 'Pause the story' : st.story ? 'Resume the story' : 'Play the story';
-    storyBtn.classList.toggle('is-playing', st.story && st.playing);
-    storyBtn.disabled = st.busy && !st.story;
-    const playBtn = $('[data-sp="play"]');
-    playBtn.textContent = st.playing && !st.story ? 'Pause' : w?.clock?.t ? 'Play' : 'Start';
     const bothDone = w?.clock?.done && wo?.clock?.done;
-    playBtn.disabled = !st.ready || bothDone || Boolean(w?.pendingApproval && !st.story);
-    $('[data-sp="restart"]').disabled = st.busy && !st.playing;
+    $('[data-sp-text="story"]').textContent = st.playing ? 'Pause' : bothDone ? 'Replay the story' : w?.clock?.t ? 'Resume the story' : 'Play the story';
+    const storyBtn = $('[data-sp="story"]');
+    storyBtn.classList.toggle('is-playing', st.playing);
+    storyBtn.disabled = st.busy || (!st.ready && !st.error);
+    $('[data-sp="restart"]').disabled = st.busy;
     $('[data-sp="speed"]').value = String(st.speed);
-    root.querySelector('.sp').dataset.story = st.story ? 'on' : 'off';
+    root.querySelector('.sp').dataset.story = st.playing || st.shown.size ? 'on' : 'off';
     for (const side of ['without', 'with']) renderSide(side, st.snaps[side]);
-    renderApproval(w);
+    renderApproval();
     renderChart();
     const cap = $('[data-sp-caption]');
     const fallback = st.error ? `<span class="sp-error">${esc(st.error)}</span>`
       : !st.ready ? 'Starting both simulations…'
       : bothDone ? endSummary()
-      : w?.pendingApproval ? 'FABTRACE is waiting for an operator decision on the right. The left side waits at the same minute.'
-      : 'Press <b>Play the story</b> for a guided two-minute run, or <b>Start</b> to run both sides yourself.';
-    cap.innerHTML = `<p>${st.caption && (st.story || st.holding) ? st.caption : st.caption && bothDone ? st.caption : fallback}</p>`;
-    cap.classList.toggle('is-story', Boolean(st.caption && st.story));
+      : 'Press <b>Play the story</b>: both sides run the same case in lockstep, with captions as things happen.';
+    const capHtml = `<p>${bothDone ? (st.caption && st.shown.has('end') ? st.caption : endSummary()) : st.caption || fallback}</p>`;
+    if (cache.cap !== capHtml) { cache.cap = capHtml; cap.innerHTML = capHtml; }
+    cap.classList.toggle('is-story', Boolean(st.caption));
   }
 
   function endSummary() { return BEATS.find(beat => beat.id === 'end').caption(ctx()); }
@@ -248,12 +240,13 @@ export function createSplit(root, api) {
     const statusEl = root.querySelector(`[data-sp-status="${side}"]`);
     const plantEl = root.querySelector(`[data-sp-plant="${side}"]`);
     const counterEl = root.querySelector(`[data-sp-counter="${side}"]`);
-    if (!snap) { statusEl.dataset.tone = 'calm'; statusEl.querySelector('b').textContent = '…'; statusEl.querySelector('span').textContent = 'Connecting…'; plantEl.innerHTML = miniPlant(null, {}); return; }
+    if (!snap) { statusEl.dataset.tone = 'calm'; statusEl.querySelector('b').textContent = '…'; statusEl.querySelector('span').textContent = 'Connecting…'; if (cache.plant[side] !== 'empty') { cache.plant[side] = 'empty'; plantEl.innerHTML = miniPlant(null, {}); } return; }
     const s = sideStatus(snap);
     statusEl.dataset.tone = s.tone;
     statusEl.querySelector('b').textContent = s.label;
     statusEl.querySelector('span').textContent = s.text;
-    plantEl.innerHTML = miniPlant(snap, sideMarks(snap));
+    const plant = miniPlant(snap, sideMarks(snap));
+    if (cache.plant[side] !== plant) { cache.plant[side] = plant; plantEl.innerHTML = plant; }
     const litres = litresLost(snap);
     const rate = recentRate(st.series[side]);
     counterEl.querySelector('strong').textContent = `${whole(litres)} L`;
@@ -261,18 +254,12 @@ export function createSplit(root, api) {
     counterEl.querySelector('small').textContent = rate == null ? 'simulated, measured at the meter' : rate > 0.4 ? `rising ≈ ${num(rate, 1)} L/min (last 30 min)` : 'no longer rising';
   }
 
-  function renderApproval(w) {
+  // The story approves FABTRACE's proposals on the presenter's behalf; this box says what was approved.
+  function renderApproval() {
     const box = $('[data-sp-approval]');
-    const p = w?.pendingApproval;
-    if (!p || st.story) {
-      box.hidden = !st.lastAction;
-      box.innerHTML = st.lastAction ? `<p class="sp-last">${esc(st.lastAction)}</p>` : '';
-      return;
-    }
-    box.hidden = false;
-    const label = p.category === 'experiment' ? 'Approve the test' : 'Approve the repair';
-    box.innerHTML = `<p><b>${p.category === 'experiment' ? 'Safe test proposed' : 'Repair proposed'}:</b> ${esc(p.category === 'experiment' ? plainProposal(p) : plainText(p.title).replace(/\bZ[1-3]\b/g, id => `the ${zoneName(id)} pipework`))}. ${esc(plainText(p.consequences?.production || ''))}</p>
-      <div><button type="button" class="sp-btn sp-primary" data-sp="approve" ${st.busy ? 'disabled' : ''}>${label}</button><button type="button" class="sp-btn sp-quiet" data-sp="reject" ${st.busy ? 'disabled' : ''}>Decline</button></div>`;
+    box.hidden = !st.lastAction;
+    const html = st.lastAction ? `<p class="sp-last">${esc(st.lastAction)}</p>` : '';
+    if (cache.box !== html) { cache.box = html; box.innerHTML = html; }
   }
 
   function renderChart() {
@@ -283,22 +270,21 @@ export function createSplit(root, api) {
     const W = 600, H = 120;
     const path = series => series.map((point, i) => `${i ? 'L' : 'M'}${(point.t / horizon * W).toFixed(1)} ${(H - point.litres / max * (H - 6) - 2).toFixed(1)}`).join(' ');
     const grid = [0.25, 0.5, 0.75].map(f => `<line x1="0" x2="${W}" y1="${(H - f * (H - 6) - 2).toFixed(1)}" y2="${(H - f * (H - 6) - 2).toFixed(1)}" class="sp-grid"/>`).join('');
-    svg.innerHTML = `${grid}<path class="sp-line-without" d="${path(st.series.without)}"/><path class="sp-line-with" d="${path(st.series.with)}"/>`;
+    const chart = `${grid}<path class="sp-line-without" d="${path(st.series.without)}"/><path class="sp-line-with" d="${path(st.series.with)}"/>`;
+    if (cache.chart !== chart) { cache.chart = chart; svg.innerHTML = chart; }
     root.querySelector('[data-sp-axis]').textContent = `(0 to ${whole(max)} L · minute 0 to ${horizon})`;
   }
 
   return {
     async enter({ story = false } = {}) {
-      if (story) { await toggleStoryFresh(); return; }
+      if (story) { await restart({ play: true }); return; }
       if (!st.ready && !st.busy) await start(st.caseId);
       render();
     },
-    leave() { if (st.playing) stop(); },
+    leave() { if (st.playing) pause(); },
     render,
     state: () => st,
   };
-
-  async function toggleStoryFresh() { st.story = false; st.playing = false; await toggleStory(); }
 }
 
 /** Compact factory: shared meter, three bays, six rinse stations, live marks. */
