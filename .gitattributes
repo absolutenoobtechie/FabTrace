@@ -1,0 +1,10 @@
+# Keep LF on every OS. Some tests read source files and match "\n";
+# a Windows checkout with core.autocrlf=true would otherwise turn them into CRLF.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ttf binary
+*.woff binary
+*.woff2 binary
+*.zip binary
+*.bundle binary
