@@ -1,7 +1,12 @@
 // Discover, Challenge and Validate routes.
 import { esc, finite, num, whole } from './plain.js';
+<<<<<<< HEAD
 import { modeSwitch, v4EvidenceSection } from './v4.js';
 import { benchmarkTable, keyNumbers, simpleMethodBody } from './validate-simple.js';
+=======
+import { modeSwitch } from './v4.js';
+import { keyNumbers } from './validate-simple.js';
+>>>>>>> ed39313 (Simplify FABTRACE validation and investigation results)
 
 const ICON = {
   wafer: '<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="44" class="i-fill"/><path d="M60 16 V104 M16 60 H104 M29 29 L91 91 M91 29 L29 91" class="i-grid"/><path d="M34 88 h52" class="i-ink"/><g class="i-drops"><path d="M40 8 q4 7 0 10 q-4 -3 0 -10Z"/><path d="M60 2 q4 7 0 10 q-4 -3 0 -10Z"/><path d="M80 8 q4 7 0 10 q-4 -3 0 -10Z"/></g></svg>',
@@ -197,13 +202,30 @@ export function renderValidate(root, api) {
   const s = api.state();
   const k = keyNumbers(s.evidenceV4);
   const st = k?.stress, sh = k?.shortage;
-  const savedWater = st && finite(st.fab.meanDiagnosticWater) && st.step.meanDiagnosticWater > 0 ? Math.round((1 - st.fab.meanDiagnosticWater / st.step.meanDiagnosticWater) * 100) : null;
-  const numbers = st && sh ? `<div class="vr-nums">
-      <div class="vr-num"><b>${whole(st.fab.correct)}<small> / ${whole(st.fab.faulty)}</small></b><h3>hidden faults found</h3><p>A conventional step test found ${whole(st.step.correct)}. Just watching the meter found ${whole(st.meter.correct)}.</p></div>
-      <div class="vr-num"><b>${finite(savedWater) ? `${savedWater}%` : '—'}</b><h3>less test water</h3><p>${num(st.fab.meanDiagnosticWater, 0)} L per case instead of ${num(st.step.meanDiagnosticWater, 0)} L for the step test, with the same test budget.</p></div>
-      <div class="vr-num"><b>${whole(sh.rule.preventableHardViolations)} → ${whole(sh.opt.preventableHardViolations)}</b><h3>avoidable safety breaches in a water shortage</h3><p>Cost: ${whole(sh.lateness.meanDiff)} min more weighted lateness per shift and ${whole(sh.rule.lotsCompleted - sh.opt.lotsCompleted)} fewer lots (of ${whole(sh.rule.lotsTotal)}).</p></div>
+  const outcomes = st && sh ? `<div class="vr-outcomes">
+      <article class="vr-outcome">
+        <p class="eyebrow">01 / FINDING THE PROBLEM</p>
+        <h2>Hidden problems found</h2>
+        <strong class="vr-big">${whole(st.fab.correct)} <small>of ${whole(st.fab.faulty)}</small></strong>
+        <p>FABTRACE named the cause. Watching the meter alone found ${whole(st.meter.correct)}; a conventional step test found ${whole(st.step.correct)}.</p>
+        <div class="vr-mini-bars"><span style="--bar:${Math.round(st.meter.correct / Math.max(1, st.meter.faulty) * 100)}%"><i></i>meter only</span><span style="--bar:${Math.round(st.step.correct / Math.max(1, st.step.faulty) * 100)}%"><i></i>step test</span><span class="is-key" style="--bar:${Math.round(st.fab.correct / Math.max(1, st.fab.faulty) * 100)}%"><i></i>FABTRACE</span></div>
+      </article>
+      <article class="vr-outcome">
+        <p class="eyebrow">02 / TEST WATER</p>
+        <h2>Less water to investigate</h2>
+        <strong class="vr-big">${num(st.fab.meanDiagnosticWater, 0)} <small>L per case</small></strong>
+        <p>The same four-test budget used ${num(st.step.meanDiagnosticWater, 0)} L per case with a conventional step test.</p>
+        <div class="vr-water-compare"><span><i style="width:${Math.min(100, st.fab.meanDiagnosticWater / Math.max(1, st.step.meanDiagnosticWater) * 100)}%"></i>FABTRACE</span><span><i class="is-muted" style="width:100%"></i>step test</span></div>
+      </article>
+      <article class="vr-outcome">
+        <p class="eyebrow">03 / WHEN WATER RUNS SHORT</p>
+        <h2>Protect the safety stage</h2>
+        <strong class="vr-big">${whole(sh.rule.preventableHardViolations)} → ${whole(sh.opt.preventableHardViolations)}</strong>
+        <p>Preventable safety violations under the default rule versus constrained allocation. The cost was ${whole(sh.lateness.meanDiff)} min more weighted lateness per shift and ${whole(sh.rule.lotsCompleted - sh.opt.lotsCompleted)} fewer lots.</p>
+      </article>
     </div>` : `<p class="vr-loading">${s.evidenceV4Error ? `Stored evidence could not be loaded: ${esc(s.evidenceV4Error)}` : 'Loading stored results…'}</p>`;
   root.innerHTML = `
+<<<<<<< HEAD
   <header class="vr-hero"><p class="kicker">Validate · simulated results</p><h1>Does it work?</h1></header>
   ${numbers}
   ${benchmarkTable(s.evidenceV4)}
@@ -213,6 +235,12 @@ export function renderValidate(root, api) {
     <div class="vr-actions"><button type="button" class="btn-primary" data-intent="judge">${s.truth ? 'See the revealed truth' : 'Reveal the hidden fault'}</button><button type="button" class="btn-ghost" data-intent="operate">Watch it live</button></div>
   </div>
   <details class="technical-details vr-more"><summary>How it works and full technical evidence</summary>${simpleMethodBody()}${s.evidenceV4 ? `<div class="secondary-grid">${v4EvidenceSection(s.evidenceV4.shortage, s.evidenceV4.steptest)}</div>` : ''}</details>`;
+=======
+  <header class="vr-hero"><p class="kicker">Validate · current engine results</p><h1>Does FABTRACE actually work?</h1><p class="vr-lede">Three plain answers from stored factory simulations: can it find a hidden problem, how much water does testing use, and what happens when supply runs short?</p></header>
+  ${outcomes}
+  <p class="vr-note">These results come from simulated factory scenarios, not an industrial deployment. <a class="vr-doc-link" href="https://github.com/absolutenoobtechie/FabTrace/blob/main/docs/v4/VALIDATION_REPORT_V4.md" target="_blank" rel="noreferrer">Read the technical evidence</a>.</p>
+  <div class="vr-actions"><button type="button" class="btn-primary" data-intent="operate">Watch it live</button></div>`;
+>>>>>>> ed39313 (Simplify FABTRACE validation and investigation results)
   bindIntents(root, api);
 }
 

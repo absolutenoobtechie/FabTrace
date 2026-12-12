@@ -6,7 +6,6 @@
 import { esc, finite, num, whole } from './plain.js';
 
 const signed = (v, d = 0, unit = '') => finite(v) ? `${v > 0 ? '+' : v < 0 ? '−' : '±'}${num(Math.abs(v), d)}${unit}` : '—';
-const ciText = (c, d = 0, unit = '') => Array.isArray(c) && finite(c[0]) && finite(c[1]) ? `95% CI ${signed(c[0], d)} to ${signed(c[1], d)}${unit}` : '';
 const share = (a, b) => finite(a) && finite(b) && b > 0 ? `${Math.round(a / b * 100)}%` : '—';
 
 /** Key current-engine numbers, or null when the stored files are missing. */
@@ -57,12 +56,13 @@ export function benchmarkTable(v4) {
 /** Simplified Benchmark evidence page (stored simulations, current engine only). */
 export function simpleEvidence(v4) {
   const k = keyNumbers(v4);
-  const intro = `<div class="secondary-intro"><div><div class="eyebrow">EVIDENCE / STORED SIMULATIONS · CURRENT ENGINE</div><h1>What the tests show.</h1><p>Two questions, answered with simulated runs of the current FABTRACE engine on a synthetic plant. These are simulations, not measurements from a real factory.</p></div></div>`;
+  const intro = `<div class="secondary-intro"><div><div class="eyebrow">EVIDENCE / CURRENT ENGINE</div><h1>Does FABTRACE actually work?</h1><p>Three simple outcomes from stored factory simulations. These are not measurements from a real factory.</p></div></div>`;
   if (!k) return `${intro}<div class="empty-state">Loading stored benchmark evidence…</div>`;
   const s = k.stress, c = k.clean, sh = k.shortage;
-  const diag = s ? `<section class="vs-card"><div class="eyebrow">FINDING THE HIDDEN FAULT</div><h2>FABTRACE finds more faults, using less test water.</h2>
-    <p class="vs-lede">${whole(s.fab.faulty)} hard simulated cases (noisy meter, intermittent and multiple faults). How often was the real cause named?</p>
+  const diag = s ? `<section class="vs-card"><div class="eyebrow">01 / FINDING THE PROBLEM</div><h2>Hidden problems found</h2>
+    <p class="vs-lede">FABTRACE named the cause in ${whole(s.fab.correct)} of ${whole(s.fab.faulty)} hard cases.</p>
     ${bars([{ label: 'Only watching the meter', value: s.meter.correct, total: s.meter.faulty }, { label: 'Conventional step test', value: s.step.correct, total: s.step.faulty }, { label: 'FABTRACE', value: s.fab.correct, total: s.fab.faulty, key: true }])}
+<<<<<<< HEAD
     <div class="vs-facts"><div><b>${num(s.fab.meanDiagnosticWater, 0)} L</b><span>test water per run with FABTRACE</span></div><div><b>${num(s.step.meanDiagnosticWater, 0)} L</b><span>test water per run with a step test (same 4-test budget)</span></div>${c ? `<div><b>${whole(c.fab.correct)} / ${whole(c.fab.faulty)}</b><span>easier clean cases solved (step test ${whole(c.step.correct)}, meter only ${whole(c.meter.correct)})</span></div>` : ''}</div></section>` : '';
   const alloc = sh ? `<section class="vs-card"><div class="eyebrow">WHEN WATER RUNS SHORT</div><h2>Safety stage protected, at an honest cost.</h2>
     <p class="vs-lede">${whole(sh.runs)} simulated water-shortage shifts. The exhaust scrubbers have a hard safety minimum. Default priority rule versus the optional constrained allocation:</p>
@@ -74,6 +74,15 @@ export function simpleEvidence(v4) {
     <li>${whole(s.fab.wrongFirst)} hard cases were first blamed on the wrong cause; ${whole(s.fab.falseIdentification)} of ${whole(s.fab.normal)} healthy runs raised a false identification.</li>
     <li>Synthetic six-tool plant, placeholder prices, no real-factory validation yet.</li></ul></section>` : '';
   return `${intro}${benchmarkTable(v4)}<div class="vs-grid">${diag}${alloc}</div>${limits}`;
+=======
+    <div class="vs-facts"><div><b>${num(s.fab.meanDiagnosticWater, 0)} L</b><span>test water per run with FABTRACE</span></div><div><b>${num(s.step.meanDiagnosticWater, 0)} L</b><span>test water per run with a step test</span></div></div></section>` : '';
+  const alloc = sh ? `<section class="vs-card"><div class="eyebrow">03 / WHEN WATER RUNS SHORT</div><h2>Protect the safety stage</h2>
+    <p class="vs-lede">The constrained allocation reduced preventable safety violations from ${whole(sh.rule.preventableHardViolations)} to ${whole(sh.opt.preventableHardViolations)}.</p>
+    <div class="vs-big"><b>${whole(sh.rule.preventableHardViolations)} → ${whole(sh.opt.preventableHardViolations)}</b><span>default priority rule → constrained allocation</span></div>
+    <div class="vs-facts is-cost"><div><b>${signed(sh.lateness.meanDiff, 0, ' min')}</b><span>more weighted lateness per shift</span></div><div><b>${whole(sh.rule.lotsCompleted - sh.opt.lotsCompleted)} fewer lots</b><span>completed in the stored comparison</span></div></div></section>` : '';
+  const limits = s ? `<section class="vs-card vs-limits"><div class="eyebrow">THE HONEST LIMIT</div><p class="vs-lede">${whole(s.fab.unresolved)} of ${whole(s.fab.faulty)} hard cases stayed unresolved. FABTRACE says “not sure” instead of guessing.</p></section>` : '';
+  return `${intro}<div class="vs-grid">${diag}${alloc}</div>${limits}<p class="simulation-note">Simulation only — no real-factory deployment is claimed.</p>`;
+>>>>>>> ed39313 (Simplify FABTRACE validation and investigation results)
 }
 
 /** Simplified Method page body (the heading is set by the caller). */
@@ -97,12 +106,10 @@ const KEY_ROWS = [
   ['minUPW', 'Lowest ultrapure tank level', 'L', 0, 'reserve is 600 L'],
 ];
 
-/** Judge allocation comparison, key rows only; the full table stays one click away. */
-export function simpleAllocationComparison(cmp, fullTable) {
+/** Judge allocation summary, key rows only; no secondary table is shown. */
+export function simpleAllocationComparison(cmp) {
   if (!cmp?.modes) return '';
   const a = cmp.modes['v3-rule'] || {}, b = cmp.modes.optimized || {};
   const same = KEY_ROWS.every(([key]) => a[key] === b[key]);
-  return `<table class="evidence-table v4-cmp"><thead><tr><th>This case</th><th>Default rule</th><th>Constrained</th></tr></thead><tbody>${KEY_ROWS.map(([key, label, unit, digits, hint]) => `<tr><td>${esc(label)}<small>${esc(hint)}</small></td><td>${finite(a[key]) ? num(a[key], digits) : '—'} ${esc(unit)}</td><td>${finite(b[key]) ? num(b[key], digits) : '—'} ${esc(unit)}</td></tr>`).join('')}</tbody></table>
-  <p class="small-copy">${same ? 'No water shortage in this case, so both modes behave the same. Try the Dry spell or Scrubber squeeze case to see a difference.' : 'Same case, same fault and noise; only the water split differs.'} Simulation only.</p>
-  <details class="technical-details"><summary>All allocation measures</summary>${fullTable}</details>`;
+  return `<div class="ir-allocation-summary"><div class="ir-flow"><span>UPW → production</span><span>Reclaim → utility</span><span>Lots wait when supply is tight</span></div><p>${same ? 'No meaningful shortage difference in this case.' : 'Same case, same fault and noise; the allocation policy changes the water split.'}</p><div class="ir-allocation-facts"><span><b>${finite(a.scrubberShortPreventableL) ? num(a.scrubberShortPreventableL, 0) : '—'} L</b>preventable scrubber shortfall, default</span><span><b>${finite(b.scrubberShortPreventableL) ? num(b.scrubberShortPreventableL, 0) : '—'} L</b>preventable scrubber shortfall, constrained</span></div></div>`;
 }

@@ -742,6 +742,7 @@ body:not([data-view='investigate']) .mode-switch { display: none; }
 .vj-details { margin-top: 22px; }
 @media (max-width: 900px) { .vr-nums { grid-template-columns: 1fr; } }
 
+<<<<<<< HEAD
 /* Benchmark at a glance (Results page and Benchmark tab) */
 .bt { margin-top: 30px; border-top: 2px solid var(--ink); padding-top: 14px; }
 .bt-head h2 { font: 900 clamp(22px, 2.4vw, 30px)/1.05 var(--display); letter-spacing: -.04em; margin: 6px 0 6px; }
@@ -761,3 +762,78 @@ body:not([data-view='investigate']) .mode-switch { display: none; }
 td.is-key .bt-track i { background: var(--orange); }
 .bt-note { font: 13px/1.4 var(--sans); color: var(--muted); margin: 8px 0 0; }
 @media (max-width: 700px) { .bt-table td b { font-size: 17px; min-width: 0; } .bt-track { display: none; } .bt-table th, .bt-table td { padding: 7px 6px; } }
+=======
+/* ---- Compact Judge results and Validate evidence ---- */
+.ir-results { width: 100%; max-width: 1200px; min-width: 0; margin: 0 auto; padding-bottom: 42px; }
+.ir-results * { box-sizing: border-box; min-width: 0; overflow-wrap: anywhere; }
+.ir-header { padding: 10px 0 22px; border-bottom: 2px solid var(--ink); }
+.ir-header h1 { margin: 7px 0 10px; font: 900 clamp(40px, 5vw, 68px)/.94 var(--display); letter-spacing: -.06em; }
+.ir-header > p:last-child { max-width: 720px; margin: 0; font: 19px/1.3 var(--serif); color: var(--muted); }
+.ir-section { margin-top: 24px; border-top: 2px solid var(--ink); padding-top: 13px; }
+.ir-section h2 { margin: 5px 0 10px; font: 900 clamp(24px, 3vw, 34px)/1 var(--display); letter-spacing: -.045em; }
+.ir-cause { min-height: 58px; padding: 16px 18px; border-left: 5px solid var(--orange); background: #fbf8f2; font: 20px/1.3 var(--serif); }
+.ir-cause p, .ir-cause ul { margin: 0; }
+.ir-cause ul { padding-left: 20px; display: grid; gap: 4px; }
+.ir-sequence { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; list-style: none; padding: 0; margin: 16px 0 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.ir-sequence li { min-height: 116px; position: relative; padding: 14px 14px 13px; border-right: 1px solid var(--line); border-top: 4px solid var(--line); }
+.ir-sequence li:last-child { border-right: 0; }
+.ir-sequence li.is-done { border-top-color: var(--water); }
+.ir-sequence li.is-limited { border-top-color: #c9a227; }
+.ir-sequence li.is-neutral { border-top-color: var(--muted); }
+.ir-step-number { display: inline-grid; place-items: center; width: 25px; height: 25px; margin-bottom: 9px; border-radius: 50%; background: var(--line); color: var(--ink); font: 900 12px var(--display); }
+.ir-sequence .is-done .ir-step-number { background: var(--water); color: var(--paper); }
+.ir-sequence .is-limited .ir-step-number { background: #c9a227; color: var(--ink); }
+.ir-sequence b { display: block; font: 900 17px/1.1 var(--display); letter-spacing: -.02em; }
+.ir-sequence small { display: block; margin-top: 7px; color: var(--muted); font: 15px/1.25 var(--serif); }
+.ir-sequence em { display: block; margin-top: 9px; color: var(--muted); font: 800 10px var(--sans); letter-spacing: .1em; text-transform: uppercase; font-style: normal; }
+.ir-live-note { margin: 12px 0 0; color: var(--orange-ink); font: italic 16px var(--serif); }
+.ir-metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.ir-metrics > div { min-height: 102px; padding: 13px 16px 12px 0; margin-right: 16px; border-right: 1px solid var(--line); }
+.ir-metrics > div:last-child { margin-right: 0; border-right: 0; }
+.ir-metrics b { display: block; font: 900 clamp(25px, 3vw, 38px)/1 var(--display); letter-spacing: -.055em; }
+.ir-metrics span, .ir-metrics small { display: block; }
+.ir-metrics span { margin-top: 5px; font: 800 11px/1.2 var(--sans); letter-spacing: .08em; text-transform: uppercase; }
+.ir-metrics small { margin-top: 4px; color: var(--muted); font-size: 12px; }
+.ir-allocation { margin-top: 24px; padding: 16px 18px; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line); background: #f2eadf; }
+.ir-allocation h3 { margin: 5px 0 11px; font: 900 25px/1.05 var(--display); letter-spacing: -.04em; }
+.ir-flow { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 12px; }
+.ir-flow span { padding: 8px 11px; border: 1px solid var(--line); background: var(--paper); font-size: 13px; }
+.ir-flow span b { color: var(--orange-ink); }
+.ir-allocation p { max-width: 850px; margin: 0; font: 17px/1.3 var(--serif); }
+.ir-allocation small { display: block; margin-top: 9px; color: var(--muted); font-size: 12px; }
+.ir-verdict { padding-bottom: 2px; }
+.ir-verdict p { max-width: 800px; margin: 0; font: 21px/1.3 var(--serif); }
+.ir-verdict small { display: block; margin-top: 12px; color: var(--muted); font-size: 12px; }
+.ir-disclaimer { margin: 24px 0 0; color: var(--muted); font: italic 14px var(--serif); }
+.ir-allocation-summary { margin-top: 22px; padding-top: 14px; border-top: 2px solid var(--ink); }
+.ir-allocation-summary p { margin: 12px 0 0; font: 16px/1.3 var(--serif); color: var(--muted); }
+.ir-allocation-facts { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 12px; }
+.ir-allocation-facts span { color: var(--muted); font-size: 12px; }
+.ir-allocation-facts b { display: block; color: var(--ink); font: 900 24px var(--display); }
+.vr-lede { max-width: 760px; margin: 12px 0 0; font: 20px/1.28 var(--serif); color: var(--muted); }
+.vr-outcomes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 26px; }
+.vr-outcome { min-width: 0; border-top: 2px solid var(--ink); padding: 14px 0 6px; }
+.vr-outcome h2 { margin: 5px 0 9px; font: 900 25px/1.02 var(--display); letter-spacing: -.045em; }
+.vr-outcome > p:not(.eyebrow) { min-height: 64px; margin: 0; font: 17px/1.3 var(--serif); color: var(--muted); }
+.vr-big { display: block; margin: 3px 0 7px; font: 900 clamp(38px, 4vw, 58px)/1 var(--display); letter-spacing: -.065em; color: var(--orange-ink); }
+.vr-big small { color: var(--muted); font-size: .42em; letter-spacing: -.02em; }
+.vr-mini-bars, .vr-water-compare { display: grid; gap: 6px; margin-top: 14px; }
+.vr-mini-bars span, .vr-water-compare span { display: grid; grid-template-columns: 108px 1fr; align-items: center; gap: 8px; color: var(--muted); font: 11px var(--sans); }
+.vr-mini-bars i, .vr-water-compare i { display: block; height: 10px; width: var(--bar, 50%); background: var(--teal); }
+.vr-mini-bars .is-key i { background: var(--orange); }
+.vr-water-compare i { background: var(--orange); }
+.vr-water-compare i.is-muted { background: var(--line); }
+.vr-note { margin: 22px 0 0; padding-top: 13px; border-top: 1px solid var(--line); color: var(--muted); font: 15px/1.3 var(--serif); }
+.vr-doc-link { color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.vr-actions { margin-top: 16px; }
+@media (max-width: 900px) { .ir-sequence { grid-template-columns: 1fr 1fr; } .ir-sequence li:nth-child(2) { border-right: 0; } .ir-metrics { grid-template-columns: repeat(2, 1fr); } .ir-metrics > div:nth-child(2) { border-right: 0; margin-right: 0; } .vr-outcomes { grid-template-columns: 1fr; gap: 18px; } .vr-outcome > p:not(.eyebrow) { min-height: 0; } }
+@media (max-width: 640px) { .ir-sequence, .ir-metrics { grid-template-columns: 1fr; } .ir-sequence li, .ir-metrics > div { border-right: 0; margin-right: 0; border-bottom: 1px solid var(--line); } .ir-sequence li:last-child, .ir-metrics > div:last-child { border-bottom: 0; } .ir-flow { display: grid; } }
+#guidedLens .ir-sequence, #guidedLens .ir-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#guidedLens .ir-sequence li:nth-child(2n), #guidedLens .ir-metrics > div:nth-child(2n) { border-right: 0; margin-right: 0; }
+#guidedLens .ir-header h1 { font-size: 30px; }
+#guidedLens .ir-header > p:last-child, #guidedLens .ir-verdict p, #guidedLens .ir-allocation p { font-size: 16px; }
+#guidedLens .ir-section h2, #guidedLens .ir-allocation h3 { font-size: 22px; }
+#guidedLens .ir-sequence b { font-size: 13px; }
+#guidedLens .ir-sequence small { font-size: 12px; }
+#guidedLens .ir-metrics b { font-size: 24px; }
+>>>>>>> ed39313 (Simplify FABTRACE validation and investigation results)
