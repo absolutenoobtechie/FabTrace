@@ -28,6 +28,32 @@ function bars(rows) {
   return `<div class="vs-bars">${rows.map(r => `<div class="vs-bar ${r.key ? 'is-key' : ''}"><span class="vs-bar-label">${esc(r.label)}</span><span class="vs-bar-track"><i style="width:${Math.max(1, Math.min(100, (r.value || 0) / max * 100))}%"></i></span><span class="vs-bar-value"><b>${whole(r.value)}</b> / ${whole(r.total)}</span></div>`).join('')}</div>`;
 }
 
+/**
+ * Benchmark at a glance: one small table, three approaches, same stored hard cases.
+ * Every cell is read from evidence-v4-steptest.json (set steptest-stress); nothing is computed
+ * beyond display rounding. Returns '' when the stored file is not loaded.
+ */
+export function benchmarkTable(v4) {
+  const s = keyNumbers(v4)?.stress;
+  if (!s) return '';
+  const cols = [['Just watching the meter', s.meter], ['Conventional step test', s.step], ['FABTRACE', s.fab]];
+  const n = s.fab.faulty;
+  const maxW = Math.max(1, ...cols.map(([, c]) => c.meanDiagnosticWater || 0));
+  const bar = (v, max) => `<span class="bt-track"><i style="width:${Math.max(0, Math.min(100, (v || 0) / max * 100))}%"></i></span>`;
+  const rows = [
+    ['Hidden faults correctly named', `out of ${whole(n)} hard cases · higher is better`, c => `<b>${whole(c.correct)}</b>${bar(c.correct, n)}`],
+    ['Test water used per case', 'lower is better', c => `<b>${num(c.meanDiagnosticWater, 0)} L</b>${bar(c.meanDiagnosticWater, maxW)}`],
+    ['Left as “not sure”', `out of ${whole(n)}`, c => `<b>${whole(c.unresolved)}</b>`],
+    ['First blamed the wrong cause', `out of ${whole(n)}`, c => `<b>${whole(c.wrongFirst)}</b>`],
+    ['False alarms on healthy runs', `out of ${whole(s.fab.normal)}`, c => `<b>${whole(c.falseIdentification)}</b>`],
+  ];
+  return `<section class="bt" data-benchmark-table aria-label="Simulated benchmark comparison">
+  <div class="bt-head"><div class="eyebrow">SIMULATED BENCHMARK · STORED RUNS</div><h2>Three ways to find a hidden water fault</h2><p>The same ${whole(n)} hard simulated cases (noisy meter, on-and-off and double faults) run three ways on the same synthetic plant. Not real-factory data.</p></div>
+  <table class="bt-table"><thead><tr><th></th>${cols.map(([label], i) => `<th class="${i === 2 ? 'is-key' : ''}">${esc(label)}</th>`).join('')}</tr></thead>
+  <tbody>${rows.map(([label, hint, cell]) => `<tr><th scope="row">${esc(label)}<small>${esc(hint)}</small></th>${cols.map(([, c], i) => `<td class="${i === 2 ? 'is-key' : ''}">${cell(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>
+  <p class="bt-note">Source: stored simulation file <code>evidence/evidence-v4-steptest.json</code>. Step test and FABTRACE had the same budget of 4 tests per case.</p></section>`;
+}
+
 /** Simplified Benchmark evidence page (stored simulations, current engine only). */
 export function simpleEvidence(v4) {
   const k = keyNumbers(v4);
@@ -47,7 +73,7 @@ export function simpleEvidence(v4) {
     <li>${whole(s.fab.unresolved)} of ${whole(s.fab.faulty)} hard cases stay unresolved (${share(s.fab.unresolved, s.fab.faulty)}); FABTRACE says “not sure” instead of guessing.</li>
     <li>${whole(s.fab.wrongFirst)} hard cases were first blamed on the wrong cause; ${whole(s.fab.falseIdentification)} of ${whole(s.fab.normal)} healthy runs raised a false identification.</li>
     <li>Synthetic six-tool plant, placeholder prices, no real-factory validation yet.</li></ul></section>` : '';
-  return `${intro}<div class="vs-grid">${diag}${alloc}</div>${limits}`;
+  return `${intro}${benchmarkTable(v4)}<div class="vs-grid">${diag}${alloc}</div>${limits}`;
 }
 
 /** Simplified Method page body (the heading is set by the caller). */

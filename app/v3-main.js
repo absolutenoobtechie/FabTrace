@@ -247,6 +247,11 @@ async function resetSession() {
 async function playLoop(token) {
   if (!state.playing || token !== state.epoch || !state.session || state.playBusy) return;
   state.playBusy = true;
+  const began = performance.now();
+  // Exact speed with a bounded render rate (same cadence as With vs Without): k minutes per tick,
+  // one tick every k / speed seconds, minus the time the step and render already took. Before this,
+  // the wait was added on top of the work, so 20 min/s actually ran at about 5 min/s.
+  const k = Math.max(1, Math.ceil(state.speed / 8));
   try {
     // Experience Mode is a guided, automatic investigation: it never pauses on internal engine
     // decisions (alarm, "no safe test yet", diagnosis…). It stops only when a person must decide
@@ -256,7 +261,7 @@ async function playLoop(token) {
       await approveUnderStandingAuthority(token);
       if (token !== state.epoch) return;
     }
-    const result = await state.session.step(1, { stopOnDecision: guided ? false : state.pauseOnDecision });
+    const result = await state.session.step(k, { stopOnDecision: guided ? false : state.pauseOnDecision });
     if (token !== state.epoch) return;
     await refresh(token);
     if (token !== state.epoch) return;
@@ -272,7 +277,7 @@ async function playLoop(token) {
       return;
     }
     state.playBusy = false;
-    state.playTimer = window.setTimeout(() => playLoop(token), Math.max(40, 1000 / Math.max(1, state.speed)));
+    state.playTimer = window.setTimeout(() => playLoop(token), Math.max(0, (1000 * k) / Math.max(1, state.speed) - (performance.now() - began)));
   } catch (error) {
     if (token === state.epoch) { clearPlayback(); setRuntime(`Play failed: ${error.message}`, true); showToast(error.message, 'error'); }
   } finally {
