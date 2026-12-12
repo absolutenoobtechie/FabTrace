@@ -16,7 +16,7 @@ FABTRACE implements this as an offline, simulation-based prototype. It compares 
 
 The central innovation is **active water forensics**: when passive monitoring cannot distinguish two possible sources, FABTRACE proposes a safe, operator-approved operational change, observes the new signal, updates confidence and then recommends or defers maintenance. Recovery is measured after execution; approval is never treated as proof of success.
 
-The current root experience is the V4-ready **Living Blueprint** frontend. The root opens an immersive plant entrance with four intent paths: Discover, Operate, Challenge and Validate. It keeps the V1 interface available as a reference at `/reference/v1.html`, preserves the V2 frontend modules for recovery, and uses the integrated V3 engine through public session contract `2.1.0`; the frozen V2 behavior remains selectable with `policy: 'v2'`.
+The current root experience integrates the **V4 computational engine (contract `2.2.0`)**, the **3D Digital Twin** (Three.js with automatic 2D SVG fallback), the **With vs Without FABTRACE** side-by-side split-view & 2-minute story demo, and the **Living Blueprint** frontend (`Discover`, `Operate`, `With vs Without`, `Challenge`, `Validate`). The frozen V2 diagnostic policy remains selectable (`policy: 'v2'`), the V3 priority allocation rule remains the default allocation mode (`v3-rule`) with V4 constrained optimization opt-in (`optimized`), and the V1 reference remains at `/reference/v1.html`.
 
 ---
 
@@ -85,13 +85,14 @@ docs/                 SCIENCE.md, DEMO.md, DECISIONS.md, LIMITATIONS.md
 
 | Document | Content |
 |---|---|
-| [ENGINE_CONTRACT.md](ENGINE_CONTRACT.md) | Frontend interface (contract 2.1.0): session API, snapshots, events, approvals |
-| [FRONTEND_INTEGRATION.md](FRONTEND_INTEGRATION.md) | How to build a frontend on it; `examples/` has runnable integrations and sample payloads |
-| [ENGINEERING_AUDIT.md](ENGINEERING_AUDIT.md) | What was found in V1 (including two bugs) and what V2 changed |
+| [ENGINE_CONTRACT.md](ENGINE_CONTRACT.md) | Base frontend interface (contract 2.1.0): session API, snapshots, events, approvals |
+| [docs/v4/API_CONTRACT_2.2.0.md](docs/v4/API_CONTRACT_2.2.0.md) | Additive V4 contract 2.2.0: allocation modes, scheduler plans, `compareAllocation()`, shortage presets |
+| [docs/v4/ALLOCATION_METHOD.md](docs/v4/ALLOCATION_METHOD.md) | V4 constrained water-allocation optimizer and lot-start scheduler |
+| [docs/v4/VALIDATION_REPORT_V4.md](docs/v4/VALIDATION_REPORT_V4.md) | V4 shortage & step-test paired simulation benchmarks |
 | [SCIENTIFIC_METHODOLOGY.md](SCIENTIFIC_METHODOLOGY.md) | Methods, parameter provenance (research-supported vs synthetic), references |
-| [VALIDATION_REPORT.md](VALIDATION_REPORT.md) | Held-out results on two suites, baselines, ablations, impact |
+| [VALIDATION_REPORT.md](VALIDATION_REPORT.md) | Historical V2 held-out results on two suites, baselines, ablations, impact |
 | [PS09_TRACEABILITY.md](PS09_TRACEABILITY.md) | Official PS09 requirement matrix, evidence, scenarios and limitations |
-| [CODEX_HANDOVER.md](CODEX_HANDOVER.md) | Handover to the frontend developer |
+| [docs/archive/](docs/archive/) | Archived V1–V3 engineering audits, handover notes, frontend reviews and compliance reports |
 
 The V2 engine adds:
 - gradual, intermittent and multiple faults;
@@ -103,7 +104,7 @@ The V2 engine adds:
 - measured recovery verification (verified / partial / failed / unverified);
 - a judge-safe session API.
 
-V3 adds the simplified operator-first workspace, modular factory SVG renderer, progressive disclosure, browser-safe playback guards, dynamic benchmark mapping, honest recovery presentation and behavioral frontend regression tests. The current tree integrates the Claude Code V3 engine handover through contract 2.1.0 while preserving the V2 fallback. See [CODEX_DELIVERY.md](CODEX_DELIVERY.md) and [CODEX_INTEGRATION_V3_REPORT.md](CODEX_INTEGRATION_V3_REPORT.md) for delivery and integration details.
+V3 adds the simplified operator-first workspace, modular factory SVG renderer, progressive disclosure, browser-safe playback guards, dynamic benchmark mapping, honest recovery presentation and behavioral frontend regression tests. V4 (`contract 2.2.0`) adds constrained water-allocation optimization (`engine/scheduler.js`), allocation comparison (`compareAllocation()`), additional shortage scenarios (`severeDrySpell`, `scrubberSqueeze`), Three.js 3D campus & factory digital twin (`app/v3-3d.js`) with automatic 2D fallback, and the **With vs Without FABTRACE** split-view comparison (`app/x/split.js`). Archived V3 handover reports are in [docs/archive/CODEX_DELIVERY.md](docs/archive/CODEX_DELIVERY.md) and [docs/archive/CODEX_INTEGRATION_V3_REPORT.md](docs/archive/CODEX_INTEGRATION_V3_REPORT.md).
 
 | Task | Command |
 |---|---|
@@ -139,6 +140,6 @@ The V1 results in `docs/SCIENCE.md` (99 %, 135 L) were measured without flush wa
 
 FABTRACE is a software prototype on a simulated section. It does not claim real-fab deployment, real hardware, industrial validation, guaranteed identification or guaranteed savings. All parameters are synthetic and documented. See `docs/LIMITATIONS.md`.
 
-The requirement-level audit is in [FINAL_PS09_COMPLIANCE_REPORT.md](FINAL_PS09_COMPLIANCE_REPORT.md), and the recommended judge path is [docs/FINAL_JUDGE_DEMO.md](docs/FINAL_JUDGE_DEMO.md). The official wording supplied for this release is recorded verbatim in `PS09_TRACEABILITY.md`.
+The historical requirement-level audit is in [docs/archive/FINAL_PS09_COMPLIANCE_REPORT.md](docs/archive/FINAL_PS09_COMPLIANCE_REPORT.md), the archived judge demo guide is in [docs/archive/FINAL_JUDGE_DEMO.md](docs/archive/FINAL_JUDGE_DEMO.md), and the current V4 limitations and claims are in [docs/v4/LIMITATIONS_V4.md](docs/v4/LIMITATIONS_V4.md) and [docs/v4/CLAIMS.md](docs/v4/CLAIMS.md). The official PS09 wording is recorded verbatim in [PS09_TRACEABILITY.md](PS09_TRACEABILITY.md).
 
 Fonts: Archivo Black, Source Sans 3 and Crimson Text, all SIL Open Font License (licences in `app/fonts/`).
