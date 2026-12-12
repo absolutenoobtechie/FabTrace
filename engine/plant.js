@@ -20,7 +20,14 @@ export const RECLAIM = {
   capacity: 2500, initial: 700,
   fraction: 0.6,       // share of rinse-phase draw that meets reclaim quality limits
 };
-export const UTILITY = { demand: 30 };  // L/min, scrubbers + cooling-tower make-up (utility grade)
+export const UTILITY = {
+  demand: 30,          // L/min, scrubbers + cooling-tower make-up (utility grade)
+  // V4: the utility load as two stages. Exhaust scrubbers have a hard minimum
+  // (safety); cooling-tower make-up is soft (the basin buffers short cuts).
+  // The 15/15 split is a synthetic assumption, roughly in line with the PUB guide's
+  // similar shares for scrubbers and cooling towers; it is not a site figure.
+  scrubberMin: 15,
+};
 export const FRESH = { nominalCap: 160 }; // L/min, site fresh-water allowance for this section
 
 // Post-outage flushing (V2). A branch that has been valved off, or a tool whose
