@@ -1,7 +1,7 @@
 // Discover, Challenge and Validate routes.
 import { esc, finite, num, whole } from './plain.js';
-import { modeSwitch } from './v4.js';
-import { keyNumbers } from './validate-simple.js';
+import { modeSwitch, v4EvidenceSection } from './v4.js';
+import { keyNumbers, simpleMethodBody } from './validate-simple.js';
 
 const ICON = {
   wafer: '<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="44" class="i-fill"/><path d="M60 16 V104 M16 60 H104 M29 29 L91 91 M91 29 L29 91" class="i-grid"/><path d="M34 88 h52" class="i-ink"/><g class="i-drops"><path d="M40 8 q4 7 0 10 q-4 -3 0 -10Z"/><path d="M60 2 q4 7 0 10 q-4 -3 0 -10Z"/><path d="M80 8 q4 7 0 10 q-4 -3 0 -10Z"/></g></svg>',
@@ -193,25 +193,26 @@ export function renderChallenge(root, api) {
   });
 }
 
-export function renderValidate(root, api, { v3Rows, percentValue }) {
+export function renderValidate(root, api) {
   const s = api.state();
-  const snap = s.snap;
   const k = keyNumbers(s.evidenceV4);
   const st = k?.stress, sh = k?.shortage;
+  const savedWater = st && finite(st.fab.meanDiagnosticWater) && st.step.meanDiagnosticWater > 0 ? Math.round((1 - st.fab.meanDiagnosticWater / st.step.meanDiagnosticWater) * 100) : null;
+  const numbers = st && sh ? `<div class="vr-nums">
+      <div class="vr-num"><b>${whole(st.fab.correct)}<small> / ${whole(st.fab.faulty)}</small></b><h3>hidden faults found</h3><p>A conventional step test found ${whole(st.step.correct)}. Just watching the meter found ${whole(st.meter.correct)}.</p></div>
+      <div class="vr-num"><b>${finite(savedWater) ? `${savedWater}%` : '—'}</b><h3>less test water</h3><p>${num(st.fab.meanDiagnosticWater, 0)} L per case instead of ${num(st.step.meanDiagnosticWater, 0)} L for the step test, with the same test budget.</p></div>
+      <div class="vr-num"><b>${whole(sh.rule.preventableHardViolations)} → ${whole(sh.opt.preventableHardViolations)}</b><h3>avoidable safety breaches in a water shortage</h3><p>Cost: ${whole(sh.lateness.meanDiff)} min more weighted lateness per shift and ${whole(sh.rule.lotsCompleted - sh.opt.lotsCompleted)} fewer lots (of ${whole(sh.rule.lotsTotal)}).</p></div>
+    </div>` : `<p class="vr-loading">${s.evidenceV4Error ? `Stored evidence could not be loaded: ${esc(s.evidenceV4Error)}` : 'Loading stored results…'}</p>`;
   root.innerHTML = `
-  <header class="va-hero"><p class="kicker">Validate</p><h1>What the evidence supports,<br><em>and where it stops.</em></h1><p class="lede">How it works, the key test results, and the sealed Judge reveal. Everything is simulated.</p></header>
-  <div class="va-grid">
-    <section class="va-block va-live"><h2><span>A</span>Live simulation</h2>
-      <p>${snap ? `<b>${esc(snap.session?.scenario?.name)}</b> at shift minute ${esc(snap.clock.t)} of ${esc(snap.clock.horizon)} (${esc(s.events.length)} events). Hidden fault: <b>${s.truth ? 'revealed' : 'sealed'}</b>.` : 'Connecting to the engine…'}</p>
-      <div class="va-actions"><button type="button" class="btn-ghost" data-intent="operate">Open live run</button><button type="button" class="btn-ghost" data-mode="engineering">Engineering mode</button></div></section>
-    <section class="va-block va-bench"><h2><span>B</span>Stored benchmark <small>simulated</small></h2>
-      ${st ? `<div class="va-stats"><div><b>${whole(st.fab.correct)} / ${whole(st.fab.faulty)}</b><span>hard test cases solved by FABTRACE</span></div><div><b>${whole(st.meter.correct)} / ${whole(st.meter.faulty)}</b><span>by only watching the meter</span></div>${sh ? `<div><b>${whole(sh.rule.preventableHardViolations)} → ${whole(sh.opt.preventableHardViolations)}</b><span>avoidable scrubber safety breaches (constrained allocation)</span></div>` : ''}</div>` : `<p>${s.evidenceV4Error ? `Stored evidence could not be loaded: ${esc(s.evidenceV4Error)}` : 'Loading stored evidence…'}</p>`}
-      <div class="va-actions"><button type="button" class="btn-ghost" data-intent="evidence">See the results</button></div></section>
-    <section class="va-block"><h2><span>C</span>Method &amp; boundaries</h2><ul><li>Spots unusual water use on a shared meter, then proposes a small schedule shift (operator approves) to tell the suspects apart.</li><li>Synthetic six-tool plant; per-tool flows are estimates.</li><li>In a shortage, an optional constrained allocation protects the scrubber safety minimum, at a cost of some lateness.</li></ul><div class="va-actions"><button type="button" class="btn-ghost" data-intent="method">How it works</button></div></section>
-    <section class="va-block va-judge"><h2><span>D</span>Judge verification</h2><p>FABTRACE never sees the hidden fault. Reveal it here and check whether FABTRACE got it right.</p><div class="va-actions"><button type="button" class="btn-primary" data-intent="judge">${s.truth ? 'Open Judge view' : 'Go to sealed Judge view'}</button></div></section>
-  </div>`;
+  <header class="vr-hero"><p class="kicker">Validate · simulated results</p><h1>Does it work?</h1></header>
+  ${numbers}
+  <div class="vr-foot">
+    <p class="vr-how"><b>How we tested.</b> ${st ? `${whole(st.fab.faulty)} hard simulated faults (noisy meter, on-and-off and double faults)` : 'Hard simulated faults'}${sh ? ` and ${whole(sh.runs)} water-shortage shifts` : ''}, each run with and without FABTRACE on the same plant, fault and noise. Simulated plant, not a real factory.</p>
+    ${st ? `<p class="vr-how"><b>Limits.</b> ${whole(st.fab.unresolved)} of ${whole(st.fab.faulty)} hard faults stay unresolved (FABTRACE says “not sure”), ${whole(st.fab.wrongFirst)} were first blamed on the wrong cause, and prices are placeholders.</p>` : ''}
+    <div class="vr-actions"><button type="button" class="btn-primary" data-intent="judge">${s.truth ? 'See the revealed truth' : 'Reveal the hidden fault'}</button><button type="button" class="btn-ghost" data-intent="operate">Watch it live</button></div>
+  </div>
+  <details class="technical-details vr-more"><summary>How it works and full technical evidence</summary>${simpleMethodBody()}${s.evidenceV4 ? `<div class="secondary-grid">${v4EvidenceSection(s.evidenceV4.shortage, s.evidenceV4.steptest)}</div>` : ''}</details>`;
   bindIntents(root, api);
-  root.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { api.setMode(b.dataset.mode); api.setView('investigate'); }));
 }
 
 function bindIntents(root, api) { root.querySelectorAll('[data-intent]').forEach(button => button.addEventListener('click', () => api.go(button.dataset.intent))); }
