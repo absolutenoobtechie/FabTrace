@@ -158,29 +158,161 @@ function drawGroups(context, rows, key, x, y, color, width = 2, dash = []) {
   context.setLineDash([]);
 }
 
-export function drawSignalChart(canvas, snapshot) {
+export function drawSignalChart(canvas, snapshot, { events = [], technical = false } = {}) {
   const box = canvasContext(canvas);
   if (!box) return;
   const { context, width, height } = box;
   context.clearRect(0, 0, width, height);
   const rows = snapshot?.history || [];
   const values = rows.flatMap(row => [row.meter, row.expected]).filter(Number.isFinite);
-  const max = Math.max(20, ...values, 1) * 1.1;
+  const max = Math.max(20, ...values, 1) * 1.12;
   const minT = rows[0]?.t ?? 0;
   const maxT = rows.at(-1)?.t ?? Math.max(1, snapshot?.clock?.horizon || 1);
-  const x = time => ((time - minT) / Math.max(1, maxT - minT)) * width;
-  const y = value => height - 18 - (value / max) * Math.max(10, height - 30);
-  context.strokeStyle = '#d5ccbd';
+
+  if (technical) {
+    const x = time => ((time - minT) / Math.max(1, maxT - minT)) * width;
+    const y = value => height - 18 - (value / max) * Math.max(10, height - 30);
+    context.strokeStyle = '#d5ccbd';
+    context.lineWidth = 1;
+    for (let i = 1; i < 4; i += 1) { const lineY = i * height / 4; context.beginPath(); context.moveTo(0, lineY); context.lineTo(width, lineY); context.stroke(); }
+    drawGroups(context, rows, 'expected', x, y, '#16858c', 1.5, [5, 4]);
+    drawGroups(context, rows, 'meter', x, y, '#171711', 2);
+    rows.forEach(row => {
+      if (Number.isFinite(row.meter) && Number.isFinite(row.expected) && Number.isFinite(row.residual) && Math.abs(row.residual) > 0.6) {
+        context.strokeStyle = '#f05c2b'; context.globalAlpha = 0.4; context.beginPath(); context.moveTo(x(row.t), y(row.expected)); context.lineTo(x(row.t), y(row.meter)); context.stroke(); context.globalAlpha = 1;
+      }
+    });
+    context.fillStyle = '#736e64'; context.font = '11px Source Sans 3, sans-serif'; context.fillText(`${Math.round(max)} L/min`, 7, 13); context.fillText(`t=${minT}`, 7, height - 4); context.fillText(`t=${maxT}`, Math.max(7, width - 40), height - 4);
+    return;
+  }
+
+  // Simplified default view: plain labels, shaded gap, direct line labels, and up to 3 real-event markers.
+  const padL = 44;
+  const padR = 16;
+  const padT = 24;
+  const padB = 30;
+  const plotW = Math.max(40, width - padL - padR);
+  const plotH = Math.max(30, height - padT - padB);
+  const x = time => padL + ((time - minT) / Math.max(1, maxT - minT)) * plotW;
+  const y = value => padT + plotH - (value / max) * plotH;
+
+  // 3 light horizontal gridlines
+  context.strokeStyle = '#ded5c6';
   context.lineWidth = 1;
-  for (let i = 1; i < 4; i += 1) { const lineY = i * height / 4; context.beginPath(); context.moveTo(0, lineY); context.lineTo(width, lineY); context.stroke(); }
-  drawGroups(context, rows, 'expected', x, y, '#16858c', 1.5, [5, 4]);
-  drawGroups(context, rows, 'meter', x, y, '#171711', 2);
-  rows.forEach(row => {
-    if (Number.isFinite(row.meter) && Number.isFinite(row.expected) && Number.isFinite(row.residual) && Math.abs(row.residual) > 0.6) {
-      context.strokeStyle = '#f05c2b'; context.globalAlpha = 0.4; context.beginPath(); context.moveTo(x(row.t), y(row.expected)); context.lineTo(x(row.t), y(row.meter)); context.stroke(); context.globalAlpha = 1;
+  context.fillStyle = '#736e64';
+  context.font = '11px Source Sans 3, sans-serif';
+  for (let i = 1; i <= 3; i += 1) {
+    const val = (max * i) / 4;
+    const lineY = y(val);
+    context.beginPath();
+    context.moveTo(padL, lineY);
+    context.lineTo(width - padR, lineY);
+    context.stroke();
+    context.fillText(String(Math.round(val)), 8, lineY + 4);
+  }
+
+  // Plain axis labels
+  context.fillStyle = '#6f675b';
+  context.font = '600 11px Source Sans 3, sans-serif';
+  context.fillText('Litres per minute', 8, 14);
+  const xLabel = 'Minutes into the shift';
+  context.fillText(xLabel, padL + plotW * 0.5 - context.measureText(xLabel).width * 0.5, height - 6);
+  context.font = '11px Source Sans 3, sans-serif';
+  context.fillText(String(minT), padL, height - 6);
+  context.fillText(String(maxT), Math.max(padL, width - padR - 22), height - 6);
+
+  // Lightly shaded area between measured and expected ("Unexplained water")
+  let seg = [];
+  let maxGap = 0;
+  let gapPoint = null;
+  const flushShade = () => {
+    if (seg.length >= 2) {
+      context.save();
+      context.fillStyle = 'rgba(238, 90, 36, 0.16)';
+      context.beginPath();
+      seg.forEach((r, idx) => {
+        const px = x(r.t);
+        const py = y(r.meter);
+        if (idx === 0) context.moveTo(px, py); else context.lineTo(px, py);
+      });
+      for (let i = seg.length - 1; i >= 0; i -= 1) {
+        context.lineTo(x(seg[i].t), y(seg[i].expected));
+      }
+      context.closePath();
+      context.fill();
+      context.restore();
     }
+    seg = [];
+  };
+  for (const row of rows) {
+    if (Number.isFinite(row.meter) && Number.isFinite(row.expected)) {
+      seg.push(row);
+      const diff = row.meter - row.expected;
+      if (diff > maxGap) { maxGap = diff; gapPoint = row; }
+    } else {
+      flushShade();
+    }
+  }
+  flushShade();
+
+  // Dashed expected line + solid measured line
+  drawGroups(context, rows, 'expected', x, y, '#16858c', 1.8, [6, 4]);
+  drawGroups(context, rows, 'meter', x, y, '#171711', 2.2);
+
+  // Direct line labels (no legend box)
+  const lastValid = [...rows].reverse().find(r => Number.isFinite(r.meter) && Number.isFinite(r.expected));
+  if (lastValid) {
+    const yMeter = y(lastValid.meter);
+    const yExp = y(lastValid.expected);
+    const sep = Math.abs(yMeter - yExp);
+    const meterLabelY = sep < 14 ? Math.min(yMeter, yExp) - 8 : yMeter - 6;
+    const expLabelY = sep < 14 ? Math.max(yMeter, yExp) + 14 : yExp + 14;
+    context.font = '700 11px Source Sans 3, sans-serif';
+    const mText = 'Water measured at the meter';
+    const eText = 'Water the schedule expects';
+    const mW = context.measureText(mText).width;
+    const eW = context.measureText(eText).width;
+    const labelX = Math.max(padL + 6, Math.min(x(lastValid.t) - mW - 8, width - padR - mW - 4));
+    context.fillStyle = '#171711';
+    context.fillText(mText, labelX, Math.max(padT + 10, meterLabelY));
+    context.fillStyle = '#16858c';
+    context.fillText(eText, Math.max(padL + 6, Math.min(x(lastValid.t) - eW - 8, width - padR - eW - 4)), Math.min(padT + plotH - 4, expLabelY));
+  }
+
+  if (gapPoint && maxGap > 0.6) {
+    const gx = Math.min(width - padR - 110, Math.max(padL + 6, x(gapPoint.t) - 44));
+    const gy = (y(gapPoint.meter) + y(gapPoint.expected)) * 0.5 + 4;
+    context.fillStyle = '#b8401a';
+    context.font = 'italic 12px Crimson Text, serif';
+    context.fillText('Unexplained water', gx, gy);
+  }
+
+  // Up to 3 real engine event annotations: Alarm, Safe test, Fix verified
+  const firstTime = pred => events.find(ev => pred(ev) && Number.isFinite(ev.t) && ev.t >= minT && ev.t <= maxT)?.t;
+  const markers = [
+    { t: firstTime(e => e.type === 'anomaly.detected'), label: 'Alarm', color: '#b8401a' },
+    { t: firstTime(e => e.type === 'experiment.started' || e.type === 'experiment.approved'), label: 'Safe test', color: '#16858c' },
+    { t: firstTime(e => e.type === 'recovery.verified'), label: 'Fix verified', color: '#2b7a4b' },
+  ].filter(m => Number.isFinite(m.t)).slice(0, 3);
+
+  markers.forEach((m, idx) => {
+    const mx = x(m.t);
+    context.save();
+    context.strokeStyle = m.color;
+    context.lineWidth = 1;
+    context.setLineDash([3, 3]);
+    context.beginPath();
+    context.moveTo(mx, padT);
+    context.lineTo(mx, padT + plotH);
+    context.stroke();
+    context.setLineDash([]);
+    context.fillStyle = m.color;
+    context.font = '700 10px Source Sans 3, sans-serif';
+    const tw = context.measureText(m.label).width;
+    const lx = Math.min(width - padR - tw - 2, Math.max(padL + 2, mx - tw * 0.5));
+    context.fillText(m.label, lx, padT - 6 + (idx % 2) * 0);
+    context.restore();
   });
-  context.fillStyle = '#736e64'; context.font = '11px Source Sans 3, sans-serif'; context.fillText(`${Math.round(max)} L/min`, 7, 13); context.fillText(`t=${minT}`, 7, height - 4); context.fillText(`t=${maxT}`, Math.max(7, width - 40), height - 4);
 }
 
 export function drawProbabilityChart(canvas, snapshot) {

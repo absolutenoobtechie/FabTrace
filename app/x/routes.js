@@ -1,6 +1,5 @@
 // Discover, Challenge and Validate routes.
 import { esc, finite, num, whole } from './plain.js';
-import { CATEGORY_COPY, FEATURED_ORDER, SCENARIO_COPY } from './scenarios.js';
 import { modeSwitch } from './v4.js';
 
 const ICON = {
@@ -52,28 +51,145 @@ export function renderDiscover(root, api) {
   bindIntents(root, api);
 }
 
+const EASY_CHALLENGES = ['twins', 'shortage', 'leak', 'bias', 'normal'];
+const TOUGH_CHALLENGES = ['frozen'];
+
+const CASE_FILE_META = {
+  twins: {
+    num: '01',
+    hard: 'Two rinse stations always start together, so one shared meter only sees their combined total.',
+    svg: `<svg class="cf-svg cf-svg-twins" viewBox="0 0 220 96" aria-hidden="true">
+      <line x1="8" y1="76" x2="212" y2="76" class="cf-axis"/>
+      <path class="cf-pulse cf-pulse-a" d="M18 76 L46 76 L58 26 L98 26 L110 76 L202 76"/>
+      <path class="cf-pulse cf-pulse-b" d="M18 76 L50 76 L62 32 L102 32 L114 76 L202 76"/>
+      <text x="148" y="22" class="cf-note">T1 + T2</text>
+    </svg>`,
+  },
+  shortage: {
+    num: '02',
+    hard: 'Fresh supply is capped at 18 L/min, so a falling tank reflects rationing rather than a leak.',
+    svg: `<svg class="cf-svg cf-svg-dry" viewBox="0 0 140 68" aria-hidden="true">
+      <line x1="8" y1="24" x2="132" y2="24" class="cf-cap"/>
+      <path class="cf-supply" d="M10 56 C32 54, 42 26, 62 24 L130 24"/>
+      <text x="86" y="17" class="cf-note">18 L/min cap</text>
+    </svg>`,
+  },
+  leak: {
+    num: '03',
+    hard: 'Unexplained water leaves the system even while every rinse station appears to behave normally.',
+    svg: `<svg class="cf-svg cf-svg-leak" viewBox="0 0 140 68" aria-hidden="true">
+      <path class="cf-pipe" d="M10 22 H130"/>
+      <line x1="70" y1="22" x2="70" y2="30" class="cf-pipe"/>
+      <path class="cf-drip" d="M70 32 C74 39 76 43 76 47 a6 6 0 1 1 -12 0 c0-4 2-8 6-15Z"/>
+      <line x1="46" y1="60" x2="94" y2="60" class="cf-axis"/>
+    </svg>`,
+  },
+  bias: {
+    num: '04',
+    hard: 'A misreading meter produces the exact same alarm pattern as real physical water loss.',
+    svg: `<svg class="cf-svg cf-svg-bias" viewBox="0 0 140 68" aria-hidden="true">
+      <path class="cf-arc" d="M28 54 A42 42 0 0 1 112 54"/>
+      <line x1="70" y1="12" x2="70" y2="20" class="cf-tick"/>
+      <line x1="70" y1="54" x2="70" y2="18" class="cf-needle"/>
+      <circle cx="70" cy="54" r="4" class="cf-hub"/>
+    </svg>`,
+  },
+  normal: {
+    num: '05',
+    hard: 'Ordinary sensor noise and batch variation can look like an anomaly if thresholds are too eager.',
+    svg: `<svg class="cf-svg cf-svg-quiet" viewBox="0 0 140 68" aria-hidden="true">
+      <line x1="8" y1="36" x2="132" y2="36" class="cf-axis"/>
+      <path class="cf-flat" d="M10 36 Q32 34 52 36 T94 35 T130 36"/>
+    </svg>`,
+  },
+  frozen: {
+    num: '06',
+    hard: 'Every batch is a fixed-start priority lot, so no schedule shift is permitted at all.',
+    svg: `<svg class="cf-svg cf-svg-frozen" viewBox="0 0 140 68" aria-hidden="true">
+      <line x1="12" y1="54" x2="128" y2="54" class="cf-axis"/>
+      <rect class="cf-block cf-block-a" x="20" y="22" width="38" height="22" rx="2"/>
+      <rect class="cf-block cf-block-b" x="66" y="22" width="38" height="22" rx="2"/>
+      <line x1="112" y1="14" x2="112" y2="52" class="cf-lockbar"/>
+    </svg>`,
+  },
+};
+
 export function renderChallenge(root, api) {
   const scenarios = api.state().scenarios || [];
   const current = api.state().snap?.session?.scenario?.id;
   const byId = Object.fromEntries(scenarios.map(item => [item.id, item]));
-  const card = (item, featured) => {
-    const copy = SCENARIO_COPY[item.id] || {};
-    return `<article class="ch-card ${featured ? 'is-featured' : ''} ${item.id === current ? 'is-current' : ''}">
-      <h3>${esc(item.name)}</h3>
-      <p class="ch-desc">${esc(item.description)}</p>
-      ${copy.tests ? `<dl><div><dt>Tests</dt><dd>${esc(copy.tests)}</dd></div><div><dt>Why it’s hard</dt><dd>${esc(copy.hard)}</dd></div></dl>` : ''}
-      <button type="button" class="ch-go" data-launch="${esc(item.id)}">${item.id === current ? 'Return to this case' : 'Start this case'} <span aria-hidden="true">→</span></button>
+  const flagship = byId.twins;
+  const rows = EASY_CHALLENGES.filter(id => id !== 'twins').map(id => byId[id]).filter(Boolean);
+  const frozen = byId[TOUGH_CHALLENGES[0]];
+
+  const flagshipMarkup = item => {
+    const meta = CASE_FILE_META[item.id];
+    const isCurrent = item.id === current;
+    return `<article class="cf-flagship ${isCurrent ? 'is-current' : ''}" data-case="${esc(item.id)}">
+      <div class="cf-flagship-copy">
+        <div class="cf-index"><span>CASE ${meta.num}</span><em>Flagship demonstration</em>${isCurrent ? '<b>Active</b>' : ''}</div>
+        <h2>${esc(item.name)}</h2>
+        <p class="cf-summary">${esc(item.description)}</p>
+        <p class="cf-hard">${esc(meta.hard)}</p>
+        <button type="button" class="cf-action" data-launch="${esc(item.id)}">${isCurrent ? 'Return to this case' : 'Open case file'} <span aria-hidden="true">→</span></button>
+      </div>
+      <div class="cf-flagship-art">${meta.svg}</div>
     </article>`;
   };
-  const featured = FEATURED_ORDER.map(id => byId[id]).filter(Boolean);
-  const groups = Object.entries(CATEGORY_COPY).map(([cat, [title, sub]]) => ({ title, sub, items: scenarios.filter(item => item.category === cat && !FEATURED_ORDER.includes(item.id)) })).filter(group => group.items.length);
+
+  const rowMarkup = item => {
+    const meta = CASE_FILE_META[item.id] || { num: '—', hard: '', svg: '' };
+    const isCurrent = item.id === current;
+    return `<article class="cf-row ${isCurrent ? 'is-current' : ''}" data-case="${esc(item.id)}">
+      <div class="cf-row-num">${meta.num}</div>
+      <div class="cf-row-main">
+        <div class="cf-row-head"><h3>${esc(item.name)}</h3>${isCurrent ? '<span class="cf-active">Active</span>' : ''}</div>
+        <p class="cf-summary">${esc(item.description)}</p>
+        <p class="cf-hard">${esc(meta.hard)}</p>
+      </div>
+      <div class="cf-row-art">${meta.svg}</div>
+      <div class="cf-row-act">
+        <button type="button" class="cf-action" data-launch="${esc(item.id)}">${isCurrent ? 'Return' : 'Start case'} <span aria-hidden="true">→</span></button>
+      </div>
+    </article>`;
+  };
+
+  const toughMarkup = item => {
+    const meta = CASE_FILE_META[item.id];
+    const isCurrent = item.id === current;
+    return `<article class="cf-tough ${isCurrent ? 'is-current' : ''}" data-case="${esc(item.id)}">
+      <div class="cf-tough-copy">
+        <div class="cf-index"><span>CASE ${meta.num}</span><em>Hard constraint · abstention</em>${isCurrent ? '<b>Active</b>' : ''}</div>
+        <h3>${esc(item.name)}</h3>
+        <p class="cf-summary">${esc(item.description)}</p>
+        <p class="cf-hard">${esc(meta.hard)}</p>
+      </div>
+      <div class="cf-tough-art">${meta.svg}</div>
+      <div class="cf-tough-act">
+        <button type="button" class="cf-action cf-action-light" data-launch="${esc(item.id)}">${isCurrent ? 'Return to this case' : 'Test this limit'} <span aria-hidden="true">→</span></button>
+      </div>
+    </article>`;
+  };
+
   root.innerHTML = `
-  <header class="ch-hero"><p class="kicker">Challenge · ${scenarios.length || '—'} real engine scenarios</p><h1>Make it hard for FABTRACE.</h1><p class="lede">Each case is a preset in the simulation engine, with a hidden fault (or none) sealed inside. Nothing is prerecorded: what you see is what the engine does. A case that ends with “not enough evidence” is a result, not a failure.</p></header>
+  <header class="ch-hero">
+    <p class="kicker">Challenge · six curated case files</p>
+    <h1>Six tests of water forensics.</h1>
+    <p class="lede">Each case runs live on the simulation engine. Nothing is scripted.</p>
+  </header>
   ${scenarios.length ? '' : '<p class="empty-note">Connecting to the engine catalogue…</p>'}
-  <section class="ch-group"><h2>Start here</h2><div class="ch-grid ch-grid-featured">${featured.map(item => card(item, true)).join('')}</div></section>
-  ${groups.map(group => `<section class="ch-group"><h2>${esc(group.title)}</h2><p class="ch-sub">${esc(group.sub)}</p><div class="ch-grid">${group.items.map(item => card(item, false)).join('')}</div></section>`).join('')}
-  <section class="ch-group ch-alloc"><h2>Allocation mode for the next case</h2><p class="ch-sub">The default is the V3 priority rule. The V4 constrained allocation is opt-in: it acts only while supply is restricted, protects the scrubber minimum first and plans lot starts. It costs lateness and some completed lots; the Judge view shows both sides.</p>${modeSwitch(api.state().allocationModes, api.state().snap?.session?.allocation || api.state().allocMode)}<p class="ch-note">Switching restarts the current case from minute 0. Engine ${esc(api.state().version || '—')}.</p></section>`;
-  root.querySelectorAll('[data-launch]').forEach(button => button.addEventListener('click', () => api.launch(button.dataset.launch)));
+  ${flagship ? flagshipMarkup(flagship) : ''}
+  ${rows.length ? `<section class="cf-list" aria-label="Additional case files">${rows.map(rowMarkup).join('')}</section>` : ''}
+  ${frozen ? toughMarkup(frozen) : ''}
+  ${api.state().allocationModes?.length ? `<section class="ch-group ch-alloc"><h2>Allocation mode</h2><p class="ch-sub">Default is V3 priority; V4 constrained allocation is opt-in under supply restriction.</p>${modeSwitch(api.state().allocationModes, api.state().snap?.session?.allocation || api.state().allocMode)}</section>` : ''}`;
+
+  root.querySelectorAll('[data-launch]').forEach(button => {
+    button.addEventListener('click', () => {
+      const card = button.closest('[data-case]');
+      card?.classList.add('is-launching');
+      api.launch(button.dataset.launch);
+    });
+  });
 }
 
 export function renderValidate(root, api, { v3Rows, percentValue }) {
@@ -83,19 +199,16 @@ export function renderValidate(root, api, { v3Rows, percentValue }) {
   const v2 = s.evidenceV3 ? v3Rows(s.evidenceV3, 'fresh-stress').find(row => row.id === 'v2') : null;
   const ci = active?.correctCI ? ` (95% CI ${(active.correctCI[0] * 100).toFixed(0)}–${(active.correctCI[1] * 100).toFixed(0)}%)` : '';
   root.innerHTML = `
-  <header class="va-hero"><p class="kicker">Validate · for technical evaluators</p><h1>What the evidence supports,<br><em>and where it stops.</em></h1><p class="lede">Everything below comes from a simulation. Live results come from the run you are watching. Historical results are stored benchmark files that this page reads but never changes.</p></header>
+  <header class="va-hero"><p class="kicker">Validate · technical overview</p><h1>What the evidence supports,<br><em>and where it stops.</em></h1><p class="lede">Live simulation state, stored benchmark runs, model boundaries, and the sealed Judge reveal.</p></header>
   <div class="va-grid">
     <section class="va-block va-live"><h2><span>A</span>Live simulation</h2>
-      <p>${snap ? `<b>${esc(snap.session?.scenario?.name)}</b> at shift minute ${esc(snap.clock.t)} of ${esc(snap.clock.horizon)}. ${esc(s.events.length)} engine events so far. Hidden fault: <b>${s.truth ? 'revealed' : 'sealed'}</b>.` : 'Connecting to the engine…'}</p>
-      <div class="va-actions"><button type="button" class="btn-ghost" data-intent="operate">Open the live run</button><button type="button" class="btn-ghost" data-mode="engineering">Engineering mode</button></div></section>
-    <section class="va-block va-bench"><h2><span>B</span>Historical benchmark <small>stored simulations</small></h2>
-      ${active ? `<div class="va-stats"><div><b>${percentValue(active.correctRate)}</b><span>correct outcome on the fresh stress set${esc(ci)}</span></div><div><b>${whole(active.falseIdentification)}</b><span>false identifications</span></div><div><b>${whole(active.unnecessaryInterventions)}</b><span>unnecessary maintenance jobs</span></div>${v2 ? `<div><b>${percentValue(v2.correctRate)}</b><span>frozen V2 policy, same set</span></div>` : ''}</div>` : `<p>${s.evidenceError ? `Stored evidence could not be loaded: ${esc(s.evidenceError)}` : 'Loading stored evidence…'}</p>`}
-      <p class="va-small">All benchmark values are simulations, not measurements from an operating semiconductor factory.</p>
+      <p>${snap ? `<b>${esc(snap.session?.scenario?.name)}</b> at shift minute ${esc(snap.clock.t)} of ${esc(snap.clock.horizon)} (${esc(s.events.length)} events). Hidden fault: <b>${s.truth ? 'revealed' : 'sealed'}</b>.` : 'Connecting to the engine…'}</p>
+      <div class="va-actions"><button type="button" class="btn-ghost" data-intent="operate">Open live run</button><button type="button" class="btn-ghost" data-mode="engineering">Engineering mode</button></div></section>
+    <section class="va-block va-bench"><h2><span>B</span>Stored benchmark <small>simulated</small></h2>
+      ${active ? `<div class="va-stats"><div><b>${percentValue(active.correctRate)}</b><span>correct on fresh stress set${esc(ci)}</span></div><div><b>${whole(active.falseIdentification)}</b><span>false identifications</span></div><div><b>${whole(active.unnecessaryInterventions)}</b><span>unnecessary maintenance</span></div>${v2 ? `<div><b>${percentValue(v2.correctRate)}</b><span>frozen V2 baseline</span></div>` : ''}</div>` : `<p>${s.evidenceError ? `Stored evidence could not be loaded: ${esc(s.evidenceError)}` : 'Loading stored evidence…'}</p>`}
       <div class="va-actions"><button type="button" class="btn-ghost" data-intent="evidence">Full benchmark evidence</button></div></section>
-    <section class="va-block"><h2><span>C</span>Methodology</h2><p>CUSUM change detection on the shared meter, Bayesian comparison of 11 explanations, credible sets, and experiments (schedule shifts, pressure steps, isolation tests) ranked by expected information minus cost under hard production constraints. A person approves every action; recovery is verified from new data.</p><div class="va-actions"><button type="button" class="btn-ghost" data-intent="method">How it works</button></div></section>
-    <section class="va-block"><h2><span>D</span>Assumptions</h2><ul><li>A synthetic six-station, three-bay wet-process section. No real plant data.</li><li>Only the shared meter, make-up flow, tank levels and bay pressures are measured. Station flows are model estimates.</li><li>Pressure limits, tank sizes, recipe profiles and the “Bay B cannot be isolated” rule are modelling choices.</li><li>Money values are illustrative placeholders; decisions are made on water, not price.</li></ul></section>
-    <section class="va-block"><h2><span>E</span>Limitations</h2><ul><li>One fault at a time is modelled; two at once leads to abstention.</li><li>Hydraulics are simplified; water quality is represented by grade rules only.</li><li>Shortage allocation: the V3 priority rule is the default. The opt-in V4 constrained allocation removed preventable scrubber violations (37 → 0 over 150 stored simulations) at a cost of more lateness and 46 fewer completed lots.</li><li>“Optimal” only ever means optimal within the planning model, and only when the plan's certificate holds.</li><li>“Unavoidable” shortfall means unavoidable under the model's restriction rule, not proven for every policy.</li><li>Schedule-based diagnosis has prior art (for example a 2002 AMD patent). We do not claim it is new.</li><li>Water quality is grade separation (ultrapure vs utility), not a chemical model.</li></ul></section>
-    <section class="va-block va-judge"><h2><span>F</span>Judge verification</h2><p>The controller never sees the hidden fault. Opening the Judge view reveals it for the current run only, together with the simulated truth ledger and a paired policy comparison.</p><div class="va-actions"><button type="button" class="btn-primary" data-intent="judge">${s.truth ? 'Open Judge view' : 'Go to the sealed Judge view'}</button></div></section>
+    <section class="va-block"><h2><span>C</span>Method &amp; boundaries</h2><ul><li>CUSUM detection + Bayesian comparison across 11 hypotheses, with constrained schedule-shift experiments and operator approval.</li><li>Synthetic 6-station, 3-bay model; station flows are estimates and water quality is grade separation (ultrapure vs utility), not a chemical model.</li><li>Shortage allocation: V3 priority rule is default; opt-in V4 constrained allocation removes preventable scrubber violations at a cost of lateness and fewer completed lots.</li></ul><div class="va-actions"><button type="button" class="btn-ghost" data-intent="method">How it works</button></div></section>
+    <section class="va-block va-judge"><h2><span>D</span>Judge verification</h2><p>The controller never sees the hidden fault. Open Judge view to reveal simulator truth for the current run and compare policies.</p><div class="va-actions"><button type="button" class="btn-primary" data-intent="judge">${s.truth ? 'Open Judge view' : 'Go to sealed Judge view'}</button></div></section>
   </div>`;
   bindIntents(root, api);
   root.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { api.setMode(b.dataset.mode); api.setView('investigate'); }));

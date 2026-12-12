@@ -205,11 +205,11 @@ function storyFor(stage, snap, s) {
   if (stage.n === 1) {
     if (t === 0) return {
       title: 'Follow the water through a chip factory.',
-      body: '<p>Fresh water is purified into <b>ultrapure water</b>, stored, and sent through <b>one shared meter</b> to six rinse stations that wash silicon wafers. Some is recovered for cooling.</p><p>FABTRACE watches that meter and asks: is the factory using the water the schedule says it should?</p>',
-      figure: '<div class="xp-figure is-empty"><span>No readings yet. The simulated shift has not started.</span></div>',
+      body: '<p>Fresh water is purified into <b>ultrapure water</b>, stored, and sent through <b>one shared meter</b> to six rinse stations. Some is recovered for cooling.</p><p>FABTRACE watches that meter and asks: is the factory using only what the schedule plans?</p>',
+      figure: '<div class="xp-figure is-empty"><span>No readings yet. Start the shift to observe.</span></div>',
       notes: opsNotes(snap, s),
       actions: [{ act: 'play', label: s.playing ? 'Pause' : 'Start the shift', kind: 'primary' }, next],
-      foot: 'Everything here is a simulation. The hidden fault, if any, stays sealed until the Judge reveal.',
+      foot: 'Simulated plant · hidden fault stays sealed until Judge view.',
     };
     if (stage.outcome === 'shift-ended') return {
       title: 'The shift ended without an alarm.',
@@ -233,7 +233,6 @@ function storyFor(stage, snap, s) {
       body: `<p>Since about minute ${esc(alarm?.changeEstimate ?? '—')}, the shared meter has averaged <b>${num(excess, 1)} L/min more</b> than the schedule predicts.</p><p>At that rate that is roughly <b>${whole(finite(excess) ? excess * 60 : NaN)} litres of ultrapure water an hour</b> going somewhere unplanned. FABTRACE knows something is wrong. It does not yet know <em>where</em>.</p>`,
       figure: meterFigure(snap, { alarm: true }), notes: opsNotes(snap, s),
       actions: [{ act: 'explore', label: 'Which machine could it be?', kind: 'primary' }, playAction(s)],
-      foot: 'The rate is the engine’s running estimate on simulated data.',
     };
   }
 
